@@ -1,11 +1,11 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-11-30T03:54:39.015Z",
+  "scannedAt": "2026-11-30T04:04:43.350Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
   "feedSports": {
-    "축구": 18,
+    "축구": 19,
     "농구": 13,
     "야구": 0,
     "배구": 4
