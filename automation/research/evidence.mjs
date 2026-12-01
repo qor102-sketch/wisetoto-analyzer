@@ -221,7 +221,11 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
  const resilienceActivated=resilienceStartedAt!==null&&resilienceStartedAt!==state.resilienceStartedAt;
  const resilienceLocked=lockResilience(fixtures,currentMarkets,collectionRecords,pilot,resilienceStartedAt,now,observedAt);
  const resilienceBasketball=basketballAudit(collectionRecords,now);
- const stats={total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
+ const resilienceAuditChanged=resilienceStartedAt!==null&&(
+   JSON.stringify(resilienceBasketball)!==JSON.stringify(state.resilienceBasketball??{})||
+   JSON.stringify(resilienceReport({fixtures,pilot,coverageV4StartedAt,resilienceStartedAt,resilienceBasketball},now).deadline)!==
+   JSON.stringify(resilienceReport(state,Number.isFinite(state.updatedAt)?state.updatedAt:now).deadline));
+ const stats={total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
    observed:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.top1).length,
    researchTop1:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.stage==="RESEARCH_TOP1").length,
    verified:fixtures.filter(f=>f.truth&&!f.truth.untrained).length,
