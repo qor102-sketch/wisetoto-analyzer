@@ -38,7 +38,7 @@ export function combinedHistory(records,asOf,activation,b=bundle){
  // Preserve existing ledger and exclude date-only overlaps even with pending rows.
  for(const [k,l] of base.leagues)groups.set(k,[...l.rows]);
  let imported=0;
- for(const r of importedHistory(b,asOf,activation)){
+ for(const r of (Array.isArray(b)?b:[b]).flatMap(x=>importedHistory(x,asOf,activation))){
   if((internalByPair.get(pair(r))??[]).some(x=>Math.abs(x.startMs-r.startMs)<2*D))continue;
   const k=lk(r),a=groups.get(k)??[];a.push(r);groups.set(k,a);imported++;
  }
@@ -95,14 +95,14 @@ function goalModel(h,a,rows){
  for(let i=0;i<x.length;i++)for(let j=0;j<y.length;j++)p[i>j?"win":i===j?"draw":"lose"]+=x[i]*y[j];return p;
 }
 const weights={"축구":.65,"농구":.35,"배구":.35,"야구":.35};
-export function decision(f,market,history,ratings,now,asOf,activation,end){
+export function decision(f,market,history,ratings,now,asOf,activation,end,{maxLead=85,minTeam=5}={}){
  if(f.advancedEarlyV2||f.truth||isNbaGame(f)||!SPORTS.includes(f.sport)||!norm(f.league)||!norm(f.home)||!norm(f.away)||norm(f.home)===norm(f.away)||
-  ![now,asOf,activation,end,f.startMs].every(F)||asOf<activation||asOf>now||now-asOf>5*M||now>=end||f.startMs>=end||f.startMs-now<65*M||f.startMs-now>85*M)return null;
+  ![now,asOf,activation,end,f.startMs].every(F)||asOf<activation||asOf>now||now-asOf>5*M||now>=end||f.startMs>=end||f.startMs-now<65*M||f.startMs-now>maxLead*M)return null;
  const sides=f.sport==="축구"?["win","draw","lose"]:["win","lose"],cs=market?.choices;
  if(!Array.isArray(cs)||cs.length!==sides.length||new Set(cs.map(c=>c.side)).size!==sides.length||cs.some(c=>!sides.includes(c.side)||!F(c.p)||c.p<=0||c.p>=1||!F(c.odds)||c.odds<=1)||Math.abs(cs.reduce((a,c)=>a+c.p,0)-1)>1e-5)return null;
  const rows=history.groups.get(lk(f))??[],h=ratings.get(norm(f.home)),a=ratings.get(norm(f.away)),H=context(h,asOf),A=context(a,asOf);
  const marketP=Object.fromEntries(cs.map(c=>[c.side,c.p])),odds=Object.fromEntries(cs.map(c=>[c.side,c.odds]));
- const enough=rows.length>=10&&Math.min(H.n,A.n)>=5;
+ const enough=rows.length>=10&&Math.min(H.n,A.n)>=minTeam;
  const neutral=f.neutral===true,delta=enough?h.rating-a.rating+(neutral?0:settings[f.sport].home):null;
  const raw=enough?probabilities(f.sport,delta,rows):null,goals=raw&&f.sport==="축구"?goalModel(h,a,rows):null;
  const blend=w=>raw?Object.fromEntries(sides.map(s=>[s,(1-w)*marketP[s]+w*raw[s]])):null;

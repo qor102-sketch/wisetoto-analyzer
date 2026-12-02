@@ -220,3 +220,25 @@ test("advanced T60 research activates only on actual fresh scan and remains inde
  assert.equal(publicEvidence(repeat.state,now+2*MIN).advancedEarly.locked,1);
  assert.equal(publicEvidence(repeat.state,now+2*MIN).advancedEarly.officialChanged,false);
 });
+
+test("T60 resilience integration activates independently and persists newly missed deadlines",()=>{
+ const now=Date.parse("2026-12-01T12:00:00Z"),D=86400000;
+ const g=betman("soccer",now+110*MIN,[2.15,3,2.85],"축구 승무패");
+ const state={...init,pilot:{startedAt:now-34*D,lastReportedWeek:4},coverageV4StartedAt:now-D,advancedStartedAt:now-D};
+ const first=ingestEvidence(state,feed([g]),now);
+ assert.equal(first.stats.resilienceActivated,true);
+ assert.equal(first.stats.resilienceLocked,1);
+ assert.equal(first.state.fixtures[0].resilienceV3.leadMinutes,110);
+ assert.equal(first.state.fixtures[0].earlyShadowV1,undefined);
+ const publicData=publicEvidence(first.state,now);
+ assert.equal(publicData.resilience.locked,1);
+ assert.equal(publicData.resilience.officialChanged,false);
+ const late=betman("soccer",now+61*MIN,[2.15,3,2.85],"축구 승무패");
+ const second=ingestEvidence(first.state,feed([late]),now+2*MIN);
+ assert.equal(second.stats.resilienceLocked,0);
+ const upcoming=betman("soccer",now+200*MIN,[2.15,3,2.85],"축구 승무패");
+ const third=ingestEvidence(second.state,feed([upcoming]),now+3*MIN);
+ const fourth=ingestEvidence(third.state,feed([]),now+141*MIN);
+ assert.equal(fourth.stats.resilienceAuditChanged,true);
+ assert.ok(publicEvidence(fourth.state,now+141*MIN).resilience.deadline.missed>=1);
+});
