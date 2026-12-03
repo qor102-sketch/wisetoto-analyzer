@@ -87,10 +87,10 @@ export function lockPrecision(fixtures,markets,records,pilot,activation,now,asOf
 }
 const arms={market:c=>c.market,mix10:c=>c.mix10,mix20:c=>c.mix20,mix35:c=>c.mix35,adaptive:c=>c.adaptive,adaptiveWithHistory:c=>c.raw?c.adaptive:null,
  calibrated:c=>c.calibrated,qualified:c=>c.qualified?(c.calibrated??c.adaptive):null,top1:c=>c.top1?(c.calibrated??c.adaptive):null};
-function metric(rows,fn){let hits=0,bs=0,loss=0;
- for(const f of rows){const p=fn(f.precisionV4),y=f.truth.winner;hits+=Number(best(p)===y);bs+=brier(p,y);loss-=Math.log(Math.max(.000001,p[y]));}
+function metric(rows,fn){let hits=0,bs=0,loss=0,roi=0;
+ for(const f of rows){const p=fn(f.precisionV4),y=f.truth.winner;const side=best(p);hits+=Number(side===y);roi+=side===y?f.precisionV4.odds[side]-1:-1;bs+=brier(p,y);loss-=Math.log(Math.max(.000001,p[y]));}
  const n=rows.length,r=n?hits/n:0,z=1.6448536269514722,d=1+z*z/Math.max(1,n),mid=(r+z*z/(2*Math.max(1,n)))/d,half=z*Math.sqrt(r*(1-r)/Math.max(1,n)+z*z/(4*Math.max(1,n)**2))/d;
- return {graded:n,hits,hitRate:n?round(r):null,hitInterval90:n?[round(Math.max(0,mid-half)),round(Math.min(1,mid+half))]:null,brier:n?round(bs/n):null,logLoss:n?round(loss/n):null};}
+ return {graded:n,hits,hitRate:n?round(r):null,hitInterval90:n?[round(Math.max(0,mid-half)),round(Math.min(1,mid+half))]:null,unitROI:n?round(roi/n):null,brier:n?round(bs/n):null,logLoss:n?round(loss/n):null};}
 function compare(rows,activation,now){return Object.fromEntries(Object.entries(arms).map(([k,p])=>{const selected=rows.filter(f=>p(f.precisionV4)),g=selected.filter(f=>valid(f,activation,now+1));const m=metric(g,p),market=metric(g,c=>c.market);return [k,{selected:selected.length,coverage:rows.length?round(selected.length/rows.length):null,...m,matchedMarket:market,pairedBrierGain:m.graded?round(market.brier-m.brier):null}];}));}
 export function deadlinePrecision(fixtures,activation,now,e){
  const due=withoutNba(fixtures).filter(f=>sports.includes(f.sport)&&F(f.startMs)&&F(f.firstSeenAt)&&f.firstSeenAt<=f.startMs-60*M&&f.startMs-60*M>=activation&&f.startMs<e&&f.startMs-60*M<=now);

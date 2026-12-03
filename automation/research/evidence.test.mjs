@@ -242,3 +242,32 @@ test("T60 resilience integration activates independently and persists newly miss
  assert.equal(fourth.stats.resilienceAuditChanged,true);
  assert.ok(publicEvidence(fourth.state,now+141*MIN).resilience.deadline.missed>=1);
 });
+
+test("T60 precision integration locks a fresh independent record and persists missed-window evidence",()=>{
+ const now=Date.parse("2026-12-03T00:00:00Z"),D=86400000;
+ const g=betman("soccer",now+110*MIN,[2.15,3,2.85],"축구 승무패");
+ const state={...init,pilot:{startedAt:now-36*D,lastReportedWeek:4},coverageV4StartedAt:now-D,advancedStartedAt:now-D,resilienceStartedAt:now-D};
+ const first=ingestEvidence(state,feed([g]),now);
+ assert.equal(first.stats.precisionActivated,true);
+ assert.equal(first.stats.precisionLocked,1);
+ const row=first.state.fixtures[0];
+ assert.equal(row.precisionV4.leadMinutes,110);
+ assert.ok(row.resilienceV3);
+ assert.equal(row.precisionV4.arm,"market");
+ const previous=JSON.stringify(row.resilienceV3),saved=JSON.stringify(row.precisionV4);
+ const repeat=ingestEvidence(first.state,feed([g]),now+MIN);
+ assert.equal(repeat.stats.precisionLocked,0);
+ assert.equal(JSON.stringify(repeat.state.fixtures[0].resilienceV3),previous);
+ assert.equal(JSON.stringify(repeat.state.fixtures[0].precisionV4),saved);
+ const later=betman("soccer",now+200*MIN,[2.15,3,2.85],"축구 승무패");
+ const second=ingestEvidence(repeat.state,feed([later]),now+2*MIN);
+ const third=ingestEvidence(second.state,feed([]),now+100*MIN);
+ assert.ok(third.stats.precisionObserved>0);
+ const fourth=ingestEvidence(third.state,feed([]),now+141*MIN);
+ assert.equal(fourth.stats.precisionDeadlineChanged,true);
+ const report=publicEvidence(fourth.state,now+141*MIN).precision;
+ assert.equal(report.locked,1);
+ assert.equal(report.deadline.missed,1);
+ assert.equal(report.deadline.causes.FRESH_SCAN_NO_VALID_MARKET,1);
+ assert.equal(report.officialChanged,false);
+});
