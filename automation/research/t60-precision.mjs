@@ -7,7 +7,7 @@ const norm=x=>String(x??"").normalize("NFKC").trim().toLowerCase().replace(/\s+/
 const leagueKey=f=>JSON.stringify([f.sport,norm(f.league)]);
 const best=p=>Object.keys(p).sort((a,b)=>p[b]-p[a]||a.localeCompare(b))[0];
 const round=x=>F(x)?Number(x.toFixed(6)):null;
-const bundles=["openfootball-epl.json","openfootball-laliga.json","openfootball-seriea.json"].map(p=>JSON.parse(readFileSync(new URL("./history/"+p,import.meta.url),"utf8")));
+const bundles=["openfootball-epl.json","openfootball-laliga.json","openfootball-seriea.json","openfootball-bundesliga.json","openfootball-ligue1.json"].map(p=>JSON.parse(readFileSync(new URL("./history/"+p,import.meta.url),"utf8")));
 const end=p=>F(p?.startedAt)&&p.startedAt>0?p.startedAt+56*D:null;
 const blend=(m,p,w)=>Object.fromEntries(Object.keys(m).map(k=>[k,(1-w)*m[k]+w*p[k]]));
 const brier=(p,y)=>Object.keys(p).reduce((a,k)=>a+(p[k]-Number(k===y))**2,0);
@@ -45,6 +45,15 @@ export function calibrate(p,rows,sport,arm,activation,asOf){
  const q=Math.max(.01,Math.min(.99,v+adjustment));
  return {n:g.length,prob:Object.fromEntries(Object.keys(p).map(k=>[k,k===side?q:p[k]*(1-q)/(1-v)]))};
 }
+// Compare independent scoring and Elo signals without treating agreement as proof.
+export function goalSignals(c,n){
+ const shrink=n/(n+8),goal=c.goals??null;
+ const goalMix20=goal?blend(c.market,goal,.20*shrink):null;
+ const goalMix35=goal?blend(c.market,goal,.35*shrink):null;
+ const ensemble=c.raw&&goal?blend(c.market,blend(c.raw,goal,.5),.35*shrink):null;
+ const agreement=!!c.raw&&!!goal&&best(c.market)===best(c.raw)&&best(c.market)===best(goal);
+ return {goalMix20,goalMix35,ensemble,agreement};
+}
 export function lockPrecision(fixtures,markets,records,pilot,activation,now,asOf){
  const e=end(pilot);
  if(!F(activation)||!F(e)||!F(asOf)||!F(now)||asOf<activation||asOf>now||now-asOf>5*M||now>=e)return {locked:0,observed:0};
@@ -68,6 +77,7 @@ export function lockPrecision(fixtures,markets,records,pilot,activation,now,asOf
   const arms=Object.fromEntries(fixed.map((k,i)=>[k,c.raw?blend(c.market,c.raw,[.10,.20,.35][i]*shrink):null]));
   if(!choices.has(f.sport))choices.set(f.sport,chooseWeight(prior,f.sport,activation,asOf));
   const learned=choices.get(f.sport),arm=c.raw?learned.arm:"market",p=arm==="market"?c.market:arms[arm];
+  const goal=goalSignals(c,n);
   const cal=calibrate(p,prior,f.sport,arm,activation,asOf),adjusted=cal.prob??p;
   const side=best(adjusted),marketSide=best(c.market),values=Object.values(adjusted).sort((a,b)=>b-a);
   // Research candidate only. No forced pick, no claim of positive expected return.
@@ -75,7 +85,8 @@ export function lockPrecision(fixtures,markets,records,pilot,activation,now,asOf
   const rank=qualified?round(Math.min(adjusted[side],c.market[side])-.12/Math.sqrt(n)):null;
   f.precisionV4={version:V,lockedAt:now,asOf,leadMinutes:c.leadMinutes,market:c.market,odds:c.odds,raw:c.raw,...arms,
    adaptive:p,arm,learning:learned,calibrated:cal.prob,calibrationN:cal.n,homeN:c.home.n,awayN:c.away.n,
-   importedLeague:c.importedLeague,lineup:c.lineup,qualified,top1:false,rank};
+   importedLeague:c.importedLeague,lineup:c.lineup,qualified,top1:false,rank,goalModel:c.goals,...goal,
+   strictConsensus:qualified&&goal.agreement&&side===best(c.market),strictEloAgreement:qualified&&!!c.raw&&best(c.raw)===side};
   locked.push(f);
  }
  const day=f=>new Date(f.startMs+9*3600000).toISOString().slice(0,10);
@@ -85,7 +96,8 @@ export function lockPrecision(fixtures,markets,records,pilot,activation,now,asOf
  }
  return {locked:locked.length,observed};
 }
-const arms={market:c=>c.market,mix10:c=>c.mix10,mix20:c=>c.mix20,mix35:c=>c.mix35,adaptive:c=>c.adaptive,adaptiveWithHistory:c=>c.raw?c.adaptive:null,
+const arms={market:c=>c.market,rawElo:c=>c.raw,goalModel:c=>c.goalModel,goalMix20:c=>c.goalMix20,goalMix35:c=>c.goalMix35,ensemble:c=>c.ensemble,mix10:c=>c.mix10,mix20:c=>c.mix20,mix35:c=>c.mix35,adaptive:c=>c.adaptive,adaptiveWithHistory:c=>c.raw?c.adaptive:null,
+ strictConsensus:c=>c.strictConsensus?(c.calibrated??c.adaptive):null,strictEloAgreement:c=>c.strictEloAgreement?(c.calibrated??c.adaptive):null,
  calibrated:c=>c.calibrated,qualified:c=>c.qualified?(c.calibrated??c.adaptive):null,top1:c=>c.top1?(c.calibrated??c.adaptive):null};
 function metric(rows,fn){let hits=0,bs=0,loss=0,roi=0;
  for(const f of rows){const p=fn(f.precisionV4),y=f.truth.winner;const side=best(p);hits+=Number(side===y);roi+=side===y?f.precisionV4.odds[side]-1:-1;bs+=brier(p,y);loss-=Math.log(Math.max(.000001,p[y]));}
@@ -104,6 +116,7 @@ export function precisionReport(state,now){
  return {version:V,status:now<e?"COLLECTING":"REVIEW_REQUIRED",startedAt:activation,endsAt:e,locked:rows.length,deadline:deadlinePrecision(all,activation,now,e),
  sources:bundles.map(b=>({league:b.league,commit:b.commit,available:importedHistory(b,now,activation).length})),fixturesWithImported:rows.filter(f=>f.precisionV4.importedLeague>0).length,
  armCounts:Object.fromEntries(["market",...fixed].map(k=>[k,rows.filter(f=>f.precisionV4.arm===k).length])),
+ historyCoverage:Object.fromEntries([...new Set(rows.map(f=>f.league))].map(l=>{const g=rows.filter(f=>f.league===l);return [l,{locked:g.length,modeled:g.filter(f=>f.precisionV4.raw).length,imported:g.filter(f=>f.precisionV4.importedLeague>0).length,insufficientHistory:g.filter(f=>!f.precisionV4.raw).length}]})),
  strategies:compare(rows,activation,now),bySport:Object.fromEntries(sports.map(s=>[s,compare(rows.filter(f=>f.sport===s),activation,now)])),
  officialChanged:false,autoPromote:false,note:"Independent prospective experiment. Fixed capped model arms, market fallback, strictly prior paired learning and calibration. Daily first qualifying batch only."};
 }

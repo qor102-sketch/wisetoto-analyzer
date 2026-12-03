@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {chooseWeight,calibrate,lockPrecision,precisionReport,deadlinePrecision} from "./t60-precision.mjs";
+import {chooseWeight,calibrate,lockPrecision,precisionReport,deadlinePrecision,goalSignals} from "./t60-precision.mjs";
 const M=60000,D=86400000,now=Date.parse("2026-12-03T00:00:00Z"),activation=now-40*D,pilot={startedAt:now-36*D};
 const m={win:.65,draw:.2,lose:.15},p={win:.75,draw:.15,lose:.10};
 const prior=Array.from({length:30},(_,i)=>{const t=now-(i+1)*D;return {sport:"축구",startMs:t,truth:{winner:"win",verifiedAt:t+M},precisionV4:{version:"t60-precision-v4",asOf:t-90*M,lockedAt:t-90*M,market:m,mix10:p,mix20:p,mix35:p}}});
@@ -34,4 +34,13 @@ test("record actual fresh scans without a valid market; audit does not infer sou
  assert.equal(lockPrecision(rows,new Map(),hist,pilot,now,now,now).observed,1);
  assert.equal(x.precisionWindow.marketPresent,0);assert.equal(lockPrecision(rows,new Map(),hist,pilot,now,now,now).observed,0);
  const audit=deadlinePrecision(rows,now,now+60*M,now+10*D);assert.equal(audit.missed,1);assert.equal(audit.causes.FRESH_SCAN_NO_VALID_MARKET,1);
+});
+
+test("goal model comparison remains separate and strict consensus rejects disagreement",()=>{
+ const c={market:{win:.60,draw:.25,lose:.15},raw:{win:.70,draw:.15,lose:.15},goals:{win:.52,draw:.27,lose:.21}};
+ const g=goalSignals(c,10);assert.equal(g.agreement,true);
+ for(const p of [g.goalMix20,g.goalMix35,g.ensemble])assert.ok(Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-1)<1e-9);
+ assert.equal(goalSignals({...c,goals:{win:.20,draw:.25,lose:.55}},10).agreement,false);
+ assert.equal(goalSignals({...c,goals:null},10).goalMix20,null);
+ assert.equal(goalSignals({...c,raw:null},10).agreement,false);
 });
