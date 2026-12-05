@@ -1,3 +1,4 @@
+import {reservedFocusDays} from "../sport-focus.mjs";
 // Prospective precision lane: do not overwrite any legacy decision or truth.
 import {readFileSync} from "node:fs";
 import {withoutNba} from "../nba-policy.mjs";
@@ -90,7 +91,7 @@ export function lockPrecision(fixtures,markets,records,pilot,activation,now,asOf
   locked.push(f);
  }
  const day=f=>new Date(f.startMs+9*3600000).toISOString().slice(0,10);
- const used=new Set(all.filter(f=>f.precisionV4?.top1).map(day));
+ const used=new Set([...reservedFocusDays(pilot,"precisionV4"),...all.filter(f=>f.precisionV4?.top1).map(day)]);
  for(const f of locked.filter(f=>f.precisionV4.qualified).sort((a,b)=>b.precisionV4.rank-a.precisionV4.rank||a.startMs-b.startMs||String(a.id).localeCompare(String(b.id)))){
   const d=day(f);if(!used.has(d)){f.precisionV4.top1=true;used.add(d);}
  }

@@ -1,5 +1,7 @@
 // User-directed future scope; historical records remain immutable.
 export const FOCUS_SPORTS=Object.freeze(["축구","야구"]);
+export const TOP1_LANES=Object.freeze(["sportShadowV3","earlyShadowV1","advancedEarlyV2","resilienceV3","precisionV4"]);
+export function reservedFocusDays(pilot,lane){return pilot?.focusExcludedTop1Days?.[lane]??[];}
 export const isFocusSport=r=>["축구","야구","soccer","football","baseball"].includes(String(r?.sport??"").normalize("NFKC").trim().toLowerCase());
 export const focusRows=rows=>(Array.isArray(rows)?rows:[]).filter(isFocusSport);
 export function focusFeed(p){
@@ -21,7 +23,10 @@ export function focusLedger(state,key,now=Date.now()){
   next.archivedFixtures=0;next.resilienceBasketball={};
   const blocked=new Set(state.pilot?.nbaExcludedShadowDates??[]);
   for(const r of excluded)if(r.frozenCandidate&&Number.isFinite(r.startMs))blocked.add(new Date(r.startMs+9*3600000).toISOString().slice(0,10));
-  if(state.pilot)next.pilot={...state.pilot,nbaExcludedShadowDates:[...blocked].sort()};
+  if(state.pilot){
+   const reserved=Object.fromEntries(TOP1_LANES.map(lane=>[lane,[...new Set([...(state.pilot.focusExcludedTop1Days?.[lane]??[]),...excluded.filter(r=>r[lane]?.top1===true&&Number.isFinite(r.startMs)).map(r=>new Date(r.startMs+9*3600000).toISOString().slice(0,10))])].sort()]));
+   next.pilot={...state.pilot,nbaExcludedShadowDates:[...blocked].sort(),focusExcludedTop1Days:reserved};
+  }
  }
  return {state:next,changed:true};
 }

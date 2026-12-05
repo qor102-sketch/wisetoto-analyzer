@@ -1,3 +1,4 @@
+import {reservedFocusDays} from "../sport-focus.mjs";
 // T-60 independent research lane. Freeze before deadline; never replace.
 import {withoutNba,isNbaGame} from "../nba-policy.mjs";
 import {confirmedLineup} from "./sport-shadow.mjs";
@@ -81,7 +82,7 @@ export function lockEarly(fixtures,markets,records,pilot,activation,now,asOf){
   if(c){f.earlyShadowV1=c;locked.push(f);}
  }
  const date=f=>new Date(f.startMs+9*3600000).toISOString().slice(0,10);
- const used=new Set(fixtures.filter(f=>f.earlyShadowV1?.top1).map(date));
+ const used=new Set([...reservedFocusDays(pilot,"earlyShadowV1"),...fixtures.filter(f=>f.earlyShadowV1?.top1).map(date)]);
  // One first qualifying batch per KST day; rank only then-known candidates.
  for(const f of locked.filter(f=>f.earlyShadowV1.qualified).sort((a,b)=>b.earlyShadowV1.mix[b.earlyShadowV1.modelSide]-a.earlyShadowV1.mix[a.earlyShadowV1.modelSide]||a.startMs-b.startMs||String(a.id).localeCompare(String(b.id)))){
   const day=date(f);if(!used.has(day)){f.earlyShadowV1.top1=true;used.add(day);}

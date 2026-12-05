@@ -1,3 +1,4 @@
+import {reservedFocusDays} from "../sport-focus.mjs";
 // Separate prospective research lane. Never mutate V1/V2 or official predictions.
 import {readFileSync} from "node:fs";
 import {withoutNba} from "../nba-policy.mjs";
@@ -70,7 +71,7 @@ export function lockResilience(fixtures,markets,records,pilot,activation,now,asO
   locked.push(f);
  }
  const day=f=>new Date(f.startMs+9*3600000).toISOString().slice(0,10);
- const used=new Set(all.filter(f=>f.resilienceV3?.top1).map(day));
+ const used=new Set([...reservedFocusDays(pilot,"resilienceV3"),...all.filter(f=>f.resilienceV3?.top1).map(day)]);
  for(const f of locked.filter(f=>f.resilienceV3.qualified).sort((a,b)=>b.resilienceV3.rank-a.resilienceV3.rank||a.startMs-b.startMs||String(a.id).localeCompare(String(b.id)))){
   const d=day(f);if(!used.has(d)){f.resilienceV3.top1=true;used.add(d);}
  }

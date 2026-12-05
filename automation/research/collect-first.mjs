@@ -2,6 +2,7 @@
 // Zero predictions. Results are added ONLY when a provider confirms final.
 import {sportName} from "../logic.mjs";
 import {isNbaGame,withoutNba} from "../nba-policy.mjs";
+import {focusRows,isFocusSport} from "../sport-focus.mjs";
 import {scorePlausibility} from "../../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
 import {publicOperationalEffect} from "./operational-effect.mjs";
 import {diagnoseDataQuality} from "./data-quality-audit.mjs";
@@ -24,10 +25,13 @@ const sourceId=g=>{
 export function collect(state,feed,now=Date.now(),observedAt=now){
  if(!feed?.ok||!Array.isArray(feed.games)||!Number.isFinite(observedAt)||observedAt>now||
    now-observedAt>5*M)throw Error("fresh Betman feed required");
+ if(state?.sportFocus&&state.records.some(r=>!isFocusSport(r)))throw Error("FOCUS_MIGRATION_REQUIRED");
  const by=new Map(withoutNba(state?.records).map(r=>[r.key,{...r}]));
  const sinceLastScan=Number.isFinite(state?.lastFeedAt)?observedAt-state.lastFeedAt:null;
- const eligibleGames=withoutNba(feed.games);
- const summary={listed:eligibleGames.length,excludedNba:feed.games.length-eligibleGames.length,
+ const nonNba=withoutNba(feed.games);
+ const eligibleGames=state?.sportFocus?focusRows(nonNba):nonNba;
+ const summary={listed:eligibleGames.length,excludedNba:feed.games.length-nonNba.length,
+   ...(state?.sportFocus?{excludedOutOfScope:nonNba.length-eligibleGames.length}:{}),
    window:0,new:0,revisited:0,
    discovered:0,resultOnlyDiscovered:0,pregameCaptured:0,
    missedWindow:0,missingIdentity:0,noOdds:0,watchlistMissing:0,
