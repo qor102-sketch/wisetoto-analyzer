@@ -112,7 +112,7 @@ export default function AutomationDashboard(){
       const stale=!Number.isFinite(last)||gap>25*60_000;
       return <div className={"scan-health-box "+(!h.sourceOk||stale?"scan-alert":"scan-success")}>
         <div className="scan-head"><strong>{stale?"⚠ 자동 경기검색 지연":h.sourceOk?"✓ 자동 경기검색 정상":"⚠ 경기목록 수집 실패"}</strong><span>마지막 검색 {Number.isFinite(last)?date(last)+" KST":"미확인"}</span></div>
-        <div className="scan-metrics"><span>축구 {h.feedSports?.["축구"]??0}</span><span>농구 {h.feedSports?.["농구"]??0}</span><span>야구 {h.feedSports?.["야구"]??0}</span><span>배구 {h.feedSports?.["배구"]??0}</span><span>경기 전 분석 대상 {h.eligibleForPregame??0}</span></div>
+        <div className="scan-metrics"><span>축구 {h.feedSports?.["축구"]??0}</span><span>야구 {h.feedSports?.["야구"]??0}</span><span>경기 전 분석 대상 {h.eligibleForPregame??0}</span><span>신규 자동 분석: 축구·야구 전용 (과거 공식 기록 보존)</span></div>
         {!h.sourceOk&&<p>Betman 조회 실패. 신규 PRE 저장이 중단될 수 있습니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/qor102-sketch/wisetoto-analyzer/actions/workflows/wisetoto-auto-analysis.yml">오류 로그 확인 ↗</a></p>}
         {stale&&<p>최근 25분 이상 정상적인 검색 기록이 없습니다. GitHub Actions 예약 실행 상태를 확인하세요.</p>}
       </div>;

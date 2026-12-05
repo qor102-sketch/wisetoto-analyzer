@@ -1133,10 +1133,8 @@ export async function GET(
         deduped.values()
       );
 
-    const games: AnyObj[] =
-      groupSchedules(
-        schedules
-      ).filter(game => !isExcludedNba(game));
+    const grouped: AnyObj[] = groupSchedules(schedules).filter(game => !isExcludedNba(game));
+    const games = grouped.filter(game => ["soccer","baseball"].includes(getSport(game)));
 
     const now =
       Date.now();
@@ -1261,6 +1259,9 @@ export async function GET(
 
       count:
         filtered.length,
+      scopeExcluded: grouped.length > games.length,
+      scopeOriginalGameCount: grouped.length,
+      scopeExcludedCount: grouped.length - games.length,
 
       rawScheduleCount:
         schedules.length,

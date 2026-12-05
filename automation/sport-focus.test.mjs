@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {validFeed} from "./feed.mjs";
 import {focusRows,focusFeed,focusLedger,splitFocusStorage,restoreFocusStorage} from "./sport-focus.mjs";
 const rows=[{id:"s",sport:"축구"},{id:"b",sport:"야구"},{id:"k",sport:"농구",frozenCandidate:{side:"win"},startMs:1796370000000},{id:"v",sport:"배구",truth:{winner:"win"}}];
 test("only football and baseball are in active scope",()=>{
  assert.deepEqual(focusRows(rows).map(r=>r.id),["s","b"]);
- const p=focusFeed({ok:true,games:rows.slice(2)});assert.equal(p.games.length,0);assert.equal(p.scopeExcludedCount,2);
+ const p=focusFeed({ok:true,games:rows.slice(2)});assert.equal(p.games.length,0);assert.equal(p.scopeExcludedCount,2);assert.equal(validFeed(p),true);assert.equal(validFeed({ok:true,games:[]}),false);
 });
 test("scope migration preserves excluded rows exactly and is idempotent",()=>{
  const state={fixtures:rows,pilot:{startedAt:1},archivedFixtures:3};
