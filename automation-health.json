@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-05T01:57:17.600Z",
+  "scannedAt": "2026-12-05T02:07:30.628Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,12 +10,12 @@
     "야구": 0,
     "배구": 6
   },
-  "eligibleForPregame": 1,
+  "eligibleForPregame": 16,
   "eligibleBySport": {
-    "축구": 1,
-    "농구": 0,
+    "축구": 12,
+    "농구": 3,
     "야구": 0,
-    "배구": 0
+    "배구": 1
   },
   "awaitingPostmatch": 0,
   "feedOrigin": "fresh-fetch-attempt-1",
