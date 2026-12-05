@@ -1134,7 +1134,7 @@ export async function GET(
       );
 
     const grouped: AnyObj[] = groupSchedules(schedules).filter(game => !isExcludedNba(game));
-    const games = grouped.filter(game => ["soccer","baseball"].includes(getSport(game)));
+    const games = grouped.filter(game => ["soccer","baseball"].includes(getSport(game)??""));
 
     const now =
       Date.now();
