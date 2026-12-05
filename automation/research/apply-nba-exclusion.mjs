@@ -21,8 +21,8 @@ async function migrate(name,transform){
  return {name,status:"PURGED",removed:removed??0};
 }
 const result=[];
-result.push(await migrate("collect-first-state.json",s=>{const n=purgeNbaCollectionState(s,now),f=focusLedger(n.state,"records",now);return {state:f.state,removed:n.removed,changed:f.changed};}));
-result.push(await migrate("research-state.json",s=>{const n=purgeNbaResearchState(s,now),f=focusLedger(n.state,"fixtures",now);if(f.changed)f.state.focusLegacy.pilotReport=buildPilotReport(n.state,now);return {state:f.state,removed:n.removed,changed:f.changed};}));
+result.push(await migrate("collect-first-state.json",s=>{const n=purgeNbaCollectionState(s,now),f=process.env.WISETOTO_SPORT_FOCUS==="1"||n.state.sportFocus?focusLedger(n.state,"records",now):{state:n.state,changed:false};return {state:f.state,removed:n.removed,changed:f.changed};}));
+result.push(await migrate("research-state.json",s=>{const n=purgeNbaResearchState(s,now),f=process.env.WISETOTO_SPORT_FOCUS==="1"||n.state.sportFocus?focusLedger(n.state,"fixtures",now):{state:n.state,changed:false};if(f.changed)f.state.focusLegacy.pilotReport=buildPilotReport(n.state,now);return {state:f.state,removed:n.removed,changed:f.changed};}));
 result.push(await migrate("state.json",s=>{
  if(!s||typeof s!=="object"||!s.localStorage||typeof s.localStorage!=="object")
   throw Error("NBA_TRACKER_STATE_INVALID");
