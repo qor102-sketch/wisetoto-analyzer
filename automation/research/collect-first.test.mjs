@@ -301,3 +301,12 @@ test("pending results remain independently retryable through the full 28-day pil
  assert.equal(dueResults(pre,row.startMs+41*day).length,1);
  assert.equal(dueResults(pre,row.startMs+43*day).length,0);
 });
+
+test("scoped collector rejects out-of-scope offers even if caller supplied mixed feed",()=>{
+ const state={schema:SCHEMA,records:[],sportFocus:{version:1,sports:["축구","야구"]}};
+ const games=["soccer","baseball","basketball","volleyball"].map(s=>g(s));
+ const c=collect(state,{ok:true,games},T);
+ assert.equal(c.summary.excludedOutOfScope,2);assert.equal(c.summary.excludedNba,0);
+ assert.deepEqual(c.state.records.map(r=>r.sport).sort(),["야구","축구"].sort());
+ assert.throws(()=>collect({...state,records:[{sport:"농구"}]},{ok:true,games:[]},T),/FOCUS_MIGRATION_REQUIRED/);
+});

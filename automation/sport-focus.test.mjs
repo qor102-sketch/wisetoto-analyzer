@@ -23,3 +23,13 @@ test("browser scope and excluded official rows restored exactly",()=>{
  const x=splitFocusStorage(storage);assert.deepEqual(JSON.parse(x.active[k]),rows.slice(0,2));
  const back=restoreFocusStorage(x.active,x.legacy);assert.deepEqual(JSON.parse(back[k]),rows);assert.deepEqual(JSON.parse(back[a]),{records:rows,version:2});
 });
+
+test("reserve only the actual excluded TOP1 date per research lane",()=>{
+ const at=1796370000000,day=new Date(at+9*3600000).toISOString().slice(0,10);
+ const x={sport:"농구",startMs:at,precisionV4:{top1:true},resilienceV3:{top1:false},earlyShadowV1:{top1:true}};
+ const {state}=focusLedger({fixtures:[x],pilot:{startedAt:1}},"fixtures",at);
+ assert.deepEqual(state.pilot.focusExcludedTop1Days.precisionV4,[day]);
+ assert.deepEqual(state.pilot.focusExcludedTop1Days.earlyShadowV1,[day]);
+ assert.deepEqual(state.pilot.focusExcludedTop1Days.resilienceV3,[]);
+ assert.deepEqual(state.focusLegacy.rows,[x]);
+});
