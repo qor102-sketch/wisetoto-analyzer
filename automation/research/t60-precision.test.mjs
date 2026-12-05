@@ -44,3 +44,11 @@ test("goal model comparison remains separate and strict consensus rejects disagr
  assert.equal(goalSignals({...c,goals:null},10).goalMix20,null);
  assert.equal(goalSignals({...c,raw:null},10).agreement,false);
 });
+
+test("excluded sport TOP1 reserves the day without blocking football analysis",()=>{
+ const x={...f},day=new Date(x.startMs+9*3600000).toISOString().slice(0,10);
+ const scopedPilot={...pilot,focusExcludedTop1Days:{precisionV4:[day]}};
+ assert.equal(lockPrecision([x],new Map([["f",market]]),hist,scopedPilot,now,now,now).locked,1);
+ assert.equal(x.precisionV4.qualified,true);
+ assert.equal(x.precisionV4.top1,false);
+});

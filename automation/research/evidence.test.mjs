@@ -271,3 +271,15 @@ test("T60 precision integration locks a fresh independent record and persists mi
  assert.equal(report.deadline.causes.FRESH_SCAN_NO_VALID_MARKET,1);
  assert.equal(report.officialChanged,false);
 });
+
+
+test("football/baseball scope rejects court sports from research ingestion",()=>{
+ const now=Date.parse("2026-12-05T00:00:00Z");
+ const state={...init,sportFocus:{version:1,sports:["축구","야구"]},focusLegacy:{rows:[{sport:"농구",id:"old",truth:{winner:"win"}}]}};
+ const games=[betman("soccer",now+75*MIN),betman("basketball",now+75*MIN),betman("volleyball",now+75*MIN)];
+ const result=ingestEvidence(state,feed(games),now);
+ assert.ok(result.state.fixtures.length>0);
+ assert.ok(result.state.fixtures.every(f=>["축구","야구"].includes(f.sport)));
+ assert.deepEqual(result.state.focusLegacy,state.focusLegacy);
+ assert.equal(publicEvidence(result.state,now).sportFocus.version,1);
+});

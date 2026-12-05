@@ -2,6 +2,7 @@
 // Never backfill past kickoff, never use final scores as pregame features.
 import {sportName} from "../logic.mjs";
 import {isNbaGame,withoutNba,purgeNbaResearchState} from "../nba-policy.mjs";
+import {focusRows} from "../sport-focus.mjs";
 import {buildPilotReport,selectPostPilotTop1} from "./pilot-top1.mjs";
 import {lockAccuracyShadow,buildAccuracyShadowReport} from "./accuracy-shadow.mjs";
 import {lockSportShadows,buildSportShadowReport} from "./sport-shadow.mjs";
@@ -142,8 +143,9 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
    throw Error("Never backdate a stale research feed");
  const migrated=purgeNbaResearchState(state,now);
  state=migrated.state;
- const eligibleGames=withoutNba(feed.games);
- const existing=withoutNba(state?.fixtures);
+ const eligibleGames=state.sportFocus?focusRows(feed.games):withoutNba(feed.games);
+ const existing=state.sportFocus?focusRows(state.fixtures):withoutNba(state?.fixtures);
+ if(state.sportFocus){verifiedRecords=focusRows(verifiedRecords);collectionRecords=focusRows(collectionRecords);}
  const byId=new Map(existing.filter(f=>f?.id&&Number.isFinite(f.startMs)).map(f=>[f.id,{...f,snapshots:[...(f.snapshots||[])]}]));
  let captured=0,examined=0,settled=0;
  const currentMarkets=new Map();
@@ -249,6 +251,7 @@ export function publicEvidence(state,now=Date.now()){
    }));
  return {schema:"wisetoto-public-evidence-v1",generatedAt:new Date(now).toISOString(),
    disclaimer:"4주 연구 그림자 TOP1과 기존 frozen PRE 및 공식 TOP1은 별개. 소표본 성과는 수익 보장이 아님.",
+   ...(state.sportFocus?{sportFocus:state.sportFocus,historicalPilot:state.focusLegacy?.pilotReport??null}:{}),
    pilot:buildPilotReport(state,now),pilotTop1:selectPostPilotTop1(state,now),
    accuracyShadow:buildAccuracyShadowReport(state,now),
    sportShadow:buildSportShadowReport(state,now),

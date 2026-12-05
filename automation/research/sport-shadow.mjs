@@ -1,3 +1,4 @@
+import {reservedFocusDays} from "../sport-focus.mjs";
 // Prospective only. No official PRE/TOP1 changes, no external requests.
 import {isNbaGame,withoutNba} from "../nba-policy.mjs";
 import {scorePlausibility} from "../../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
@@ -123,7 +124,7 @@ export function lockSportShadows(fixtures,markets,records,pilot,now,asOf){
  }
  // One actual pregame lock per KST kickoff day. First qualifying scan wins;
  // never retrospectively choose a later match after an earlier result.
- const used=new Set(fixtures.filter(f=>f.sportShadowV3?.top1).map(f=>day(f.startMs)));
+ const used=new Set([...reservedFocusDays(pilot,"sportShadowV3"),...fixtures.filter(f=>f.sportShadowV3?.top1).map(f=>day(f.startMs))]);
  const candidates=locked.filter(f=>f.sportShadowV3.lineupSelected)
   .sort((a,b)=>b.sportShadowV3.mixed[b.sportShadowV3.modelSide]-a.sportShadowV3.mixed[a.sportShadowV3.modelSide]||
     a.startMs-b.startMs||String(a.id).localeCompare(String(b.id)));

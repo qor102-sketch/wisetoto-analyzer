@@ -12,7 +12,7 @@ export function excludeNbaFeed(p){
 }
 export function validFeed(p){
  return !!p&&p.ok===true&&Array.isArray(p.games)&&(p.games.length>0||(p.nbaExcluded===true&&p.originalGameCount>0&&
-    p.nbaExcludedCount===p.originalGameCount)) &&
+    p.nbaExcludedCount===p.originalGameCount)||(p.scopeExcluded===true&&p.scopeOriginalGameCount>0&&p.scopeExcludedCount===p.scopeOriginalGameCount)) &&
   p.games.every(g=>typeof g==="object"&&g!==null);
 }
 export function cachedFeed(value,now=Date.now()){

@@ -1,3 +1,4 @@
+import {reservedFocusDays} from "../sport-focus.mjs";
 // Advanced T-60 experiment. Imported date-only results are feature history only.
 import {readFileSync} from "node:fs";
 import {withoutNba,isNbaGame} from "../nba-policy.mjs";
@@ -129,7 +130,7 @@ export function lockAdvanced(fixtures,markets,records,pilot,activation,now,asOf)
  for(const f of due){const k=lk(f);if(!cache.has(k))cache.set(k,advancedRatings(history.groups.get(k)??[],f.sport,asOf));
   const c=decision(f,markets.get(f.id),history,cache.get(k),now,asOf,activation,end);if(c){f.advancedEarlyV2=c;locked.push(f);}}
  // Keep one first qualifying batch per day. No hindsight global maximum.
- const day=f=>new Date(f.startMs+9*3600000).toISOString().slice(0,10),used=new Set(fixtures.filter(f=>f.advancedEarlyV2?.top1).map(day));
+ const day=f=>new Date(f.startMs+9*3600000).toISOString().slice(0,10),used=new Set([...reservedFocusDays(pilot,"advancedEarlyV2"),...fixtures.filter(f=>f.advancedEarlyV2?.top1).map(day)]);
  for(const f of locked.filter(f=>f.advancedEarlyV2.qualified).sort((a,b)=>Math.max(...Object.values(b.advancedEarlyV2.sportMix))-Math.max(...Object.values(a.advancedEarlyV2.sportMix))||a.startMs-b.startMs||String(a.id).localeCompare(String(b.id)))){
   const d=day(f);if(!used.has(d)){f.advancedEarlyV2.top1=true;used.add(d);}}
  return locked.length;
