@@ -217,6 +217,7 @@ export function projection(state,now=Date.now()){
    .sort((a,b)=>b.startMs-a.startMs).slice(0,150);
  const all=withoutNba(state.records);
  return {schema:"wisetoto-collect-first-public-v1",generatedAt:new Date(now).toISOString(),
+   ...(state.sportFocus?{sportFocus:state.sportFocus}:{}),
    resultAudit:finalAuditBacklog(state,now),
    qualityAudit:diagnoseDataQuality(state,now),
    operationalEffect:publicOperationalEffect(state),

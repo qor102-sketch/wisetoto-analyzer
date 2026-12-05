@@ -105,6 +105,8 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      WISETOTO_SPORT_FOCUS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -192,7 +194,7 @@ jobs:
               exit 1
               ;;
           esac
-      - name: Apply user-directed NBA deletion before collection and reports
+      - name: Apply NBA deletion and preserve excluded-sport history before collection
         id: nba_optout
         if: steps.ledger_restore.outcome == 'success' && steps.evidence_restore.outcome == 'success'
         run: node automation/research/apply-nba-exclusion.mjs
@@ -288,7 +290,7 @@ jobs:
             import fs from "node:fs";
             let rows=[];
             try{rows=JSON.parse(fs.readFileSync("automation-state/collect-first-state.json","utf8")).records??[]}catch{}
-            const verified=rows.filter(x=>x.verdict==="VERIFIED" &&
+            const verified=rows.filter(x=>["축구","야구"].includes(x.sport) && x.verdict==="VERIFIED" &&
               Number.isFinite(x.pregameCapturedAt) && x.pregameCapturedAt<x.startMs).length;
             // The 40-sample floor is not approval of predictive validity.
             // Only opt back in after a separate time-ordered research review.

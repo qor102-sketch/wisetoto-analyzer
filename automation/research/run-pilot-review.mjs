@@ -40,7 +40,7 @@ export async function writePilotReview({root="automation-state/",now=Date.now()}
  // an unnecessary GitHub PUT when no fixture/result/lineup evidence changed.
  const withoutClock=v=>v?((({asOf,...rest})=>rest)(v)):null;
  const changedFunnel=JSON.stringify(withoutClock(previous?.collectionPipeline))!==JSON.stringify(withoutClock(funnel));
- if(changed||changedFunnel||migrated.removed){
+ if(changed||changedFunnel||migrated.removed||previous?.sportFocus?.version!==state.sportFocus?.version){
    await fs.writeFile(root+"research-public.json",
      JSON.stringify({...publicEvidence(state,now),collectionPipeline:funnel})+"\n");
  }
