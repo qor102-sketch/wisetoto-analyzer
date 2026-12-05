@@ -1,6 +1,7 @@
 // Light, browser-independent capture + results reconciliation. Never creates PRE picks.
 import fs from "node:fs/promises";
 import {loadFeed} from "../feed.mjs";
+import {focusFeed,focusRows,focusLedger,isFocusSport} from "../sport-focus.mjs";
 import {getRecords,STATE_FILE} from "../logic.mjs";
 import {SCHEMA,collect,settlement,mergeProviderFinal,deferFinalWithoutProvider,recordEspnKickoffEvidence,projection,finalAuditBacklog} from "./collect-first.mjs";
 import {lookupVolleyballFinal} from "./volleyball-result.mjs";
@@ -28,6 +29,8 @@ catch(e){if(e?.code==="ENOENT")state={schema:SCHEMA,records:[]};else throw e;}
 if(state.schema!==SCHEMA)throw Error("ledger schema incompatible: refuse data loss");
 const nbaPolicy=purgeNbaCollectionState(state,Date.now());
 state=nbaPolicy.state;
+if(process.env.WISETOTO_SPORT_FOCUS==="1"||state.sportFocus)state=focusLedger(state,"records",Date.now()).state;
+const focused=!!state.sportFocus;
 if(nbaPolicy.removed)console.log("NBA_COLLECTION_PURGE "+JSON.stringify({
  removed:nbaPolicy.removed,remaining:state.records.length,
  protectedOriginalPregame:true,policy:"NO_FUTURE_NBA_COLLECTION"
@@ -39,7 +42,8 @@ const scanStartedAt=Date.now();
 const now=scanStartedAt;
 let fresh=false;
 try{
- const feed=await loadFeed(now);
+ const originalFeed=await loadFeed(now);
+ const feed=focused?focusFeed(originalFeed):originalFeed;
  if(!feed)throw Error("Betman scan unavailable/stale");
  const wrapper=JSON.parse(await fs.readFile(dir+"/betman-feed.json","utf8"));
  const data=collect(state,feed,now,wrapper.fetchedAt);state=data.state;fresh=true;
@@ -51,7 +55,7 @@ try{
 }
 let tracker={localStorage:{}};
 try{tracker=JSON.parse(await fs.readFile(STATE_FILE,"utf8"))}catch{}
-let verified=settlement(state,getRecords(tracker),now);state=verified.state;
+let verified=settlement(state,focused?focusRows(getRecords(tracker)):getRecords(tracker),now);state=verified.state;
 console.log("COLLECT_FIRST_TRACKER_VERIFIED "+verified.settled);
 const base=(process.env.WISETOTO_URL||"https://wisetoto-analyzer.vercel.app").replace(/\/+$/,"");
 // PRE is time-critical: attempt genuine pre-kickoff XI BEFORE slow, overdue
@@ -62,6 +66,7 @@ const naverEnabled=process.env.NAVER_PROVIDER_MODE==="enabled";
 const apiFootball=createApiFootballSession({
  apiKey:process.env.API_FOOTBALL_KEY??"",rawQuota:state.apiFootballQuota
 });
+if(focused&&state.records.some(r=>!isFocusSport(r)))throw Error("FOCUS_MIGRATION_REQUIRED");
 const lineupScan=await collectLineupSnapshots(state,{
  base,limit:12,naverEnabled,apiFootballSession:apiFootball});
 state=lineupScan.state;
@@ -88,7 +93,7 @@ async function requestFinal(url){
  try{payload=await response.json()}catch{payload={ok:false,error:"MALFORMED_PROVIDER_RESPONSE"}}
  return {status:response.status,payload};
 }
-const finalQueue=selectFinalAuditRows(state,Date.now(),24,{naverEnabled});
+const finalQueue=selectFinalAuditRows(focused?{...state,records:focusRows(state.records)}:state,Date.now(),24,{naverEnabled});
 console.log("FINAL_BACKLOG_BEFORE "+JSON.stringify({...finalAuditBacklog(state,Date.now()),selected:finalQueue.length,
  selectedBySport:Object.fromEntries(["축구","농구","야구","배구"].map(s=>[s,finalQueue.filter(r=>r.sport===s).length]))}));
 for(const r of finalQueue){

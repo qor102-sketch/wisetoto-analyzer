@@ -3,12 +3,14 @@ import path from "node:path";
 import {TRACKER_KEY,APPEND_KEY,STATE_FILE,getRecords,dueGames,dueVerifications,preserveFrozenRecords,auditChanges,sportCounts} from "./logic.mjs";
 import {liveFeed,loadFeed,saveFeed,validFeed} from "./feed.mjs";
 import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
+import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
 
 const base=(process.env.WISETOTO_URL||"https://wisetoto-analyzer.vercel.app").replace(/\/+$/,"");
 await fs.mkdir(path.dirname(STATE_FILE),{recursive:true});
 const rawOld=await fs.readFile(STATE_FILE,"utf8").then(JSON.parse).catch(()=>({localStorage:{},meta:{}}));
 const cleansed=purgeNbaTrackerStorage(rawOld.localStorage??{});
-const old={...rawOld,localStorage:cleansed.storage};
+const split=splitFocusStorage(cleansed.storage);
+const old={...rawOld,localStorage:split.active};
 if(cleansed.changedKeys.length)console.log("NBA_LEGACY_TRACKER_PURGED "+JSON.stringify({
  changedKeys:cleansed.changedKeys.length,preserveNonNba:true}));
 const previous=getRecords(old);
@@ -22,10 +24,11 @@ if(!verifyOnly)try {
   if(feedPayload){feedOrigin="preflight-fresh-snapshot";}
   else{
     const fetched=await liveFeed(base);
-    feedPayload=fetched.payload;
+    feedPayload=focusFeed(fetched.payload);
     feedOrigin="fresh-fetch-attempt-"+fetched.attempt;
-    await saveFeed(fetched);
+    await saveFeed({...fetched,payload:feedPayload});
   }
+  feedPayload=focusFeed(feedPayload);
   feedCounts=sportCounts(feedPayload.games);
   due=dueGames(feedPayload.games,previous,now);
 } catch(e){sourceError=String(e); console.error("SOURCE_ERROR: "+sourceError);}
@@ -112,7 +115,7 @@ if(process.argv.includes("--preflight")){
       }
       return result;
     });
-    const after=getRecords({localStorage:storage});
+    const after=focusRows(getRecords({localStorage:storage}));
     const protectedRows=preserveFrozenRecords(previous,after);
     storage[TRACKER_KEY]=JSON.stringify(protectedRows);
     let oldAppend=[],newAppend=[];
@@ -122,7 +125,7 @@ if(process.argv.includes("--preflight")){
       storage[APPEND_KEY]=JSON.stringify(oldAppend);
     }
     const report=auditChanges(previous,protectedRows);
-    const cleanedNewStorage=purgeNbaTrackerStorage(storage).storage;
+    const cleanedNewStorage=restoreFocusStorage(purgeNbaTrackerStorage(storage).storage,split.legacy);
     await fs.writeFile(STATE_FILE,JSON.stringify({schema:"wisetoto-auto-v1",localStorage:cleanedNewStorage,meta:{
       ...old.meta,lastRunAt:Date.now(),lastBase:base,browserErrors:errors.slice(0,5)
     }},null,2));
