@@ -4,6 +4,8 @@
 import fs from "node:fs/promises";
 import {purgeNbaCollectionState,purgeNbaResearchState,
  purgeNbaTrackerStorage} from "../nba-policy.mjs";
+import {focusLedger} from "../sport-focus.mjs";
+import {buildPilotReport} from "./pilot-top1.mjs";
 const root=process.env.WISETOTO_STATE_ROOT??"automation-state/";
 const now=Date.now();
 async function migrate(name,transform){
@@ -19,8 +21,8 @@ async function migrate(name,transform){
  return {name,status:"PURGED",removed:removed??0};
 }
 const result=[];
-result.push(await migrate("collect-first-state.json",s=>purgeNbaCollectionState(s,now)));
-result.push(await migrate("research-state.json",s=>purgeNbaResearchState(s,now)));
+result.push(await migrate("collect-first-state.json",s=>{const n=purgeNbaCollectionState(s,now),f=focusLedger(n.state,"records",now);return {state:f.state,removed:n.removed,changed:f.changed};}));
+result.push(await migrate("research-state.json",s=>{const n=purgeNbaResearchState(s,now),f=focusLedger(n.state,"fixtures",now);if(f.changed)f.state.focusLegacy.pilotReport=buildPilotReport(n.state,now);return {state:f.state,removed:n.removed,changed:f.changed};}));
 result.push(await migrate("state.json",s=>{
  if(!s||typeof s!=="object"||!s.localStorage||typeof s.localStorage!=="object")
   throw Error("NBA_TRACKER_STATE_INVALID");
