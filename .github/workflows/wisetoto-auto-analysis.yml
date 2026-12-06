@@ -45,6 +45,21 @@ jobs:
           path: /tmp/mlb-review.json
           retention-days: 7
           if-no-files-found: error
+      - name: Acquire and evaluate non-overlapping June MLB review snapshot
+        if: github.head_ref == 'research/mlb-june-holdout-v1'
+        run: |
+          node automation/research/mlb-history-review.mjs 2026-06-01 2026-06-30 /tmp/mlb-june-review.json
+          node automation/research/mlb-june-holdout.mjs /tmp/mlb-june-review.json | tee /tmp/mlb-june-holdout.txt
+      - name: Retain June MLB review snapshot and holdout metrics
+        if: github.head_ref == 'research/mlb-june-holdout-v1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlb-june-holdout-review-only
+          path: |
+            /tmp/mlb-june-review.json
+            /tmp/mlb-june-holdout.txt
+          retention-days: 7
+          if-no-files-found: error
       - name: Probe official J.League J2 format (read-only, no result mutations)
         run: node automation/research/probe-jleague-j2.mjs
       - name: Probe official J1/J2 pregame lineup page format (read-only, no PRE mutations)
