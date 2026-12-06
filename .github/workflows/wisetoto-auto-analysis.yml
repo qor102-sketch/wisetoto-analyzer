@@ -32,6 +32,19 @@ jobs:
           node-version: "24"
       - name: Run immutable-record unit tests
         run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Acquire one historical MLB month for review only
+        if: github.head_ref == 'research/sport-specific-v5'
+        id: mlb_history_review
+        continue-on-error: true
+        run: node automation/research/mlb-history-review.mjs 2026-05-01 2026-05-31 /tmp/mlb-review.json
+      - name: Retain reviewed MLB source snapshot for manual identity audit
+        if: github.head_ref == 'research/sport-specific-v5' && steps.mlb_history_review.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlb-history-review-only
+          path: /tmp/mlb-review.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Probe official J.League J2 format (read-only, no result mutations)
         run: node automation/research/probe-jleague-j2.mjs
       - name: Probe official J1/J2 pregame lineup page format (read-only, no PRE mutations)

@@ -283,3 +283,16 @@ test("football/baseball scope rejects court sports from research ingestion",()=>
  assert.deepEqual(result.state.focusLegacy,state.focusLegacy);
  assert.equal(publicEvidence(result.state,now).sportFocus.version,1);
 });
+
+test("V5 integrated activation uses actual fresh observation time and retains legacy picks",()=>{
+ const now=Date.parse("2026-12-06T00:00:00Z"),observed=now-2*MIN;
+ const state={...init,sportFocus:{version:1,sports:["축구","야구"]}};
+ const g=betman("soccer",now+100*MIN,[2.15,3,2.85],"축구 승무패");
+ const first=ingestEvidence(state,feed([g]),now,[],observed);
+ assert.equal(first.stats.specificActivated,true);assert.equal(first.stats.specificLocked,1);
+ assert.equal(first.state.specificStartedAt,observed);
+ assert.equal(publicEvidence(first.state,now).sportSpecific.locked,1);
+ const saved=JSON.stringify(first.state.fixtures[0].specificV5);
+ const repeat=ingestEvidence(first.state,feed([g]),now+MIN);
+ assert.equal(repeat.stats.specificLocked,0);assert.equal(JSON.stringify(repeat.state.fixtures[0].specificV5),saved);
+});

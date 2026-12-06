@@ -75,10 +75,14 @@ function metric(rows,arm){
  brier+=Object.keys(p).reduce((n,k)=>n+(p[k]-Number(k===y))**2,0);loss-=Math.log(Math.max(1e-6,p[y]));}
  const n=rows.length;return {graded:n,hits,hitRate:n?round(hits/n):null,brier:n?round(brier/n):null,unitROI:n?round(roi/n):null,logLoss:n?round(loss/n):null};
 }
+export function specificDeadline(fixtures,a,now){
+ if(!F(a))return null;
+ const end=a+28*D,due=(fixtures??[]).filter(f=>sports.includes(f.sport)&&F(f.firstSeenAt)&&f.firstSeenAt<=f.startMs-60*M&&f.startMs-60*M>=a&&f.startMs-60*M<=now&&f.startMs<end);
+ return {due:due.length,missed:due.filter(f=>!f.specificV5).length};
+}
 export function specificReport(state,now){
  const a=state.specificStartedAt;if(!F(a))return {version:V,status:"NOT_STARTED"};
  const end=a+28*D,rows=(state.fixtures??[]).filter(f=>{const c=f.specificV5;return sports.includes(f.sport)&&c?.version===V&&F(c.asOf)&&F(c.lockedAt)&&c.asOf>=a&&c.asOf<=c.lockedAt&&c.lockedAt<=now&&c.lockedAt<=f.startMs-65*M&&f.startMs<end;});
- const compare=g=>Object.fromEntries(arms.map(arm=>{const selected=g.filter(f=>f.specificV5[arm]),graded=selected.filter(f=>F(f.truth?.verifiedAt)&&f.truth.verifiedAt>f.startMs&&f.truth.verifiedAt<=now&&Object.hasOwn(f.specificV5.market,f.truth.winner));return [arm,{selected:selected.length,...metric(graded,arm),matchedMarket:metric(graded,"market"),matchedLegacyGoal:metric(graded.filter(f=>f.specificV5.legacyGoal),"legacyGoal")}];}));
- const due=(state.fixtures??[]).filter(f=>sports.includes(f.sport)&&F(f.firstSeenAt)&&f.firstSeenAt<=f.startMs-60*M&&f.startMs-60*M>=a&&f.startMs-60*M<=now&&f.startMs<end);
- return {version:V,status:now<end?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:end,locked:rows.length,modeled:rows.filter(f=>f.specificV5.model).length,deadline:{due:due.length,missed:due.filter(f=>!f.specificV5).length},strategies:compare(rows),bySport:Object.fromEntries(sports.map(s=>[s,compare(rows.filter(f=>f.sport===s))])),officialChanged:false,autoPromote:false,note:"Fixed prospective score model. Baseball team-run baseline only; no pitcher or bullpen effects claimed."};
+ const compare=g=>Object.fromEntries(arms.map(arm=>{const selected=g.filter(f=>f.specificV5[arm]),graded=selected.filter(f=>F(f.truth?.verifiedAt)&&f.truth.verifiedAt>f.startMs&&f.truth.verifiedAt<=now&&Object.hasOwn(f.specificV5.market,f.truth.winner));return [arm,{selected:selected.length,...metric(graded,arm),matchedMarket:metric(graded,"market"),matchedLegacyGoal:metric(graded.filter(f=>f.specificV5.legacyGoal),"legacyGoal"),sameLegacySubset:metric(graded.filter(f=>f.specificV5.legacyGoal),arm)}];}));
+ return {version:V,status:now<end?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:end,locked:rows.length,modeled:rows.filter(f=>f.specificV5.model).length,deadline:specificDeadline(state.fixtures,a,now),strategies:compare(rows),bySport:Object.fromEntries(sports.map(s=>[s,compare(rows.filter(f=>f.sport===s))])),officialChanged:false,autoPromote:false,note:"Fixed prospective score model. Baseball team-run baseline only; no pitcher or bullpen effects claimed."};
 }
