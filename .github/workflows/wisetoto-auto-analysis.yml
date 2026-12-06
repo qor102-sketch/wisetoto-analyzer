@@ -48,8 +48,10 @@ jobs:
       - name: Acquire and evaluate non-overlapping June MLB review snapshot
         if: github.head_ref == 'research/mlb-june-holdout-v1'
         run: |
+          set -euo pipefail
           node automation/research/mlb-history-review.mjs 2026-06-01 2026-06-30 /tmp/mlb-june-review.json
           node automation/research/mlb-june-holdout.mjs /tmp/mlb-june-review.json | tee /tmp/mlb-june-holdout.txt
+          test -s /tmp/mlb-june-holdout.txt
       - name: Retain June MLB review snapshot and holdout metrics
         if: github.head_ref == 'research/mlb-june-holdout-v1'
         uses: actions/upload-artifact@v4
