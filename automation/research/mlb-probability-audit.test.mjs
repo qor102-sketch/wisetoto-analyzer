@@ -21,6 +21,11 @@ test("paired probability audit preserves archived V5 and baseline outcomes",()=>
   }
   assert.ok(m.brier>=0&&m.brier<=2);assert.ok(m.logLoss>=0);
  }
+ // Independently recalculated from the original archive, not a fitted target.
+ assert.equal(a.summary.fixedHalfShrink.hits,135);
+ assert.equal(a.summary.fixedHalfShrink.brier,0.483872);
+ assert.equal(a.summary.fixedHalfShrink.logLoss,0.676977);
+ assert.deepEqual(a.paired,{bothCorrect:130,rawOnly:5,shrinkOnly:5,bothWrong:93});
  assert.equal(Object.values(a.paired).reduce((n,v)=>n+v,0),233);
  assert.equal(a.paired.bothCorrect+a.paired.rawOnly,a.summary.rawV5.hits);
  assert.equal(a.paired.bothCorrect+a.paired.shrinkOnly,a.summary.fixedHalfShrink.hits);
