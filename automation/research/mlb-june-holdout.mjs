@@ -12,9 +12,11 @@ export function auditJune(may,june){
  validateMlbSnapshot(may);
  if(june?.schema!=="mlb-history-review-v1"||june.source!==SOURCE||june.start!==START||june.end!==END||
     !Number.isFinite(june.retrievedAt)||june.retrievedAt<Date.parse(END)+3*DAY||june.trainingApproved!==false||
-    !Number.isInteger(june.rejected)||june.rejected<0||june.duplicates!==0||!Array.isArray(june.rows)||!june.rows.length)
+    !Number.isInteger(june.rejected)||june.rejected<0||!Number.isInteger(june.duplicates)||june.duplicates<0||!Array.isArray(june.rows)||!june.rows.length)
   throw Error("JUNE_METADATA");
  if(createHash("sha256").update(JSON.stringify(june.rows)).digest("hex")!==june.sha256)throw Error("JUNE_DIGEST");
+ // Acquisition quarantines all occurrences of repeated accepted game IDs.
+ // Retained rows must still have unique IDs/events; the quarantine count is disclosed.
  const canonical=new Map(may.rows.flatMap(r=>[[r.homeId,r.home],[r.awayId,r.away]]));
  const ids=new Set(may.rows.map(r=>r.gamePk)),events=new Set(may.rows.map(r=>JSON.stringify([r.homeId,r.awayId,r.kickoff]))),covered=new Set();
  for(const r of june.rows){
@@ -43,7 +45,7 @@ export function auditJune(may,june){
   n++;
  }
  const metrics=Object.fromEntries(Object.entries(sums).map(([k,s])=>[k,{graded:n,hits:s.hits,hitRate:n?round(s.hits/n):null,brier:n?round(s.brier/n):null,logLoss:n?round(s.logLoss/n):null}]));
- return {schema:"mlb-june-holdout-v1",start:START,end:END,mayRows:may.rows.length,juneRows:june.rows.length,teams:covered.size,sha256:june.sha256,rejected:june.rejected,graded:n,skipped:june.rows.length-n,metrics,shrinkWeight:.5,cutoffMinutes:65,simulatedAvailabilityHours:48,retrospective:true,nonOverlappingEvaluation:true,liveTrainingEnabled:false,officialChanged:false,roi:null};
+ return {schema:"mlb-june-holdout-v1",start:START,end:END,mayRows:may.rows.length,juneRows:june.rows.length,teams:covered.size,sha256:june.sha256,rejected:june.rejected,quarantinedDuplicateIds:june.duplicates,graded:n,skipped:june.rows.length-n,metrics,shrinkWeight:.5,cutoffMinutes:65,simulatedAvailabilityHours:48,retrospective:true,nonOverlappingEvaluation:true,liveTrainingEnabled:false,officialChanged:false,roi:null};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const june=JSON.parse(readFileSync(process.argv[2],"utf8"));
