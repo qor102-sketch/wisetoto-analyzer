@@ -7,7 +7,8 @@ test("exact 419-row permanent artifact and all 30 canonical team identities",()=
  assert.throws(()=>validateMlbSnapshot({...source,rows:source.rows.map((r,i)=>i? r:{...r,homeRuns:r.homeRuns+1})}),/DIGEST/);
 });
 test("offline walk-forward validation is paired, not real market or ROI",()=>{
- const r=offlineMlbValidation(source);assert.equal(r.eligible,233);assert.ok(r.model.graded>150);
+ const r=offlineMlbValidation(source);assert.equal(r.eligible,233);assert.equal(r.model.graded,233);assert.equal(r.model.hits,135);assert.equal(r.matchedPriorHomeBaseline.hits,116);
+ assert.equal(r.model.brier,0.520913);assert.equal(r.matchedPriorHomeBaseline.brier,0.505841);assert.equal(r.model.logLoss,0.737629);assert.equal(r.matchedPriorHomeBaseline.logLoss,0.699004);
  assert.equal(r.model.graded,r.matchedPriorHomeBaseline.graded);assert.equal(r.marketOddsAvailable,false);assert.equal(r.roi,null);assert.equal(r.simulatedPriorAvailability,true);assert.equal(r.liveTrainingEnabled,false);
 });
 test("prospective preview rejects time leakage, fuzzy team identity and other leagues",()=>{
