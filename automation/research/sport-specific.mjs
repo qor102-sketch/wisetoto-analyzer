@@ -9,13 +9,24 @@ const best=p=>Object.keys(p).sort((a,b)=>p[b]-p[a]||a.localeCompare(b))[0];
 const mix=(p,q,w)=>Object.fromEntries(Object.keys(p).map(k=>[k,(1-w)*p[k]+w*q[k]]));
 const bundles=["epl","laliga","seriea","bundesliga","ligue1"].map(n=>JSON.parse(readFileSync(new URL("./history/openfootball-"+n+".json",import.meta.url),"utf8")));
 export function activateSpecific(state,now){return F(state.specificStartedAt)?state.specificStartedAt:state.sportFocus?.version===1?now:null;}
-export function scoringModel(f,rows,asOf){
- if(!sports.includes(f.sport)||!F(asOf)||!norm(f.home)||!norm(f.away)||norm(f.home)===norm(f.away))return null;
- // History already passed source/identity deduplication, strict prior verification,
- // and date-only import guard; recheck temporal boundary.
- const g=rows.filter(r=>r.sport===f.sport&&key(r)===key(f)&&F(r.startMs)&&r.startMs<asOf&&r.startMs>=asOf-450*D&&
+function scoringHistory(f,rows,asOf){
+ return rows.filter(r=>r.sport===f.sport&&key(r)===key(f)&&F(r.startMs)&&r.startMs<asOf&&r.startMs>=asOf-450*D&&
    (r.featureDateOnly?r.startMs+2*D<=asOf&&F(r.knownAt)&&r.knownAt<=asOf:F(r.verifiedAt)&&r.verifiedAt>r.startMs&&r.verifiedAt<asOf)&&
    [r.final?.homeScore,r.final?.awayScore].every(x=>Number.isInteger(x)&&x>=0));
+}
+export function scoringCoverage(f,rows,asOf){
+ if(!sports.includes(f.sport)||!F(asOf)||!norm(f.home)||!norm(f.away)||norm(f.home)===norm(f.away))return {reason:"INVALID_FIXTURE"};
+ const g=scoringHistory(f,rows,asOf),n=name=>g.filter(r=>norm(r.home)===norm(name)||norm(r.away)===norm(name)).length;
+ const w=r=>Math.pow(.5,(asOf-r.startMs)/(f.sport==="축구"?90*D:60*D)),total=g.reduce((a,r)=>a+w(r),0);
+ const homeN=n(f.home),awayN=n(f.away),leagueN=g.length;
+ const lh=total?g.reduce((a,r)=>a+w(r)*r.final.homeScore,0)/total:0,la=total?g.reduce((a,r)=>a+w(r)*r.final.awayScore,0)/total:0;
+ const reason=leagueN<30?"LEAGUE_SAMPLE_LT_30":total<8?"RECENCY_WEIGHT_LT_8":lh<.15||la<.15?"LOW_LEAGUE_SCORING":homeN<5&&awayN<5?"BOTH_TEAMS_LT_5":homeN<5?"HOME_TEAM_LT_5":awayN<5?"AWAY_TEAM_LT_5":"MODELED";
+ return {reason,leagueN,homeN,awayN,weightedN:round(total),imported:g.filter(r=>r.featureDateOnly).length};
+}
+export function scoringModel(f,rows,asOf){
+ if(!sports.includes(f.sport)||!F(asOf)||!norm(f.home)||!norm(f.away)||norm(f.home)===norm(f.away))return null;
+ // Same eligible history and thresholds as V5; no model change.
+ const g=scoringHistory(f,rows,asOf);
  if(g.length<30)return null;
  const weighted=g.map(r=>({...r,w:Math.pow(.5,(asOf-r.startMs)/(f.sport==="축구"?90*D:60*D))}));
  const total=weighted.reduce((n,r)=>n+r.w,0);if(total<8)return null;
@@ -63,7 +74,7 @@ export function lockSpecific(fixtures,markets,records,activation,now,asOf){
   const model=scoringModel(f,rows,asOf),prob=model?.prob??null;
   const w=model?Math.min(model.homeN,model.awayN)/(Math.min(model.homeN,model.awayN)+10):0;
   f.specificV5={version:V,asOf,lockedAt:now,market:c.market,odds:c.odds,legacyGoal:c.goals,model:prob,features:model,
-   mix20:prob?mix(c.market,prob,.20*w):null,mix50:prob?mix(c.market,prob,.50*w):null,reason:prob?"MODELED":"INSUFFICIENT_HISTORY",officialChanged:false};
+   mix20:prob?mix(c.market,prob,.20*w):null,mix50:prob?mix(c.market,prob,.50*w):null,reason:prob?"MODELED":"INSUFFICIENT_HISTORY",coverageDiagnostic:scoringCoverage(f,rows,asOf),officialChanged:false};
   count++;
  }
  return count;
@@ -80,9 +91,25 @@ export function specificDeadline(fixtures,a,now){
  const end=a+28*D,due=(fixtures??[]).filter(f=>sports.includes(f.sport)&&F(f.firstSeenAt)&&f.firstSeenAt<=f.startMs-60*M&&f.startMs-60*M>=a&&f.startMs-60*M<=now&&f.startMs<end);
  return {due:due.length,missed:due.filter(f=>!f.specificV5).length};
 }
+// New diagnostic, preserving existing locks and the legacy report denominator.
+export function strictSpecificDeadline(fixtures,a,now){
+ if(![a,now].every(F))return null;
+ const end=a+28*D,due=(fixtures??[]).filter(f=>sports.includes(f.sport)&&F(f.firstSeenAt)&&F(f.startMs)&&f.firstSeenAt<=f.startMs-65*M&&f.startMs-65*M>=a&&f.startMs-65*M<=now&&f.startMs<end);
+ const valid=f=>{const c=f.specificV5;return c?.version===V&&F(c.asOf)&&F(c.lockedAt)&&c.asOf>=a&&c.asOf<=c.lockedAt&&c.lockedAt<=now&&c.lockedAt<=f.startMs-65*M;};
+ return {cutoffMinutes:65,due:due.length,missed:due.filter(f=>!valid(f)).length};
+}
+function coverageSummary(rows){
+ const byLeague={},byReason={};
+ for(const f of rows){
+  const c=f.specificV5,k=key(f),reason=c.model?"MODELED":c.coverageDiagnostic?.reason??"LEGACY_UNDIAGNOSED";
+  const l=byLeague[k]??={sport:f.sport,league:f.league,locked:0,modeled:0,reasons:{}};
+  l.locked++;l.modeled+=Number(!!c.model);l.reasons[reason]=(l.reasons[reason]??0)+1;byReason[reason]=(byReason[reason]??0)+1;
+ }
+ return {byReason,byLeague:Object.values(byLeague),retrospectiveDiagnostics:false};
+}
 export function specificReport(state,now){
  const a=state.specificStartedAt;if(!F(a))return {version:V,status:"NOT_STARTED"};
  const end=a+28*D,rows=(state.fixtures??[]).filter(f=>{const c=f.specificV5;return sports.includes(f.sport)&&c?.version===V&&F(c.asOf)&&F(c.lockedAt)&&c.asOf>=a&&c.asOf<=c.lockedAt&&c.lockedAt<=now&&c.lockedAt<=f.startMs-65*M&&f.startMs<end;});
  const compare=g=>Object.fromEntries(arms.map(arm=>{const selected=g.filter(f=>f.specificV5[arm]),graded=selected.filter(f=>F(f.truth?.verifiedAt)&&f.truth.verifiedAt>f.startMs&&f.truth.verifiedAt<=now&&Object.hasOwn(f.specificV5.market,f.truth.winner));return [arm,{selected:selected.length,...metric(graded,arm),matchedMarket:metric(graded,"market"),matchedLegacyGoal:metric(graded.filter(f=>f.specificV5.legacyGoal),"legacyGoal"),sameLegacySubset:metric(graded.filter(f=>f.specificV5.legacyGoal),arm)}];}));
- return {version:V,status:now<end?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:end,locked:rows.length,modeled:rows.filter(f=>f.specificV5.model).length,deadline:specificDeadline(state.fixtures,a,now),strategies:compare(rows),bySport:Object.fromEntries(sports.map(s=>[s,compare(rows.filter(f=>f.sport===s))])),officialChanged:false,autoPromote:false,note:"Fixed prospective score model. Baseball team-run baseline only; no pitcher or bullpen effects claimed."};
+ return {version:V,status:now<end?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:end,locked:rows.length,modeled:rows.filter(f=>f.specificV5.model).length,deadline:specificDeadline(state.fixtures,a,now),strictDeadline:strictSpecificDeadline(state.fixtures,a,now),coverage:coverageSummary(rows),strategies:compare(rows),bySport:Object.fromEntries(sports.map(s=>[s,compare(rows.filter(f=>f.sport===s))])),officialChanged:false,autoPromote:false,note:"Fixed prospective score model. Baseball team-run baseline only; no pitcher or bullpen effects claimed."};
 }
