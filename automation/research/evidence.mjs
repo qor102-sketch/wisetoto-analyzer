@@ -11,6 +11,7 @@ import {lockEarly,earlyReport} from "./early-shadow.mjs";
 import {activateAdvanced,lockAdvanced,advancedReport} from "./early-advanced.mjs";
 import {activateResilience,lockResilience,resilienceReport,basketballAudit} from "./t60-resilience.mjs";
 import {activatePrecision,lockPrecision,precisionReport,deadlinePrecision} from "./t60-precision.mjs";
+import {activateSpecific,lockSpecific,specificReport,specificDeadline} from "./sport-specific.mjs";
 export const SCHEMA="wisetoto-market-evidence-v1";
 const MINUTE=60_000,HOUR=60*MINUTE,DAY=24*HOUR;
 const MAX_SNAPSHOTS=24;
@@ -232,12 +233,16 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
  const precisionActivated=precisionStartedAt!==null&&precisionStartedAt!==state.precisionStartedAt;
  const precisionResult=lockPrecision(fixtures,currentMarkets,collectionRecords,pilot,precisionStartedAt,now,observedAt);
  const precisionDeadlineChanged=precisionStartedAt!==null&&JSON.stringify(deadlinePrecision(fixtures,precisionStartedAt,now,pilot.startedAt+56*DAY))!==JSON.stringify(deadlinePrecision(state.fixtures??[],precisionStartedAt,state.updatedAt??now,pilot.startedAt+56*DAY));
- const stats={total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
+ const specificStartedAt=activateSpecific(state,observedAt);
+ const specificActivated=specificStartedAt!==null&&specificStartedAt!==state.specificStartedAt;
+ const specificLocked=lockSpecific(fixtures,currentMarkets,collectionRecords,specificStartedAt,now,observedAt);
+ const specificDeadlineChanged=specificStartedAt!==null&&JSON.stringify(specificDeadline(fixtures,specificStartedAt,now))!==JSON.stringify(specificDeadline(state.fixtures,state.specificStartedAt,state.updatedAt??now));
+ const stats={specificActivated,specificLocked,specificDeadlineChanged,total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
    observed:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.top1).length,
    researchTop1:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.stage==="RESEARCH_TOP1").length,
    verified:fixtures.filter(f=>f.truth&&!f.truth.untrained).length,
    pilotMilestone:startedAt!==null&&(!priorPilot||priorPilot.lastReportedWeek!==milestone)};
- return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt},stats};
+ return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt,specificStartedAt},stats};
 }
 export function publicEvidence(state,now=Date.now()){
  const upcoming=withoutNba(state?.fixtures).filter(f=>f.startMs>now&&f.startMs<now+7*DAY)
@@ -260,6 +265,7 @@ export function publicEvidence(state,now=Date.now()){
    advancedEarly:advancedReport(state,now),
    resilience:resilienceReport(state,now),
    precision:precisionReport(state,now),
+   sportSpecific:specificReport(state,now),
    counts:{future:upcoming.length,observed:upcoming.filter(r=>r.lastEvidence?.top1).length,
      researchTop1:upcoming.filter(r=>r.lastEvidence?.stage==="RESEARCH_TOP1").length,
      insufficient:upcoming.filter(r=>r.lastEvidence?.stage!=="RESEARCH_TOP1").length},records:rows};
