@@ -14,7 +14,8 @@ test("rejects overlapping archived game IDs and out-of-window records",()=>{
 test("rejects untrusted metadata and corrupted archive",()=>{
  const j=envelope(rows);
  assert.throws(()=>auditJune(may,{...j,trainingApproved:true}),/JUNE_METADATA/);
- assert.throws(()=>auditJune(may,{...j,duplicates:1}),/JUNE_METADATA/);
+ assert.throws(()=>auditJune(may,{...j,duplicates:-1}),/JUNE_METADATA/);
+ assert.throws(()=>auditJune(may,{...j,duplicates:1}),/JUNE_ROW_IDENTITY/);
  assert.throws(()=>auditJune(may,{...j,sha256:"0".repeat(64)}),/JUNE_DIGEST/);
  assert.throws(()=>auditJune(may,{...j,retrievedAt:Date.parse("2026-06-15")}),/JUNE_METADATA/);
 });
