@@ -22,7 +22,7 @@ const aliases={
  "Chiba Lotte Marines":["Lotte Marines","Marines","ロッテ","千葉ロッテ"],
  "Saitama Seibu Lions":["Seibu Lions","Lions","西武","埼玉西武"],
  "Orix Buffaloes":["Buffaloes","オリックス"],
- "Tohoku Rakuten Golden Eagles":["Rakuten Golden Eagles","Rakuten Eagles","Eagles","楽天","東北楽天"]
+ "Tohoku Rakuten Golden Eagles":["Rakuten Golden Eagles","Rakuten Eagles","Golden Eagles","Eagles","楽天","東北楽天"]
 };
 export function parseCsv(s){
  const rows=[];let r=[],v="",q=false;
@@ -32,7 +32,7 @@ export function parseCsv(s){
  const [head,...body]=rows;if(new Set(head).size!==head.length||body.some(x=>x.length!==head.length))throw Error("CSV_SHAPE");
  return body.map(r=>Object.fromEntries(head.map((k,i)=>[k,r[i]])));
 }
-function teamLookup(teams){
+export function teamLookup(teams){
  const lookup=new Map();
  for(const [id,name] of Object.entries(teams)){
   const canonical=Object.keys(aliases).find(x=>norm(x)===norm(name));
@@ -41,7 +41,7 @@ function teamLookup(teams){
   }
  }return lookup;
 }
-function resolve(r,side,lookup){
+export function resolve(r,side,lookup){
  const keys=[side+"_team_name_en",side+"_team_name_en_short",side+"_team_short_name"];
  const hits=[...new Set(keys.map(k=>lookup.get(norm(r[k]))).filter(Number.isInteger))];
  return hits.length===1?hits[0]:null;
