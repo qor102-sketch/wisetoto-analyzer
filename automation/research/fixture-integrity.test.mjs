@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {directLeague,retainedIdentity,identityAudit,normalizeDirect,matchDirect,applyIdentityAndFinalPlan} from "./fixture-integrity.mjs";
+import {mergeProviderFinal} from "./collect-first.mjs";
+const H=3600000,t=Date.parse("2026-11-15T19:45:00Z"),at=t+30*H;
+const row={key:"a",sport:"축구",league:"UEFA 네이션스리그",home:"프랑스",away:"튀르키예",startMs:t,firstSeenAt:t-2*H,fixtureId:null,verdict:"PENDING",odds:[]};
+const event={id:"123",date:new Date(t).toISOString(),statusName:"STATUS_FULL_TIME",completed:true,competitors:[{homeAway:"home",name:"France",teamId:"1",score:"2"},{homeAway:"away",name:"Türkiye",teamId:"2",score:"1"}]};
+test("exact source competition, both teams, orientation and time required",()=>{
+ assert.equal(directLeague(row),"uefa.nations");
+ assert.equal(directLeague({...row,league:"여자축구 국제친선경기"}),null);
+ assert.equal(directLeague({...row,sport:"농구"}),null);
+ const x=matchDirect(row,[event],at);assert.equal(x.identity.id,"123");assert.equal(x.final.ok,true);
+ assert.equal(matchDirect({...row,home:"독일"},[event],at).identity,undefined);
+ assert.equal(matchDirect({...row,startMs:t+3*H},[event],at).identity,undefined);
+ assert.equal(matchDirect(row,[event,{...event,id:"124"}],at).reason,"AMBIGUOUS");
+ assert.equal(matchDirect(row,[event,{...event,statusName:"STATUS_SCHEDULED"}],at).reason,"CONFLICTING_ID");
+ assert.equal(matchDirect(row,[{...event,statusName:"STATUS_FINAL_PEN"}],at).final.ok,false);
+ assert.equal(matchDirect(row,[{...event,completed:false}],at).final.ok,false);
+});
+test("provider payload must explicitly identify competition and two distinct team IDs",()=>{
+ const p={leagues:[{slug:"uefa.nations"}],events:[{id:"123",date:event.date,competitions:[{status:{type:{name:"STATUS_FULL_TIME",completed:true}},competitors:event.competitors.map(x=>({homeAway:x.homeAway,score:x.score,team:{id:x.teamId,displayName:x.name}}))}]}]};
+ assert.equal(normalizeDirect(p,"uefa.nations").length,1);
+ assert.throws(()=>normalizeDirect(p,"fifa.friendly"),/LEAGUE_UNCONFIRMED/);
+ p.events[0].competitions[0].competitors[1].team.id="1";
+ assert.equal(normalizeDirect(p,"uefa.nations").length,0);
+});
+test("retained source IDs are not SportsAPI IDs; duplicate source keys are quarantined",()=>{
+ const old={...row,verdict:"VERIFIED",final:{homeScore:2,awayScore:1},resultSource:"ESPN",finalEvidence:"ESPN_SCOREBOARD_FINAL",finalProviderGameId:"123",verifiedAt:at};
+ assert.equal(retainedIdentity(old,at)[0].provider,"ESPN");
+ assert.equal(retainedIdentity(old,at-1).length,0);
+ const p={key:"b",...matchDirect({...row,key:"b"},[event],at)};
+ const s={records:[old,{...row,key:"b",startMs:t+15*60000}]};
+ const x=applyIdentityAndFinalPlan(s,[p],at,mergeProviderFinal);
+ assert.equal(x.settled,0);assert.equal(x.after.quarantinedRows,2);
+ assert.equal(x.state.records[1].fixtureId,null);assert.deepEqual(x.state.records[0],old);
+ assert.equal(identityAudit(x.state.records,at).blocked.size,2);
+ const good=applyIdentityAndFinalPlan({records:[row]},[{key:"a",...matchDirect(row,[event],at)}],at,mergeProviderFinal);
+ assert.equal(good.settled,1);assert.equal(good.state.records[0].fixtureId,null);
+ assert.equal(good.state.records[0].finalProviderGameId,"123");
+});
