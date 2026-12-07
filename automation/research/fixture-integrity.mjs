@@ -56,7 +56,7 @@ export function matchDirect(r,events,at){
  // Rewrite names only after independently matching BOTH teams, same orientation,
  // league and unique event; retain original provider evidence in report.
  const normalized={...e,competitors:e.competitors.map(x=>({...x,name:r[x.homeAway],shortName:r[x.homeAway]}))};
- const final=parseEspnFinal({ok:true,league,events:[normalized]},r,{now:at,league});
+ const final=["STATUS_FULL_TIME","STATUS_FINAL"].includes(e.statusName)?parseEspnFinal({ok:true,league,events:[normalized]},r,{now:at,league}):{ok:false,waitReason:"DIRECT_REGULATION_FINAL_UNCONFIRMED"};
  return {identity,final,reason:final.ok?"FINAL":final.waitReason};
 }
 const ymd=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,"");
@@ -80,12 +80,13 @@ export function applyIdentityAndFinalPlan(state,proposals,at,mergeFinal){
   return {...r,independentIdentity:[...(r.independentIdentity??[]),p.identity]};
  })};
  const audit=identityAudit(staged.records,at);
- let settled=0,blocked=0;
+ let settled=0,blocked=0,alreadyVerified=0;
  for(const p of proposals){if(!p.final?.ok)continue;const r=staged.records.find(x=>x.key===p.key);
+  if(r?.verdict==="VERIFIED"){alreadyVerified++;continue;}
   if(!r||r.verdict!=="PENDING"||at-r.startMs<150*60000||!p.identity||audit.blocked.has(r.key)||!retainedIdentity(r,at).some(x=>x.provider===p.identity.provider&&x.scope===p.identity.scope&&x.id===p.identity.id)){blocked++;continue;}
   staged=mergeFinal(staged,r.key,p.final,at);if(staged.records.find(x=>x.key===p.key)?.verdict==="VERIFIED")settled++;
  }
- return {state:staged,settled,blocked,before:before.summary,after:identityAudit(staged.records,at).summary};
+ return {state:staged,settled,blocked,alreadyVerified,before:before.summary,after:identityAudit(staged.records,at).summary};
 }
 export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=false}={}){
  const rows=state.records.filter(scope),groups=new Map();
@@ -93,7 +94,7 @@ export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=fals
  for(const r of rows){
   if(!directLeague(r)||r.verdict!=="PENDING"||r.startMs<at-42*D||r.startMs>at+3*D)continue;
   if(live&&r.startMs<at&&r.lastIndependentAuditAt&&at-r.lastIndependentAuditAt<6*H)continue;
-  if(live&&r.startMs>at&&r.startMs-at>24*H)continue;
+  if(live&&r.startMs>at&&(r.startMs-at>24*H||retainedIdentity(r,at).length>0||r.lastIndependentAuditAt&&at-r.lastIndependentAuditAt<H))continue;
   const k=directLeague(r),g=groups.get(k)??[];g.push(r);groups.set(k,g);
  }
  const tasks=[];
@@ -104,7 +105,10 @@ export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=fals
  }
  const ordered=tasks.sort((a,b)=>Number(b.g.some(r=>r.startMs>at))-Number(a.g.some(r=>r.startMs>at))||Math.min(...a.g.map(r=>r.lastIndependentAuditAt??0))-Math.min(...b.g.map(r=>r.lastIndependentAuditAt??0))||b.g.length-a.g.length);
  const proposals=[],sources=[],errors=[],reasons={},attempted=new Set();
- const eventsByLeague=new Map(),selected=ordered.slice(0,maxGroups);
+ const eventsByLeague=new Map();
+ const future=ordered.filter(x=>x.g.some(r=>r.startMs>at)),past=ordered.filter(x=>!x.g.some(r=>r.startMs>at));
+ const reserved=live?[...future.slice(0,Math.ceil(maxGroups/2)),...past.slice(0,Math.floor(maxGroups/2))]:[];
+ const selected=live?[...reserved,...ordered.filter(x=>!reserved.includes(x))].slice(0,maxGroups):ordered.slice(0,maxGroups);
  // Bounded 4-way discovery; query one UTC day only.
  for(let i=0;i<selected.length;i+=4)await Promise.all(selected.slice(i,i+4).map(async({league,date,g})=>{
   const day=Date.parse(date.slice(0,4)+"-"+date.slice(4,6)+"-"+date.slice(6)+"T00:00:00Z");
