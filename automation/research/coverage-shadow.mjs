@@ -1,3 +1,4 @@
+import {identityAudit} from "./fixture-integrity.mjs";
 // Independent prospective V4; never modify V2/V3 or official picks.
 import {withoutNba,isNbaGame} from "../nba-policy.mjs";
 import {scorePlausibility} from "../../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
@@ -16,6 +17,9 @@ const end=p=>F(p?.startedAt)&&p.startedAt>0?p.startedAt+56*D:null;
 const start=p=>F(p?.startedAt)&&p.startedAt>0?p.startedAt+28*D:null;
 export function indexHistory(records,at){
  const current=new Map(),leagues=new Map();
+ // Quarantine only source-ID collisions known before this new analysis cutoff.
+ // Original frozen predictions and results are never modified.
+ const blocked=identityAudit(records.filter(r=>typeof r.key==="string"),at).blocked;
  for(const r of withoutNba(records)){
   if(!SPORTS.includes(r.sport)||!norm(r.league)||!norm(r.home)||!norm(r.away)||
     norm(r.home)===norm(r.away)||!F(r.startMs))continue;
@@ -24,6 +28,7 @@ export function indexHistory(records,at){
  for(const g of current.values()){
   if(g.length!==1)continue;
   const r=g[0];
+  if(blocked.has(r.key))continue;
   if(r.startMs>=at||r.startMs<at-120*D||r.verdict!=="VERIFIED"||
     !F(r.verifiedAt)||r.verifiedAt<=r.startMs||r.verifiedAt>=at||!r.resultSource||
     !scorePlausibility(r.sport,r.final?.homeScore,r.final?.awayScore).ok)continue;

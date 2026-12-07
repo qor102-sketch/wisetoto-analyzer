@@ -21,6 +21,7 @@ import {createApiFootballSession,apiFootballCompetition} from "./api-football-fr
 import {selectFinalAuditRows} from "./final-scan-plan.mjs";
 import {effectTotals,recordOperationalEffect} from "./operational-effect.mjs";
 import {purgeNbaCollectionState} from "../nba-policy.mjs";
+import {auditDirect,applyIdentityAndFinalPlan} from "./fixture-integrity.mjs";
 const dir="automation-state",file=dir+"/collect-first-state.json";
 await fs.mkdir(dir,{recursive:true});
 let state;
@@ -71,6 +72,16 @@ const lineupScan=await collectLineupSnapshots(state,{
  base,limit:12,naverEnabled,apiFootballSession:apiFootball});
 state=lineupScan.state;
 console.log("PREGAME_LINEUP_AUDIT "+JSON.stringify(lineupScan.summary));
+ // Only after time-critical pregame lineup acquisition. Four free public
+ // day requests maximum, split between missing future IDs and overdue results.
+ // Naver stays disabled; direct failures never become scores.
+ if(focused){
+  const observed=Date.now(),direct=await auditDirect(state,observed,{maxGroups:4,live:true});
+  const recovered=applyIdentityAndFinalPlan(state,direct.proposals,Date.now(),mergeProviderFinal);
+  const attempted=new Set(direct.attempted);
+  state={...recovered.state,records:recovered.state.records.map(r=>attempted.has(r.key)?{...r,lastIndependentAuditAt:observed}:r)};
+  console.log("INDEPENDENT_IDENTITY_AUDIT "+JSON.stringify({attempted:attempted.size,newVerified:recovered.settled,alreadyVerified:recovered.alreadyVerified,blocked:recovered.blocked,before:recovered.before,after:recovered.after,errors:direct.errors,reasons:direct.reasons}));
+ }
 let sportsApiLimited=false,naverFailedRows=0,naverOutageSkipped=0,finalDeferred=0;
 const naverFailureGroups=new Map();
 const supportedNaver=new Set(["축구","농구","야구"]); // KBL and non-NBA basketball remain
