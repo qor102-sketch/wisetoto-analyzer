@@ -1,3 +1,4 @@
+import {identityAudit} from "./fixture-integrity.mjs";
 // Collection-first ledger: every Betman fixture in the 30min-to-kickoff window.
 // Zero predictions. Results are added ONLY when a provider confirms final.
 import {sportName} from "../logic.mjs";
@@ -224,6 +225,7 @@ export function projection(state,now=Date.now()){
    ...(state.sportFocus?{sportFocus:state.sportFocus}:{}),
    resultAudit:finalAuditBacklog(state,now),
    qualityAudit:diagnoseDataQuality(state,now),
+   sourceIdentity:identityAudit(all,now).summary,
    operationalEffect:publicOperationalEffect(state),
    source:{lastFeedAt:state?.lastFeedAt??null,ok:state?.lastFeedOk===true,error:state?.lastFeedError??null,
      lastCaptureSummary:state?.lastCaptureSummary??null},
