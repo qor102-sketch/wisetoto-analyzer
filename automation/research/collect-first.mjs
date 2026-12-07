@@ -114,8 +114,9 @@ export function settlement(state,tracker=[],now=Date.now()){
    r?.result&&Number(r.verifiedAt)<=now&&Number(r.verifiedAt)>Number(r.startMs))
    .map(r=>[fixtureKey({sport:r.sport,home:r.home,away:r.away,gameDateMs:r.startMs}),r]));
  let settled=0;
+ const blocked=state.sportFocus?identityAudit(rows,now).blocked:new Set();
  for(const r of rows){
-   if(r.verdict!=="PENDING")continue;
+   if(r.verdict!=="PENDING"||blocked.has(r.key))continue;
    // Source-observed AET result is not independent 90-minute regulation proof.
    // A generic tracker VERIFIED with a 1-2 AET score cannot rescue this row.
    if(isJleagueCupExtraTimeUnsettleable(r))continue;
@@ -142,6 +143,14 @@ export function mergeProviderFinal(state,fixtureKeyValue,payload,now=Date.now())
  }else if(!scorePlausibility(r.sport,payload.result.homeScore,payload.result.awayScore).ok){
    r.checkReason="INVALID_SPORT_SCORE";
  }else{
+   // A provider's exact result may still refer to an event already connected
+   // to a DIFFERENT ledger row. Keep old results immutable and refuse the new
+   // duplicate settlement rather than introducing another learning sample.
+   const candidate={...r,verdict:"VERIFIED",resultSource:payload.source,verifiedAt:now,finalEvidence:payload.sourceEvidence??"SOURCE_CONFIRMED_FINAL",finalProviderGameId:String(payload.gameId??payload.fixtureId??"").trim()||null};
+   if(state.sportFocus&&isFocusSport(r)&&identityAudit(rows.map(x=>x.key===r.key?candidate:x),now).blocked.has(r.key)){
+    r.checkReason="INDEPENDENT_SOURCE_ID_COLLISION";
+    return {...state,updatedAt:now,records:rows};
+   }
    r.verdict="VERIFIED";r.final={homeScore:Number(payload.result.homeScore),awayScore:Number(payload.result.awayScore)};
    r.resultSource=["SPORTSAPI","NAVER","ESPN","JLEAGUE","KLEAGUE","KBO","KBL","KOVO","EASL","WKBL","API_FOOTBALL"].includes(payload.source)
      ?payload.source:"VERIFIED_FINAL_PROVIDER";r.verifiedAt=now;r.checkReason=null;
