@@ -1,0 +1,112 @@
+// Independent source identity audit: never replace SportsAPI fixtureId.
+import {espnLeague,espnTeamEq,parseEspnFinal} from "./espn-fast-final.mjs";
+const H=3600000,D=24*H,scope=r=>["축구","야구"].includes(r?.sport);
+const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");
+const id=x=>/^\d+$/.test(String(x??""))&&Number(x)>0?String(x):null;
+const extra={"uefa네이션스리그":"uefa.nations","남자축구국제친선경기":"fifa.friendly","concacaf네이션스리그":"concacaf.nations.league","이탈리아fa컵":"ita.coppa_italia"};
+export function directLeague(r){return r?.sport==="축구"?(extra[norm(r.league)]??espnLeague(r)):null;}
+const nations={
+ "프랑스":"France","튀르키예":"Turkey","터키":"Turkey","독일":"Germany","잉글랜드":"England","스페인":"Spain","포르투갈":"Portugal","이탈리아":"Italy","네덜란드":"Netherlands","벨기에":"Belgium","크로아티아":"Croatia","덴마크":"Denmark","스위스":"Switzerland","오스트리아":"Austria","폴란드":"Poland","스코틀랜드":"Scotland","아일랜드":"Republic of Ireland","북아일랜드":"Northern Ireland","웨일스":"Wales","노르웨이":"Norway","스웨덴":"Sweden","핀란드":"Finland","아이슬란드":"Iceland","체코":"Czechia","슬로바키아":"Slovakia","슬로베니아":"Slovenia","헝가리":"Hungary","루마니아":"Romania","불가리아":"Bulgaria","그리스":"Greece","세르비아":"Serbia","우크라이나":"Ukraine","이스라엘":"Israel","조지아":"Georgia","알바니아":"Albania","몬테네그로":"Montenegro","보스니아헤르체고비나":"Bosnia and Herzegovina","북마케도니아":"North Macedonia","코소보":"Kosovo","아르메니아":"Armenia","아제르바이잔":"Azerbaijan","카자흐스탄":"Kazakhstan","리투아니아":"Lithuania","라트비아":"Latvia","에스토니아":"Estonia","몰도바":"Moldova","벨라루스":"Belarus","룩셈부르크":"Luxembourg","몰타":"Malta","안도라":"Andorra","산마리노":"San Marino","리히텐슈타인":"Liechtenstein","지브롤터":"Gibraltar","페로제도":"Faroe Islands","키프로스":"Cyprus",
+ "미국":"United States","캐나다":"Canada","멕시코":"Mexico","파나마":"Panama","코스타리카":"Costa Rica","온두라스":"Honduras","과테말라":"Guatemala","엘살바도르":"El Salvador","자메이카":"Jamaica","트리니다드토바고":"Trinidad and Tobago","아이티":"Haiti","쿠바":"Cuba","니카라과":"Nicaragua","퀴라소":"Curacao","수리남":"Suriname","가이아나":"Guyana","도미니카공화국":"Dominican Republic",
+ "대한민국":"South Korea","한국":"South Korea","일본":"Japan","중국":"China","호주":"Australia","뉴질랜드":"New Zealand","인도":"India","카타르":"Qatar","사우디아라비아":"Saudi Arabia","이란":"Iran","이라크":"Iraq","요르단":"Jordan","아랍에미리트":"United Arab Emirates","오만":"Oman","바레인":"Bahrain","쿠웨이트":"Kuwait","우즈베키스탄":"Uzbekistan","베트남":"Vietnam","태국":"Thailand","인도네시아":"Indonesia","브라질":"Brazil","아르헨티나":"Argentina","우루과이":"Uruguay","콜롬비아":"Colombia","칠레":"Chile","페루":"Peru","에콰도르":"Ecuador","파라과이":"Paraguay","볼리비아":"Bolivia","베네수엘라":"Venezuela","모로코":"Morocco","이집트":"Egypt","튀니지":"Tunisia","알제리":"Algeria","세네갈":"Senegal","나이지리아":"Nigeria","가나":"Ghana","카메룬":"Cameroon","남아프리카공화국":"South Africa"};
+const special={"Turkey":["Türkiye","Turkiye"],"Czechia":["Czech Republic"],"United States":["USA","US"],"South Korea":["Korea Republic"],"Republic of Ireland":["Ireland"],"Curacao":["Curaçao"],"China":["China PR"]};
+function same(a,b,l){
+ if(espnTeamEq(a,b))return true;
+ if(!["uefa.nations","fifa.friendly","concacaf.nations.league"].includes(l))return false;
+ const n=nations[norm(a)];return !!n&&[n,...(special[n]??[])].some(x=>norm(x)===norm(b));
+}
+const proofSources={ESPN:"ESPN",JLEAGUE:"JLEAGUE",KLEAGUE:"KLEAGUE",KBO:"KBO",API_FOOTBALL:"API_FOOTBALL",SPORTSAPI:"SPORTSAPI"};
+const lineupSources={ESPN_MATCH_SUMMARY:"ESPN",JLEAGUE_OFFICIAL_MATCH_STARTERS:"JLEAGUE",JLEAGUE_OFFICIAL_STARTXI:"JLEAGUE",API_FOOTBALL_MATCH_STARTERS:"API_FOOTBALL"};
+export function retainedIdentity(r,at=Infinity){
+ const out=[];
+ const add=(provider,v,observedAt,evidence)=>{
+  const value=String(v??"").trim();if(!provider||!value||value.length>100||!Number.isFinite(observedAt)||observedAt>at)return;
+  if(provider==="ESPN"&&!id(value))return;
+  out.push({provider,id:value,scope:provider==="ESPN"?r.sport+":"+(directLeague(r)??espnLeague(r)??norm(r.league)):r.sport+":"+norm(r.league),observedAt,evidence});
+ };
+ if(r.fixtureId!=null)add("SPORTSAPI",r.fixtureId,r.firstSeenAt,"ORIGINAL_FIXTURE_ID");
+ if(r.verdict==="VERIFIED"&&r.finalEvidence)add(proofSources[r.resultSource],r.finalProviderGameId,r.verifiedAt,"EXISTING_VERIFIED_FINAL");
+ if(r.lineup?.status==="CONFIRMED"&&r.lineup.capturedAt<r.startMs)add(lineupSources[r.lineup.source],r.lineup.gameId,r.lineup.capturedAt,"EXISTING_PREGAME_LINEUP");
+ for(const p of r.independentIdentity??[])if(p?.evidence==="DIRECT_ESPN_EXACT_IDENTITY"&&p.provider==="ESPN"&&p.scope===r.sport+":"+directLeague(r))add(p.provider,p.id,p.observedAt,p.evidence);
+ return [...new Map(out.map(p=>[p.provider+":"+p.scope+":"+p.id,p])).values()];
+}
+export function identityAudit(rows,at=Infinity){
+ const groups=new Map(),byRow=new Map();
+ for(const r of rows.filter(scope)){const p=retainedIdentity(r,at);byRow.set(r.key,p);for(const x of p){const k=JSON.stringify([x.provider,x.scope,x.id]),a=groups.get(k)??new Set();a.add(r.key);groups.set(k,a);}}
+ const duplicate=[...groups].filter(([,v])=>v.size>1),blocked=new Set(duplicate.flatMap(([,v])=>[...v]));
+ // Conflicting IDs within the same provider scope also block the row.
+ let conflict=0;for(const [key,p] of byRow){const g=new Map();for(const x of p){const k=x.provider+":"+x.scope,a=g.get(k)??new Set();a.add(x.id);g.set(k,a);}if([...g.values()].some(x=>x.size>1)){blocked.add(key);conflict++;}}
+ return {byRow,blocked,summary:{rows:byRow.size,withSourceId:[...byRow.values()].filter(p=>p.length).length,withoutSourceId:[...byRow.values()].filter(p=>!p.length).length,duplicateGroups:duplicate.length,duplicateRows:new Set(duplicate.flatMap(([,v])=>[...v])).size,conflictingRows:conflict,quarantinedRows:blocked.size,uniqueLinkedRows:[...byRow].filter(([k,p])=>p.length&&!blocked.has(k)).length}};
+}
+export function normalizeDirect(payload,league){
+ if(!payload||!Array.isArray(payload.events)||!Array.isArray(payload.leagues)||payload.leagues.length!==1||payload.leagues[0].slug!==league)throw Error("DIRECT_LEAGUE_UNCONFIRMED");
+ return payload.events.map(e=>{
+  if(!id(e.id)||!Number.isFinite(Date.parse(e.date))||!Array.isArray(e.competitions)||e.competitions.length!==1)return null;
+  const c=e.competitions[0],st=c.status?.type??e.status?.type;
+  if(!Array.isArray(c.competitors)||c.competitors.length!==2||new Set(c.competitors.map(x=>x.homeAway)).size!==2||!c.competitors.every(x=>["home","away"].includes(x.homeAway)&&id(x.team?.id)&&x.team?.displayName)||c.competitors[0].team.id===c.competitors[1].team.id)return null;
+  return {id:String(e.id),date:e.date,statusName:st?.name,completed:st?.completed===true,competitors:c.competitors.map(x=>({homeAway:x.homeAway,name:x.team.displayName,shortName:x.team.shortDisplayName,teamId:String(x.team.id),score:x.score}))};
+ }).filter(Boolean);
+}
+export function matchDirect(r,events,at){
+ const league=directLeague(r);if(!league)return {reason:"UNSUPPORTED"};
+ const matches=events.filter(e=>Math.abs(Date.parse(e.date)-r.startMs)<=2*H&&["home","away"].every(s=>{const c=e.competitors.find(x=>x.homeAway===s);return c&&[c.name,c.shortName].some(n=>same(r[s],n,league));}));
+ const ids=new Map();for(const e of matches){if(ids.has(e.id)&&JSON.stringify(ids.get(e.id))!==JSON.stringify(e))return {reason:"CONFLICTING_ID"};ids.set(e.id,e);}
+ if(ids.size!==1)return {reason:ids.size?"AMBIGUOUS":"NO_EXACT_MATCH"};
+ const e=[...ids.values()][0],identity={provider:"ESPN",id:e.id,scope:r.sport+":"+league,observedAt:at,evidence:"DIRECT_ESPN_EXACT_IDENTITY",sourceKickoffAt:Date.parse(e.date)};
+ // Rewrite names only after independently matching BOTH teams, same orientation,
+ // league and unique event; retain original provider evidence in report.
+ const normalized={...e,competitors:e.competitors.map(x=>({...x,name:r[x.homeAway],shortName:r[x.homeAway]}))};
+ const final=parseEspnFinal({ok:true,league,events:[normalized]},r,{now:at,league});
+ return {identity,final,reason:final.ok?"FINAL":final.waitReason};
+}
+const ymd=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,"");
+export async function fetchDirectRange(league,start,end,{fetchFn=fetch}={}){
+ const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:ymd(start)+"-"+ymd(end),limit:"1000"});
+ const res=await fetchFn(url,{signal:AbortSignal.timeout(12000),cache:"no-store"});if(!res.ok)throw Error("DIRECT_HTTP_"+res.status);
+ const p=await res.json(),events=normalizeDirect(p,league);
+ if(p.events.length>=1000)throw Error("DIRECT_TRUNCATION");
+ return {events,url,rawCount:p.events.length};
+}
+export function applyIdentityAndFinalPlan(state,proposals,at,mergeFinal){
+ const before=identityAudit(state.records,at);
+ const pmap=new Map(proposals.filter(x=>x.identity).map(x=>[x.key,x]));
+ let staged={...state,records:state.records.map(r=>{
+  const p=pmap.get(r.key);if(!p)return r;
+  const old=retainedIdentity(r,at).filter(x=>x.provider===p.identity.provider&&x.scope===p.identity.scope);
+  if(old.some(x=>x.id!==p.identity.id))return r; // existing conflicting source never overwritten
+  if(old.some(x=>x.id===p.identity.id))return r;
+  return {...r,independentIdentity:[...(r.independentIdentity??[]),p.identity]};
+ })};
+ const audit=identityAudit(staged.records,at);
+ let settled=0,blocked=0;
+ for(const p of proposals){if(!p.final?.ok)continue;const r=staged.records.find(x=>x.key===p.key);
+  if(!r||r.verdict!=="PENDING"||!p.identity||audit.blocked.has(r.key)||!retainedIdentity(r,at).some(x=>x.provider===p.identity.provider&&x.scope===p.identity.scope&&x.id===p.identity.id)){blocked++;continue;}
+  staged=mergeFinal(staged,r.key,p.final,at);if(staged.records.find(x=>x.key===p.key)?.verdict==="VERIFIED")settled++;
+ }
+ return {state:staged,settled,blocked,before:before.summary,after:identityAudit(staged.records,at).summary};
+}
+export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=20,live=false}={}){
+ const rows=state.records.filter(scope),groups=new Map();
+ // Live lane bounded to 4 provider requests; review uses whole league ranges.
+ for(const r of rows){
+  if(!directLeague(r)||r.verdict!=="PENDING"||r.startMs<at-42*D||r.startMs>at+3*D)continue;
+  if(live&&r.startMs<at&&r.lastIndependentAuditAt&&at-r.lastIndependentAuditAt<6*H)continue;
+  if(live&&r.startMs>at&&r.startMs-at>24*H)continue;
+  const k=directLeague(r),g=groups.get(k)??[];g.push(r);groups.set(k,g);
+ }
+ const ordered=[...groups].sort((a,b)=>Number(b[1].some(r=>r.startMs>at))-Number(a[1].some(r=>r.startMs>at))||Math.min(...a[1].map(r=>r.lastIndependentAuditAt??0))-Math.min(...b[1].map(r=>r.lastIndependentAuditAt??0))||b[1].length-a[1].length);
+ const proposals=[],sources=[],errors=[],reasons={},attempted=new Set();
+ for(const [league,g] of ordered.slice(0,maxGroups)){
+  try{
+   const data=await fetchDirectRange(league,Math.min(...g.map(r=>r.startMs))-D,Math.max(...g.map(r=>r.startMs))+D,{fetchFn});
+   sources.push({league,url:data.url,events:data.events.length,rawCount:data.rawCount,candidates:g.length});
+   // Check ALL ledger rows in queried competition to catch duplicate schedule keys,
+   // even if one row is already verified or not selected for retry.
+   for(const r of rows.filter(r=>directLeague(r)===league&&r.startMs>=Math.min(...g.map(x=>x.startMs))-D&&r.startMs<=Math.max(...g.map(x=>x.startMs))+D)){
+    const x=matchDirect(r,data.events,at);if(g.includes(r)){attempted.add(r.key);reasons[x.reason]=(reasons[x.reason]??0)+1;}
+    if(x.identity)proposals.push({key:r.key,...x});
+   }
+  }catch(e){errors.push({league,reason:String(e.message??e).slice(0,100)});for(const r of g)attempted.add(r.key);}
+ }
+ return {proposals,sources,errors,reasons,attempted:[...attempted]};
+}
