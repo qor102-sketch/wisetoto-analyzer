@@ -16,7 +16,7 @@ function same(a,b,l){
  const n=nations[norm(a)];return !!n&&[n,...(special[n]??[])].some(x=>norm(x)===norm(b));
 }
 const proofSources={ESPN:"ESPN",JLEAGUE:"JLEAGUE",KLEAGUE:"KLEAGUE",KBO:"KBO",API_FOOTBALL:"API_FOOTBALL",SPORTSAPI:"SPORTSAPI"};
-const lineupSources={ESPN_MATCH_SUMMARY:"ESPN",JLEAGUE_OFFICIAL_MATCH_STARTERS:"JLEAGUE",JLEAGUE_OFFICIAL_STARTXI:"JLEAGUE",API_FOOTBALL_MATCH_STARTERS:"API_FOOTBALL"};
+const lineupSources={ESPN_MATCH_SUMMARY:"ESPN",JLEAGUE_OFFICIAL_MATCH_STARTERS:"JLEAGUE",JLEAGUE_OFFICIAL_STARTXI:"JLEAGUE",JLEAGUE_OFFICIAL_STARTING_XI:"JLEAGUE",API_FOOTBALL_MATCH_STARTERS:"API_FOOTBALL"};
 export function retainedIdentity(r,at=Infinity){
  const out=[];
  const add=(provider,v,observedAt,evidence)=>{
@@ -61,10 +61,11 @@ export function matchDirect(r,events,at){
 }
 const ymd=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,"");
 export async function fetchDirectRange(league,start,end,{fetchFn=fetch}={}){
- const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:ymd(start)+"-"+ymd(end),limit:"1000"});
+ const date=ymd(start)===ymd(end)?ymd(start):ymd(start)+"-"+ymd(end);
+ const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:date,limit:"100"});
  const res=await fetchFn(url,{signal:AbortSignal.timeout(12000),cache:"no-store"});if(!res.ok)throw Error("DIRECT_HTTP_"+res.status);
  const p=await res.json(),events=normalizeDirect(p,league);
- if(p.events.length>=1000)throw Error("DIRECT_TRUNCATION");
+ if(p.events.length>=100)throw Error("DIRECT_TRUNCATION");
  return {events,url,rawCount:p.events.length};
 }
 export function applyIdentityAndFinalPlan(state,proposals,at,mergeFinal){
