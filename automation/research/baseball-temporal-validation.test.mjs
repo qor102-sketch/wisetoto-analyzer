@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {eligiblePrior,linkBoxes,fit,predict,makeFeatures} from "./baseball-temporal-validation.mjs";
+import {canonicalPlayerId,eligiblePrior,linkBoxes,fit,predict,makeFeatures} from "./baseball-temporal-validation.mjs";
 import {repairOne,exceptional} from "./npb-delay-repair.mjs";
 const D=86400000,M=60000,t={id:"target",league:"NPB",date:"2026-06-04",start:Date.parse("2026-06-04T09:00:00Z")};
 test("strict cutoff and no target or same-date record",()=>{
@@ -34,4 +34,14 @@ test("future scores and target box cannot affect features",()=>{
 test("unverified delay is rejected; scheduled time is distinct from actual",()=>{
  assert.ok(Date.parse(exceptional.scheduledStart)<Date.parse(exceptional.actualStart));
  assert.throws(()=>repairOne({rows:[]},{corrected:{rows:[]}},[],[],""),/UNEXPECTED_ORIGINAL_GAP/);
+});
+
+test("NPB integer CSV formatting is exact, namespace-specific and never fuzzy",()=>{
+ assert.equal(canonicalPlayerId("900056.0","NPB"),"900056");
+ assert.equal(canonicalPlayerId("900056.00","NPB"),"900056");
+ assert.equal(canonicalPlayerId("900056.1","NPB"),null);
+ assert.equal(canonicalPlayerId("9e5","NPB"),null);
+ assert.equal(canonicalPlayerId("900056.0","MLB"),null);
+ assert.equal(canonicalPlayerId("9007199254740992","NPB"),null);
+ assert.equal(canonicalPlayerId("0","NPB"),null);
 });
