@@ -7,6 +7,8 @@ import {STATE_FILE,getRecords} from "../logic.mjs";
 import {ingestEvidence,publicEvidence,SCHEMA} from "./evidence.mjs";
 import {scorePlausibility} from "../../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
 import {isNbaGame,purgeNbaResearchState} from "../nba-policy.mjs";
+import {identityAudit} from "./fixture-integrity.mjs";
+import {fixtureKey} from "./collect-first.mjs";
 const ROOT="automation-state/";
 const now=Date.now();
 let feed,observedAt;
@@ -33,13 +35,14 @@ if(feed){
   historicPilotClockUnchanged:true,retrospectiveReplacementBlocked:true}));
  let tracker;
  try{tracker=JSON.parse(await fs.readFile(STATE_FILE,"utf8"))}catch{tracker={localStorage:{}}}
- let collected=[],collectionRecords=[];
+ let collected=[],collectionRecords=[],blocked=new Set();
  try{
    const ledger=JSON.parse(await fs.readFile(ROOT+"collect-first-state.json","utf8"));
    if(ledger.schema!=="wisetoto-collect-first-v1"||!Array.isArray(ledger.records))
      throw Error("collection schema incompatible");
    collectionRecords=scoped?focusRows(ledger.records):ledger.records;
-   collected=collectionRecords.filter(r=>!isNbaGame(r)&&r.verdict==="VERIFIED"&&r.final&&
+   blocked=scoped?identityAudit(collectionRecords,now).blocked:new Set();
+   collected=collectionRecords.filter(r=>!blocked.has(r.key)&&!isNbaGame(r)&&r.verdict==="VERIFIED"&&r.final&&
      Number.isFinite(r.pregameCapturedAt)&&r.pregameCapturedAt<r.startMs&&
      r.verifiedAt>r.startMs&&r.verifiedAt<=now&&
      scorePlausibility(r.sport,r.final.homeScore,r.final.awayScore).ok)
@@ -49,10 +52,10 @@ if(feed){
        result:{homeScore:r.final.homeScore,awayScore:r.final.awayScore,
          source:"COLLECT_FIRST_"+String(r.resultSource??"UNKNOWN")}}));
  }catch(e){if(e?.code!=="ENOENT")throw e;}
- const verifiedRecords=[...(scoped?focusRows(getRecords(tracker)):getRecords(tracker)),...collected];
+ const verifiedRecords=[...(scoped?focusRows(getRecords(tracker)):getRecords(tracker)).filter(r=>!blocked.has(fixtureKey({sport:r.sport,home:r.home,away:r.away,gameDateMs:r.startMs}))),...collected];
  const result=ingestEvidence(state,feed,now,verifiedRecords,observedAt,collectionRecords);
  console.log("RESEARCH_CONFIRMED_INPUT",JSON.stringify({tracker:getRecords(tracker).length,
-   collectFirst:collected.length,excludedResultOnly:true}));
+   collectFirst:collected.length,excludedDuplicateIdentity:blocked.size,excludedResultOnly:true}));
  if(scopeMigration.changed||result.stats.specificActivated||result.stats.specificLocked>0||result.stats.specificDeadlineChanged||result.stats.captured>0||result.stats.settled>0||result.stats.shadowLocked>0||result.stats.sportShadowLocked>0||result.stats.coverageV4Locked>0||result.stats.earlyShadowLocked>0||result.stats.advancedLocked>0||result.stats.advancedActivated||result.stats.resilienceActivated||result.stats.precisionActivated||result.stats.precisionLocked>0||result.stats.precisionObserved>0||result.stats.precisionDeadlineChanged||result.stats.resilienceAuditChanged||result.stats.resilienceLocked>0||result.stats.coverageV4Activated||result.stats.pilotMilestone||migrated.removed>0){
    await fs.writeFile(ROOT+"research-state.json",JSON.stringify(result.state)+"\n","utf8");
    await fs.writeFile(ROOT+"research-public.json",JSON.stringify(publicEvidence(result.state,now))+"\n","utf8");
