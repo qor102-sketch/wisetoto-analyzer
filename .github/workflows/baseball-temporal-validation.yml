@@ -1,0 +1,47 @@
+name: Baseball temporal validation (research only)
+on:
+  pull_request:
+    branches: [main, research/baseball-player-evidence-v1]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: baseball-temporal-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  temporal-validation:
+    if: github.head_ref == 'research/baseball-temporal-validation-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify strict identity, cutoff and training guards
+        run: node --test automation/research/baseball-temporal-validation.test.mjs automation/research/baseball-player-evidence.test.mjs automation/research/npb-player-identity.test.mjs automation/research/baseball-season-archive.test.mjs
+      - name: Restore exact pinned historical artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15987647640/zip" > /tmp/baseball-input.zip
+          echo '851c7e67dc7c4e8be9c2dbb45dd3616870fbc8ea04d5ec9523b76ef8f65edbba  /tmp/baseball-input.zip' | sha256sum -c
+          mkdir -p /tmp/baseball-temporal
+          unzip -q /tmp/baseball-input.zip -d /tmp/baseball-temporal
+      - name: Repair documented NPB delay and run fixed temporal evaluation
+        run: node automation/research/baseball-temporal-validation.mjs /tmp/baseball-temporal
+      - name: Retain separate reports and per-game matched predictions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseball-temporal-validation-review-only
+          path: |
+            /tmp/baseball-temporal/temporal-validation-report.json
+            /tmp/baseball-temporal/npb-delay-repair-summary.json
+            /tmp/baseball-temporal/npb-2025-schedule-validated-v2.json
+            /tmp/baseball-temporal/npb-2025-players-validated-v2.json
+          if-no-files-found: warn
+          retention-days: 7
