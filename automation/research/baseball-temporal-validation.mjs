@@ -12,7 +12,19 @@ const sig=x=>1/(1+Math.exp(-Math.max(-35,Math.min(35,x))));
 const clip=p=>Math.min(.999999,Math.max(.000001,p));
 const logit=p=>Math.log(clip(p)/(1-clip(p)));
 const count=x=>Number.isInteger(x)&&x>=0;
-const pid=x=>/^\d+$/.test(String(x??""))&&Number(x)>0?String(x):null;
+export const canonicalPlayerId=(x,league)=>{
+ const raw=String(x??""),m=(league==="NPB"?/^(\d+)(?:\.0+)?$/:/^(\d+)$/).exec(raw);
+ if(!m||!Number.isSafeInteger(Number(m[1]))||Number(m[1])<=0)return null;
+ return String(Number(m[1]));
+};
+const pid=canonicalPlayerId;
+const normalizeName=x=>String(x??"").normalize("NFKC").replace(/\s+/g,"");
+const npbNameAliases={
+ "1600121":{names:["拓也","矢崎拓也"],source:"https://www.yakult-swallows.co.jp/news/detail/31842"},
+ "2000099":{names:["颯","中川颯"],source:"https://sp.baystars.co.jp/news/2025/11/1118_01.php"},
+ "1600108":{names:["石垣勝海","石垣雅海"],source:"https://www.marines.co.jp/news/detail/202600766108.html"},
+ "2000073":{names:["仲三河優太","仲三優太"],source:"https://www.seibulions.jp/news/detail/202600632674.html"}
+};
 const avg=(a)=>a.reduce((n,x)=>n+x,0)/a.length;
 const sum=(a,k)=>a.every(x=>count(x[k]))?a.reduce((n,x)=>n+x[k],0):null;
 const round=x=>Number(x.toFixed(6));
@@ -29,11 +41,11 @@ export function validateBox(b,r){
  for(const [side,t,sc,against] of [["home",r.h,r.hs,r.as],["away",r.a,r.as,r.hs]]){
   const s=b[side];
   if(s?.teamId!==t||!Array.isArray(s.batting)||!Array.isArray(s.pitching)||!s.batting.length||!s.pitching.length)throw Error("BOX_TEAM");
-  const batting=s.batting.map(p=>pid(p.id)),pitching=s.pitching.map(p=>pid(p.id));
+  const batting=s.batting.map(p=>pid(p.id,r.league)),pitching=s.pitching.map(p=>pid(p.id,r.league));
   if([...batting,...pitching].includes(null)||new Set(batting).size!==batting.length||new Set(pitching).size!==pitching.length)throw Error("BOX_PLAYER_ID");
   for(const id of new Set([...batting,...pitching])){if(all.has(id))throw Error("BOX_PLAYER_BOTH_TEAMS");all.add(id);}
   const starters=s.pitching.filter(p=>p.role==="ACTUAL_STARTER");
-  if(starters.length!==1||pid(starters[0].id)!==pid(s.actualStarter?.id)||s.pitching.some(p=>!["ACTUAL_STARTER","ACTUAL_RELIEF"].includes(p.role)))throw Error("BOX_ROLE");
+  if(starters.length!==1||pid(starters[0].id,r.league)!==pid(s.actualStarter?.id,r.league)||s.pitching.some(p=>!["ACTUAL_STARTER","ACTUAL_RELIEF"].includes(p.role)))throw Error("BOX_ROLE");
   if(sum(s.pitching,"runs")!==against)throw Error("BOX_PITCH_RUNS");
   if(r.league==="NPB"&&sum(s.batting,"runs")!==sc)throw Error("BOX_BAT_RUNS");
   if(s.batting.some(p=>["ab","h","bb","hbp","sf","totalBases","pa"].some(k=>!count(p[k]))||p.h>p.ab||p.totalBases<p.h||p.totalBases>4*p.h)||s.pitching.some(p=>["outs","er","h","bb","k","pitches"].some(k=>!count(p[k]))||p.er>p.runs))throw Error("BOX_METRIC");
@@ -46,7 +58,24 @@ export function linkBoxes(games,boxes){
  const index=new Map(games.map(r=>[r.id,r])),groups=new Map(),accepted=new Map(),rejected={};
  for(const b of boxes){const id=String(b.archiveGameId??b.gameId),a=groups.get(id)??[];a.push(b);groups.set(id,a);}
  for(const [id,a] of groups){try{if(a.length!==1||!index.has(id))throw Error("BOX_DUPLICATE_OR_UNKNOWN");accepted.set(id,validateBox(a[0],index.get(id)));}catch(e){const k=String(e.message??e);rejected[k]=(rejected[k]??0)+1;}}
- return {accepted,rejected};
+ const names=new Map();let normalizedRows=0;
+ for(const b of accepted.values())for(const side of ["home","away"])for(const p of [...b[side].batting,...b[side].pitching]){
+  const id=pid(p.id,games[0].league),n=normalizeName(p.name);
+  if(String(p.id)!==id)normalizedRows++;
+  if(n){const a=names.get(id)??new Set();a.add(n);names.set(id,a);}
+ }
+ const knownAliases=[],unresolved=[];
+ for(const [id,ns] of names)if(ns.size>1){
+  const a=games[0].league==="NPB"?npbNameAliases[id]:null;
+  if(a&&[...ns].every(n=>a.names.includes(n)))knownAliases.push({id,names:[...ns].sort(),source:a.source});
+  else unresolved.push({id,names:[...ns].sort()});
+ }
+ // No inferred name-based merges. Quarantine any unresolved ID's entire box.
+ const bad=new Set(unresolved.map(x=>x.id));
+ for(const [id,b] of accepted)if(["home","away"].some(s=>[...b[s].batting,...b[s].pitching].some(p=>bad.has(pid(p.id,games[0].league))))){
+  accepted.delete(id);rejected.BOX_UNRESOLVED_NAME_ID=(rejected.BOX_UNRESOLVED_NAME_ID??0)+1;
+ }
+ return {accepted,rejected,identityAudit:{normalizedRows,knownAliases,unresolved,sourceNamespace:games[0].league,canonicalIdCount:names.size}};
 }
 function teamHistory(prior,team){return prior.filter(x=>x.h===team||x.a===team).sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id));}
 function teamForm(p,team){
@@ -60,7 +89,7 @@ function playerProfile(history,team,boxes){
  const sides=recent.map(r=>{const b=boxes.get(r.id);return r.h===team?b.home:b.away;});
  if(sides.some(s=>s.teamId!==team))return null;
  const bat=sides.flatMap(s=>s.batting),sp=sides.map(s=>s.actualStarter),rp=sides.flatMap(s=>s.pitching.filter(p=>p.role==="ACTUAL_RELIEF"));
- const perPlayer=new Map();for(const p of bat){const k=pid(p.id),a=perPlayer.get(k)??[];a.push(p);perPlayer.set(k,a);}
+ const perPlayer=new Map();for(const p of bat){const k=pid(p.id,recent[0].league),a=perPlayer.get(k)??[];a.push(p);perPlayer.set(k,a);}
  // Historical contributors weighted by prior plate appearances, never target roster.
  const contributors=[...perPlayer.values()].map(a=>{const ab=sum(a,"ab"),h=sum(a,"h"),bb=sum(a,"bb"),hp=sum(a,"hbp"),sf=sum(a,"sf"),tb=sum(a,"totalBases"),pa=sum(a,"pa");return {pa,ops:ab>0&&ab+bb+hp+sf>0?(h+bb+hp)/(ab+bb+hp+sf)+tb/ab:null};}).filter(a=>a.ops!==null&&a.pa>0);
  if(!contributors.length||sum(sp,"outs")<=0||sum(rp,"outs")<=0)return null;
@@ -106,7 +135,7 @@ export function evaluate(games,boxes){
  const linked=linkBoxes(ordered,boxes),features=ordered.map(r=>makeFeatures(r,ordered,linked.accepted)).filter(Boolean);
  if(features.some(r=>r.latestEvidenceMs>r.asOf))throw Error("TEMPORAL_LEAK");
  const train=features.filter(r=>r.season===2025&&r.y!==null),test=features.filter(r=>r.season===2026&&r.y!==null);
- return {league:ordered[0].league,archiveGames:ordered.length,linkedBoxes:linked.accepted.size,rejectedBoxes:linked.rejected,tiesExcluded:features.filter(r=>r.y===null).length,trainEligible:train.length,testEligible:test.length,team:compare(train,test,false),player:compare(train,test,true),trainingApproved:false};
+ return {league:ordered[0].league,archiveGames:ordered.length,linkedBoxes:linked.accepted.size,rejectedBoxes:linked.rejected,identityAudit:linked.identityAudit,tiesExcluded:features.filter(r=>r.y===null).length,trainEligible:train.length,testEligible:test.length,team:compare(train,test,false),player:compare(train,test,true),trainingApproved:false};
 }
 async function main(dir){
  const repair=await repairDirectory(dir),reports=[];
