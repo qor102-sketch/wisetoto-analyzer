@@ -16,7 +16,7 @@ function same(a,b,l){
  const n=nations[norm(a)];return !!n&&[n,...(special[n]??[])].some(x=>norm(x)===norm(b));
 }
 const proofSources={ESPN:"ESPN",JLEAGUE:"JLEAGUE",KLEAGUE:"KLEAGUE",KBO:"KBO",API_FOOTBALL:"API_FOOTBALL",SPORTSAPI:"SPORTSAPI"};
-const lineupSources={ESPN_MATCH_SUMMARY:"ESPN",JLEAGUE_OFFICIAL_MATCH_STARTERS:"JLEAGUE",JLEAGUE_OFFICIAL_STARTXI:"JLEAGUE",JLEAGUE_OFFICIAL_STARTING_XI:"JLEAGUE",API_FOOTBALL_MATCH_STARTERS:"API_FOOTBALL"};
+const lineupSources={ESPN_MATCH_SUMMARY:"ESPN",JLEAGUE_OFFICIAL_MATCH_STARTERS:"JLEAGUE",JLEAGUE_OFFICIAL_STARTXI:"JLEAGUE",JLEAGUE_OFFICIAL_STARTING_XI:"JLEAGUE_DETAIL",API_FOOTBALL_MATCH_STARTERS:"API_FOOTBALL"};
 export function retainedIdentity(r,at=Infinity){
  const out=[];
  const add=(provider,v,observedAt,evidence)=>{
@@ -61,11 +61,12 @@ export function matchDirect(r,events,at){
 }
 const ymd=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,"");
 export async function fetchDirectRange(league,start,end,{fetchFn=fetch}={}){
- const date=ymd(start)===ymd(end)?ymd(start):ymd(start)+"-"+ymd(end);
- const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:date,limit:"100"});
+ const date=ymd(start);
+ if(date!==ymd(end))throw Error("DIRECT_SINGLE_DAY_REQUIRED");
+ const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:date});
  const res=await fetchFn(url,{signal:AbortSignal.timeout(12000),cache:"no-store"});if(!res.ok)throw Error("DIRECT_HTTP_"+res.status);
  const p=await res.json(),events=normalizeDirect(p,league);
- if(p.events.length>=100)throw Error("DIRECT_TRUNCATION");
+ if(p.events.length>=1000)throw Error("DIRECT_TRUNCATION");
  return {events,url,rawCount:p.events.length};
 }
 export function applyIdentityAndFinalPlan(state,proposals,at,mergeFinal){
@@ -81,12 +82,12 @@ export function applyIdentityAndFinalPlan(state,proposals,at,mergeFinal){
  const audit=identityAudit(staged.records,at);
  let settled=0,blocked=0;
  for(const p of proposals){if(!p.final?.ok)continue;const r=staged.records.find(x=>x.key===p.key);
-  if(!r||r.verdict!=="PENDING"||!p.identity||audit.blocked.has(r.key)||!retainedIdentity(r,at).some(x=>x.provider===p.identity.provider&&x.scope===p.identity.scope&&x.id===p.identity.id)){blocked++;continue;}
+  if(!r||r.verdict!=="PENDING"||at-r.startMs<150*60000||!p.identity||audit.blocked.has(r.key)||!retainedIdentity(r,at).some(x=>x.provider===p.identity.provider&&x.scope===p.identity.scope&&x.id===p.identity.id)){blocked++;continue;}
   staged=mergeFinal(staged,r.key,p.final,at);if(staged.records.find(x=>x.key===p.key)?.verdict==="VERIFIED")settled++;
  }
  return {state:staged,settled,blocked,before:before.summary,after:identityAudit(staged.records,at).summary};
 }
-export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=20,live=false}={}){
+export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=false}={}){
  const rows=state.records.filter(scope),groups=new Map();
  // Live lane bounded to 4 provider requests; review uses whole league ranges.
  for(const r of rows){
@@ -95,19 +96,30 @@ export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=20,live=fals
   if(live&&r.startMs>at&&r.startMs-at>24*H)continue;
   const k=directLeague(r),g=groups.get(k)??[];g.push(r);groups.set(k,g);
  }
- const ordered=[...groups].sort((a,b)=>Number(b[1].some(r=>r.startMs>at))-Number(a[1].some(r=>r.startMs>at))||Math.min(...a[1].map(r=>r.lastIndependentAuditAt??0))-Math.min(...b[1].map(r=>r.lastIndependentAuditAt??0))||b[1].length-a[1].length);
+ const tasks=[];
+ for(const [league,g] of groups){
+  const days=new Map();
+  for(const r of g){const k=ymd(r.startMs),a=days.get(k)??[];a.push(r);days.set(k,a);}
+  for(const [date,g] of days)tasks.push({league,date,g});
+ }
+ const ordered=tasks.sort((a,b)=>Number(b.g.some(r=>r.startMs>at))-Number(a.g.some(r=>r.startMs>at))||Math.min(...a.g.map(r=>r.lastIndependentAuditAt??0))-Math.min(...b.g.map(r=>r.lastIndependentAuditAt??0))||b.g.length-a.g.length);
  const proposals=[],sources=[],errors=[],reasons={},attempted=new Set();
- for(const [league,g] of ordered.slice(0,maxGroups)){
+ const eventsByLeague=new Map(),selected=ordered.slice(0,maxGroups);
+ // Bounded 4-way discovery; query one UTC day only.
+ for(let i=0;i<selected.length;i+=4)await Promise.all(selected.slice(i,i+4).map(async({league,date,g})=>{
+  const day=Date.parse(date.slice(0,4)+"-"+date.slice(4,6)+"-"+date.slice(6)+"T00:00:00Z");
   try{
-   const data=await fetchDirectRange(league,Math.min(...g.map(r=>r.startMs))-D,Math.max(...g.map(r=>r.startMs))+D,{fetchFn});
+   const data=await fetchDirectRange(league,day,day,{fetchFn});
    sources.push({league,url:data.url,events:data.events.length,rawCount:data.rawCount,candidates:g.length});
-   // Check ALL ledger rows in queried competition to catch duplicate schedule keys,
-   // even if one row is already verified or not selected for retry.
-   for(const r of rows.filter(r=>directLeague(r)===league&&r.startMs>=Math.min(...g.map(x=>x.startMs))-D&&r.startMs<=Math.max(...g.map(x=>x.startMs))+D)){
-    const x=matchDirect(r,data.events,at);if(g.includes(r)){attempted.add(r.key);reasons[x.reason]=(reasons[x.reason]??0)+1;}
-    if(x.identity)proposals.push({key:r.key,...x});
-   }
-  }catch(e){errors.push({league,reason:String(e.message??e).slice(0,100)});for(const r of g)attempted.add(r.key);}
+   const a=eventsByLeague.get(league)??[];a.push(...data.events);eventsByLeague.set(league,a);
+  }catch(e){errors.push({league,date,reason:String(e.message??e).slice(0,100)});}
+  for(const r of g)attempted.add(r.key);
+ }));
+ for(const r of rows){
+  const events=eventsByLeague.get(directLeague(r));if(!events)continue;
+  const x=matchDirect(r,events,at);
+  if(attempted.has(r.key))reasons[x.reason]=(reasons[x.reason]??0)+1;
+  if(x.identity)proposals.push({key:r.key,...x});
  }
  return {proposals,sources,errors,reasons,attempted:[...attempted]};
 }
