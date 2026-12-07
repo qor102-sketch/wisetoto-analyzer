@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {directLeague,retainedIdentity,identityAudit,normalizeDirect,matchDirect,applyIdentityAndFinalPlan} from "./fixture-integrity.mjs";
-import {mergeProviderFinal} from "./collect-first.mjs";
+import {mergeProviderFinal,settlement} from "./collect-first.mjs";
+import {indexHistory} from "./coverage-shadow.mjs";
 const H=3600000,t=Date.parse("2026-11-15T19:45:00Z"),at=t+30*H;
 const row={key:"a",sport:"축구",league:"UEFA 네이션스리그",home:"프랑스",away:"튀르키예",startMs:t,firstSeenAt:t-2*H,fixtureId:null,verdict:"PENDING",odds:[]};
 const event={id:"123",date:new Date(t).toISOString(),statusName:"STATUS_FULL_TIME",completed:true,competitors:[{homeAway:"home",name:"France",teamId:"1",score:"2"},{homeAway:"away",name:"Türkiye",teamId:"2",score:"1"}]};
@@ -37,4 +38,22 @@ test("retained source IDs are not SportsAPI IDs; duplicate source keys are quara
  const good=applyIdentityAndFinalPlan({records:[row]},[{key:"a",...matchDirect(row,[event],at)}],at,mergeProviderFinal);
  assert.equal(good.settled,1);assert.equal(good.state.records[0].fixtureId,null);
  assert.equal(good.state.records[0].finalProviderGameId,"123");
+});
+
+test("new feature history quarantines duplicate IDs; old verified rows remain untouched",()=>{
+ const verified={...row,verdict:"VERIFIED",final:{homeScore:2,awayScore:1},resultSource:"ESPN",finalEvidence:"ESPN_SCOREBOARD_FINAL",finalProviderGameId:"123",verifiedAt:at};
+ const twin={...verified,key:"b",startMs:t+15*60000};
+ const before=structuredClone([verified,twin]);
+ assert.equal(indexHistory([verified,twin],at+H).leagues.size,0);
+ assert.deepEqual([verified,twin],before);
+ const state={sportFocus:{version:1},records:[verified,{...row,key:"b",startMs:t+15*60000}]};
+ const result=mergeProviderFinal(state,"b",{ok:true,finalConfirmed:true,source:"ESPN",sourceEvidence:"ESPN_SCOREBOARD_FINAL",gameId:"123",result:{homeScore:2,awayScore:1}},at+H);
+ assert.equal(result.records[1].verdict,"PENDING");
+ assert.equal(result.records[1].checkReason,"INDEPENDENT_SOURCE_ID_COLLISION");
+ assert.deepEqual(result.records[0],verified);
+});
+test("official JLeague lineup detail and final ID namespaces never conflict",()=>{
+ const r={...row,league:"일본 J2리그",verdict:"VERIFIED",verifiedAt:at,resultSource:"JLEAGUE",finalEvidence:"JLEAGUE_OFFICIAL_J2_FULL_TIME",finalProviderGameId:"123456",lineup:{status:"CONFIRMED",source:"JLEAGUE_OFFICIAL_STARTING_XI",gameId:"j2/2026/111501",capturedAt:t-H}};
+ assert.equal(identityAudit([r],at).summary.conflictingRows,0);
+ assert.equal(retainedIdentity(r,at).length,2);
 });
