@@ -1,0 +1,37 @@
+name: Fixture integrity and independent source review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: fixture-integrity-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/fixture-integrity-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify exact identity, immutable history and final proof
+        run: node --test automation/research/fixture-integrity.test.mjs
+      - name: Read current production ledger without write permissions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' | base64 -d | gzip -dc > /tmp/fixture-ledger.json
+          test -s /tmp/fixture-ledger.json
+      - name: Compare existing and independent provider identities and backlog
+        run: node automation/research/review-fixture-integrity.mjs /tmp/fixture-ledger.json /tmp/fixture-integrity-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixture-integrity-review-only
+          path: /tmp/fixture-integrity-report.json
+          retention-days: 7
