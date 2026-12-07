@@ -1,0 +1,23 @@
+name: Prospective accuracy research tests
+on:
+  pull_request:
+    branches: [main, research/v5-coverage-diagnostics-v1]
+permissions:
+  contents: read
+concurrency:
+  group: prospective-accuracy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.head_ref == 'research/prospective-accuracy-v6' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run all immutable-record unit tests
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
