@@ -19,7 +19,7 @@ export function same(a,b,l,teamId){
  if(!["uefa.nations","fifa.friendly","concacaf.nations.league"].includes(l))return false;
  const n=nations[norm(a)];return !!n&&[n,...(special[n]??[])].some(x=>norm(x)===norm(b));
 }
-const proofSources={ESPN:"ESPN",JLEAGUE:"JLEAGUE",KLEAGUE:"KLEAGUE",KBO:"KBO",API_FOOTBALL:"API_FOOTBALL",SPORTSAPI:"SPORTSAPI"};
+const proofSources={NPB_APBC:"NPB_APBC",ESPN:"ESPN",JLEAGUE:"JLEAGUE",KLEAGUE:"KLEAGUE",KBO:"KBO",API_FOOTBALL:"API_FOOTBALL",SPORTSAPI:"SPORTSAPI"};
 const lineupSources={ESPN_MATCH_SUMMARY:"ESPN",JLEAGUE_OFFICIAL_MATCH_STARTERS:"JLEAGUE",JLEAGUE_OFFICIAL_STARTXI:"JLEAGUE",JLEAGUE_OFFICIAL_STARTING_XI:"JLEAGUE_DETAIL",API_FOOTBALL_MATCH_STARTERS:"API_FOOTBALL"};
 export function retainedIdentity(r,at=Infinity){
  const out=[];
