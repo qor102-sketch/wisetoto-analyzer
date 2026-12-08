@@ -48,7 +48,7 @@ export async function publishPair(api,files,restoredSha,{attempts=3}={}){
    if(!sha(c.sha))throw Error("COMMIT_CREATE_INVALID");
    // Non-force ref update is a compare-and-swap through parent ancestry.
    // A competing sibling cannot be replaced.
-   await api("PATCH",REF,{sha:c.sha,force:false});
+   await api("PATCH","/git/refs/heads/automation-data",{sha:c.sha,force:false});
    const check=await snapshot();
    if(!complete(check))throw Error("PUBLICATION_READBACK_MISMATCH");
    return {status:"VERIFIED_ATOMIC_COMMIT",commit:check.parent,blobs:desired};
