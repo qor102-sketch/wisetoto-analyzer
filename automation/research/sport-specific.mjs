@@ -23,13 +23,16 @@ export function scoringCoverage(f,rows,asOf){
  const reason=leagueN<30?"LEAGUE_SAMPLE_LT_30":total<8?"RECENCY_WEIGHT_LT_8":lh<.15||la<.15?"LOW_LEAGUE_SCORING":homeN<5&&awayN<5?"BOTH_TEAMS_LT_5":homeN<5?"HOME_TEAM_LT_5":awayN<5?"AWAY_TEAM_LT_5":"MODELED";
  return {reason,leagueN,homeN,awayN,weightedN:round(total),imported:g.filter(r=>r.featureDateOnly).length};
 }
-export function scoringModel(f,rows,asOf){
+export function scoringModel(f,rows,asOf){return scoreProfile(f,rows,asOf,{leagueMin:30,weightMin:8,teamMin:5,shrink:6});}
+// Exploratory separate sparse-history arm; stronger shrink and minimum data, never changes V5.
+export function sparseScoringModel(f,rows,asOf){return scoreProfile(f,rows,asOf,{leagueMin:12,weightMin:5,teamMin:3,shrink:12});}
+function scoreProfile(f,rows,asOf,{leagueMin,weightMin,teamMin,shrink}){
  if(!sports.includes(f.sport)||!F(asOf)||!norm(f.home)||!norm(f.away)||norm(f.home)===norm(f.away))return null;
  // Same eligible history and thresholds as V5; no model change.
  const g=scoringHistory(f,rows,asOf);
- if(g.length<30)return null;
+ if(g.length<leagueMin)return null;
  const weighted=g.map(r=>({...r,w:Math.pow(.5,(asOf-r.startMs)/(f.sport==="축구"?90*D:60*D))}));
- const total=weighted.reduce((n,r)=>n+r.w,0);if(total<8)return null;
+ const total=weighted.reduce((n,r)=>n+r.w,0);if(total<weightMin)return null;
  const lh=weighted.reduce((n,r)=>n+r.w*r.final.homeScore,0)/total,la=weighted.reduce((n,r)=>n+r.w*r.final.awayScore,0)/total;
  if(lh<.15||la<.15)return null;
  const team=(name,venue)=>{
@@ -38,10 +41,10 @@ export function scoringModel(f,rows,asOf){
   const factor=(arr,attack,prior)=>{let sum=0,w=0;
    for(const r of arr){const h=norm(r.home)===n,actual=attack?(h?r.final.homeScore:r.final.awayScore):(h?r.final.awayScore:r.final.homeScore);
     const baseline=attack?(h?lh:la):(h?la:lh);sum+=r.w*actual/baseline;w+=r.w;}
-   return (sum+6*prior)/(w+6);};
+   return (sum+shrink*prior)/(w+shrink);};
   return {n:all.length,venueN:here.length,attack:factor(here,true,factor(all,true,1)),defense:factor(here,false,factor(all,false,1))};
  };
- const h=team(f.home,"home"),a=team(f.away,"away");if(Math.min(h.n,a.n)<5)return null;
+ const h=team(f.home,"home"),a=team(f.away,"away");if(Math.min(h.n,a.n)<teamMin)return null;
  const base=f.neutral===true?(lh+la)/2:null,cap=f.sport==="축구"?5:12;
  const lambdaHome=clamp((base??lh)*h.attack*a.defense,.15,cap),lambdaAway=clamp((base??la)*a.attack*h.defense,.15,cap);
  const poisson=l=>{const p=[Math.exp(-l)];for(let i=1;i<=40;i++)p.push(p[i-1]*l/i);const z=p.reduce((x,y)=>x+y,0);return p.map(x=>x/z);};
