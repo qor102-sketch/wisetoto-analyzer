@@ -5,7 +5,7 @@ const reviewedAliases=JSON.parse(readFileSync(new URL("./espn-source-team-aliase
 const H=3600000,D=24*H,scope=r=>["축구","야구"].includes(r?.sport);
 const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");
 const id=x=>/^\d+$/.test(String(x??""))&&Number(x)>0?String(x):null;
-const extra={"uefa네이션스리그":"uefa.nations","남자축구국제친선경기":"fifa.friendly","concacaf네이션스리그":"concacaf.nations.league","이탈리아fa컵":"ita.coppa_italia"};
+const extra={"uefa네이션스리그":"uefa.nations","남자축구국제친선경기":"fifa.friendly","concacaf네이션스리그":"concacaf.nations.league","이탈리아fa컵":"ita.coppa_italia","네덜란드fa컵":"ned.cup","독일fa컵":"ger.dfb_pokal","코파리베르타도레스":"conmebol.libertadores","여자축구국제친선경기":"fifa.friendly.w"};
 export function directLeague(r){return r?.sport==="축구"?(extra[norm(r.league)]??espnLeague(r)):null;}
 const nations={
  "프랑스":"France","튀르키예":"Turkey","터키":"Turkey","독일":"Germany","잉글랜드":"England","스페인":"Spain","포르투갈":"Portugal","이탈리아":"Italy","네덜란드":"Netherlands","벨기에":"Belgium","크로아티아":"Croatia","덴마크":"Denmark","스위스":"Switzerland","오스트리아":"Austria","폴란드":"Poland","스코틀랜드":"Scotland","아일랜드":"Republic of Ireland","북아일랜드":"Northern Ireland","웨일스":"Wales","노르웨이":"Norway","스웨덴":"Sweden","핀란드":"Finland","아이슬란드":"Iceland","체코":"Czechia","슬로바키아":"Slovakia","슬로베니아":"Slovenia","헝가리":"Hungary","루마니아":"Romania","불가리아":"Bulgaria","그리스":"Greece","세르비아":"Serbia","우크라이나":"Ukraine","이스라엘":"Israel","조지아":"Georgia","알바니아":"Albania","몬테네그로":"Montenegro","보스니아헤르체고비나":"Bosnia and Herzegovina","북마케도니아":"North Macedonia","코소보":"Kosovo","아르메니아":"Armenia","아제르바이잔":"Azerbaijan","카자흐스탄":"Kazakhstan","리투아니아":"Lithuania","라트비아":"Latvia","에스토니아":"Estonia","몰도바":"Moldova","벨라루스":"Belarus","룩셈부르크":"Luxembourg","몰타":"Malta","안도라":"Andorra","산마리노":"San Marino","리히텐슈타인":"Liechtenstein","지브롤터":"Gibraltar","페로제도":"Faroe Islands","키프로스":"Cyprus",
@@ -13,6 +13,7 @@ const nations={
  "대한민국":"South Korea","한국":"South Korea","일본":"Japan","중국":"China","호주":"Australia","뉴질랜드":"New Zealand","인도":"India","카타르":"Qatar","사우디아라비아":"Saudi Arabia","이란":"Iran","이라크":"Iraq","요르단":"Jordan","아랍에미리트":"United Arab Emirates","오만":"Oman","바레인":"Bahrain","쿠웨이트":"Kuwait","우즈베키스탄":"Uzbekistan","베트남":"Vietnam","태국":"Thailand","인도네시아":"Indonesia","브라질":"Brazil","아르헨티나":"Argentina","우루과이":"Uruguay","콜롬비아":"Colombia","칠레":"Chile","페루":"Peru","에콰도르":"Ecuador","파라과이":"Paraguay","볼리비아":"Bolivia","베네수엘라":"Venezuela","모로코":"Morocco","이집트":"Egypt","튀니지":"Tunisia","알제리":"Algeria","세네갈":"Senegal","나이지리아":"Nigeria","가나":"Ghana","카메룬":"Cameroon","남아프리카공화국":"South Africa"};
 const special={"Turkey":["Türkiye","Turkiye"],"Czechia":["Czech Republic"],"United States":["USA","US"],"South Korea":["Korea Republic"],"Republic of Ireland":["Ireland"],"Curacao":["Curaçao"],"China":["China PR"]};
 export function same(a,b,l,teamId){
+ if(l==="fifa.friendly.w")return ({"한국여자":["South Korea","Korea Republic"],"벨기에여자":["Belgium"]}[norm(a)]??[]).some(n=>norm(n)===norm(b));
  if(reviewedAliases.some(([league,k,n,t])=>l===league&&norm(a)===norm(k)&&norm(b)===norm(n)&&String(teamId)===t))return true;
  if(espnTeamEq(a,b))return true;
  if(!["uefa.nations","fifa.friendly","concacaf.nations.league"].includes(l))return false;
