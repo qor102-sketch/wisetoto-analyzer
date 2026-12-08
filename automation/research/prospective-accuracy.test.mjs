@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {lockProspective,prospectiveReport,researchArms} from "./prospective-accuracy.mjs";
 import {ingestEvidence,publicEvidence,SCHEMA} from "./evidence.mjs";
+import {scoringModel,sparseScoringModel} from "./sport-specific.mjs";
+import {fixtureKey} from "./collect-first.mjs";
 const M=60000,D=86400000,now=Date.parse("2026-12-07T00:00:00Z");
 const f={id:"x",sport:"축구",league:"L",home:"H",away:"A",startMs:now+170*M,firstSeenAt:now-D};
 const market={choices:[{side:"win",p:.65,odds:1.4},{side:"draw",p:.2,odds:4.5},{side:"lose",p:.15,odds:6}]},markets=new Map([["x",market]]);
@@ -51,4 +53,25 @@ test("ingest integration preserves frozen decisions and publishes research-only 
  assert.equal(got.stats.prospectiveLocked,1);
  const report=publicEvidence(got.state,now).prospectiveAccuracy;
  assert.equal(report.bySport["축구"].early,1);assert.equal(report.bySport["야구"].status,"NOT_STARTED");assert.equal(report.officialChanged,false);assert.equal(report.autoPromote,false);
+});
+
+test("sparse arm improves coverage only with enough prior results; frozen V5 stays unchanged",()=>{
+ const past=history.slice(0,20);
+ assert.equal(scoringModel(f,past,now),null);
+ assert.ok(sparseScoringModel(f,past,now)?.prob);
+ assert.equal(sparseScoringModel(f,past.slice(0,11),now),null);
+ assert.equal(sparseScoringModel(f,past.map(r=>({...r,verifiedAt:now+1})),now),null);
+ const x={...f},a=lockProspective([x],markets,past,{},now,now);
+ assert.equal(a.locked,1);
+ assert.equal(x.prospectiveV6.early.v5,null);assert.ok(x.prospectiveV6.early.sparse);
+ assert.equal(x.prospectiveV6.early.coverage.reason,"LEAGUE_SAMPLE_LT_30");
+ assert.equal(x.prospectiveV6.early.consensus,null);
+});
+test("source identity must be established before lock; future verification cannot qualify",()=>{
+ const x={...f},key=fixtureKey({sport:f.sport,home:f.home,away:f.away,gameDateMs:f.startMs});
+ const future={key,sport:f.sport,league:f.league,home:f.home,away:f.away,startMs:f.startMs,firstSeenAt:now-D,verdict:"PENDING",lineup:{status:"CONFIRMED",source:"ESPN_MATCH_SUMMARY",gameId:"555",capturedAt:now+1}};
+ lockProspective([x],markets,[...history,future],{},now,now);
+ assert.equal(x.prospectiveV6.early.independentFixtureIdentityProven,false);
+ const y={...f};lockProspective([y],markets,[...history,{...future,lineup:{...future.lineup,capturedAt:now-1}}],{},now,now);
+ assert.equal(y.prospectiveV6.early.independentFixtureIdentityProven,true);
 });
