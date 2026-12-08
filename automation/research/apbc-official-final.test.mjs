@@ -14,7 +14,7 @@ test("away-first official inning table reconciles the home-away schedule and exp
  const data=table([["","1","2","3","4","5","6","7","8","9","計","H","E"],["オーストラリア","8","0","0","0","0","0","0","0","0","8","9","0"],["韓国","7","0","0","0","0","0","0","0","0","7","8","0"]]);
  assert.deepEqual(parseApbcDetail(header+data,e).result,{homeScore:7,awayScore:8});
  assert.throws(()=>parseApbcDetail(header.replace("試合終了","試合中")+data,e),/FINAL_UNCONFIRMED/);
- assert.throws(()=>parseApbcDetail(header+data.replace("<td>8</td>","<td>9</td>"),e),/SUM_OR_SOURCE_CONFLICT/);
+ assert.throws(()=>parseApbcDetail(header+data.replace("<td>オーストラリア</td><td>8</td>","<td>オーストラリア</td><td>9</td>"),e),/SUM_OR_SOURCE_CONFLICT/);
  assert.throws(()=>parseApbcDetail(header.replace("韓国 vs オーストラリア","オーストラリア vs 韓国")+data,e),/IDENTITY/);
  assert.equal(isApbcFixture({sport:"야구",league:"아시아 프로야구챔피언십",home:"한국",away:"호주",startMs:e.start}),true);
 });
