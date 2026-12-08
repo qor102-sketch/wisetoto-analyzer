@@ -1,7 +1,9 @@
 // Separate prospective research lane; no changes to official PRE, TOP1 or V5 locks.
 import {readFileSync} from "node:fs";
 import {combinedHistory,advancedRatings,decision} from "./early-advanced.mjs";
-import {scoringModel} from "./sport-specific.mjs";
+import {scoringModel,scoringCoverage,sparseScoringModel} from "./sport-specific.mjs";
+import {identityAudit,retainedIdentity} from "./fixture-integrity.mjs";
+import {fixtureKey} from "./collect-first.mjs";
 const M=60000,D=86400000,F=Number.isFinite,V="prospective-accuracy-v6";
 const SPORTS=["축구","야구"],WINDOW=28*D;
 const norm=x=>String(x??"").normalize("NFKC").trim().toLowerCase().replace(/\s+/g,"");
@@ -14,17 +16,19 @@ const sides=s=>s==="축구"?["win","draw","lose"]:["win","lose"];
 export function validProb(p,s){
  const ks=sides(s);return !!p&&Object.keys(p).length===ks.length&&ks.every(k=>F(p[k])&&p[k]>0&&p[k]<1)&&Math.abs(ks.reduce((n,k)=>n+p[k],0)-1)<1e-5;
 }
-export function researchArms(s,market,model,goals){
+export function researchArms(s,market,model,goals,sparse=null){
  if(!SPORTS.includes(s)||!validProb(market,s))return null;
  const v5=validProb(model?.prob,s)?model.prob:null,legacy=s==="축구"&&validProb(goals,s)?goals:null;
  // Fixed ex-ante weights, exploratory, no optimization against future results.
  const goalMix=legacy?blend(market,legacy,.20):null;
+ const sparseProb=validProb(sparse?.prob,s)?sparse.prob:null;
+ const sparseMix=sparseProb?blend(market,sparseProb,.20):null;
  const v5Mix=v5?blend(market,v5,.20):null;
  const order=Object.values(market).sort((a,b)=>b-a);
  const enough=!!v5&&Math.min(model.homeN,model.awayN)>=10&&Math.min(model.homeVenueN,model.awayVenueN)>=5;
  const agrees=!!v5&&best(market)===best(v5)&&(!legacy||best(legacy)===best(market));
  const gate=order[0]>=.60&&order[0]-order[1]>=.10&&enough&&agrees;
- return {market,v5,legacyGoal:legacy,goalMix,v5Mix,consensus:gate?v5Mix:null,
+ return {market,v5,legacyGoal:legacy,goalMix,v5Mix,sparse:sparseProb,sparseMix,consensus:gate?v5Mix:null,
   qualification:!v5?"INSUFFICIENT_HISTORY":!enough?"INSUFFICIENT_VENUE_HISTORY":!agrees?"MODEL_DISAGREEMENT":!gate?"LOW_MARKET_CONFIDENCE":"RESEARCH_CONSENSUS"};
 }
 export function lockProspective(fixtures,markets,records,previous,now,asOf){
@@ -33,6 +37,8 @@ export function lockProspective(fixtures,markets,records,previous,now,asOf){
  const due=fixtures.filter(f=>SPORTS.includes(f.sport)&&!f.truth&&F(f.startMs)&&markets.has(f.id)&&f.startMs-now>=65*M&&f.startMs-now<=180*M);
  for(const s of SPORTS)if(!F(activation[s])&&due.some(f=>f.sport===s)){activation[s]=asOf;activated++;}
  const historyBySport=new Map(),cache=new Map();
+ const ids=identityAudit(records.filter(r=>typeof r.key==='string'),asOf);
+ const current=new Map(records.filter(r=>typeof r.key==='string').map(r=>[r.key,r]));
  for(const f of due){
   const a=activation[f.sport],end=a+WINDOW;
   if(!F(a)||asOf<a||f.startMs>=end||now>=end)continue;
@@ -44,17 +50,22 @@ export function lockProspective(fixtures,markets,records,previous,now,asOf){
   if(!cache.has(k))cache.set(k,advancedRatings(rows,f.sport,asOf));
   const c=decision({...f,advancedEarlyV2:null},markets.get(f.id),history,cache.get(k),now,asOf,a,end,{maxLead:180,minTeam:3});
   if(!c)continue;
-  const model=scoringModel(f,rows,asOf),arms=researchArms(f.sport,c.market,model,c.goals);
+  const model=scoringModel(f,rows,asOf),sparse=sparseScoringModel(f,rows,asOf),arms=researchArms(f.sport,c.market,model,c.goals,sparse);
   if(!arms)continue;
+  const k2=fixtureKey({sport:f.sport,home:f.home,away:f.away,gameDateMs:f.startMs}),r=current.get(k2);
+  const proof=r&&!ids.blocked.has(k2)?retainedIdentity(r,asOf).filter(x=>x.provider!=="SPORTSAPI"):[],
+   proven=proof.length>0;
+  // Unconfirmed identities can be measured but never qualify for strict consensus.
+  if(arms.consensus&&!proven){arms.consensus=null;arms.qualification="INDEPENDENT_IDENTITY_UNCONFIRMED";}
   f.prospectiveV6={...(old??{version:V}),[stage]:{asOf,lockedAt:now,leadMinutes:round((f.startMs-now)/M),...arms,
     leagueN:model?.leagueN??null,homeN:model?.homeN??null,awayN:model?.awayN??null,
     homeVenueN:model?.homeVenueN??null,awayVenueN:model?.awayVenueN??null,
-    lineup:c.lineup,independentFixtureIdentityProven:false,officialChanged:false}};
+    lineup:c.lineup,coverage:scoringCoverage(f,rows,asOf),sparseAvailable:!!sparse,independentFixtureIdentityProven:proven,sourceIdentity:proof.map(x=>({provider:x.provider,id:x.id,scope:x.scope,observedAt:x.observedAt})),officialChanged:false}};
   locked++;
  }
  return {activation,locked,activated};
 }
-const ARMS=["market","v5","legacyGoal","goalMix","v5Mix","consensus"];
+const ARMS=["market","v5","legacyGoal","goalMix","v5Mix","sparse","sparseMix","consensus"];
 function validLock(f,c,a,now,stage){
  if(!c||!F(a)||!F(c.asOf)||!F(c.lockedAt)||c.asOf<a||c.asOf>c.lockedAt||c.lockedAt-c.asOf>5*M||c.lockedAt>now||f.startMs>=a+WINDOW||!validProb(c.market,f.sport))return false;
  const lead=(f.startMs-c.lockedAt)/M;return stage==="early"?lead>120&&lead<=180:lead>=65&&lead<=120;
@@ -88,7 +99,7 @@ export function prospectiveReport(state,now){
    const p=paired.filter(x=>validProb(x.c[arm],s)&&validProb(em.get(x.f.id).c[arm],s));
    return [arm,{early:metrics(p.map(x=>em.get(x.f.id)),arm),standard:metrics(p,arm)}];
   }));
-  const reasons={};for(const {c} of primary)reasons[c.qualification]=(reasons[c.qualification]??0)+1;
-  return [s,{status:now<a+WINDOW?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+WINDOW,locked:primary.length,early:early.length,standard:standard.length,earlyFallback:primary.length-standard.length,deadline:{due:due.length,missed:due.filter(f=>!sm.has(f.id)&&!em.has(f.id)).length},reasons,strategies:compare(primary,now),leadCompare}];
+  const reasons={},coverageReasons={};for(const {c} of primary){reasons[c.qualification]=(reasons[c.qualification]??0)+1;const k=c.coverage?.reason??'UNDIAGNOSED';coverageReasons[k]=(coverageReasons[k]??0)+1;}
+  return [s,{status:now<a+WINDOW?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+WINDOW,locked:primary.length,early:early.length,standard:standard.length,earlyFallback:primary.length-standard.length,deadline:{due:due.length,missed:due.filter(f=>!sm.has(f.id)&&!em.has(f.id)).length},reasons,coverageReasons,identityConfirmed:primary.filter(x=>x.c.independentFixtureIdentityProven).length,v5Modeled:primary.filter(x=>x.c.v5).length,sparseModeled:primary.filter(x=>x.c.sparse).length,sparseOnly:primary.filter(x=>!x.c.v5&&x.c.sparse).length,strategies:compare(primary,now),leadCompare}];
  }))};
 }
