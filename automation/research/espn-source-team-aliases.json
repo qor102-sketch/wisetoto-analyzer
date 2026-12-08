@@ -527,6 +527,39 @@
       "Viktoria Plzen",
       "11706",
       "401915527"
+    ],
+    [
+      "uefa.europa.conf",
+      "FK츠르베나 즈베즈다",
+      "Red Star Belgrade",
+      "2290",
+      "401915804"
+    ],
+    [
+      "uefa.europa",
+      "SCU토렌세",
+      "Torreense",
+      "21615",
+      "401915512"
+    ],
+    [
+      "uefa.europa.conf",
+      "SK브란",
+      "SK Brann",
+      "620",
+      "401915808"
+    ],
+    [
+      "uefa.europa.conf",
+      "리가FC",
+      "Riga FC",
+      "19246",
+      "401915739"
     ]
-  ]
+  ],
+  "followupReview": {
+    "run": "47963380433",
+    "artifact": "16124951746",
+    "sha256": "55dbf6e73f19d4390756ac8578c8d4de510dedf262260ca4ae838c113cc50cca"
+  }
 }
