@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {directLeague,retainedIdentity,identityAudit,normalizeDirect,matchDirect,applyIdentityAndFinalPlan} from "./fixture-integrity.mjs";
+import {auditDirect,same,directLeague,retainedIdentity,identityAudit,normalizeDirect,matchDirect,applyIdentityAndFinalPlan} from "./fixture-integrity.mjs";
 import {mergeProviderFinal,settlement} from "./collect-first.mjs";
 import {indexHistory} from "./coverage-shadow.mjs";
 const H=3600000,t=Date.parse("2026-11-15T19:45:00Z"),at=t+30*H;
@@ -56,4 +56,17 @@ test("official JLeague lineup detail and final ID namespaces never conflict",()=
  const r={...row,league:"일본 J2리그",verdict:"VERIFIED",verifiedAt:at,resultSource:"JLEAGUE",finalEvidence:"JLEAGUE_OFFICIAL_J2_FULL_TIME",finalProviderGameId:"123456",lineup:{status:"CONFIRMED",source:"JLEAGUE_OFFICIAL_STARTING_XI",gameId:"j2/2026/111501",capturedAt:t-H}};
  assert.equal(identityAudit([r],at).summary.conflictingRows,0);
  assert.equal(retainedIdentity(r,at).length,2);
+});
+
+test("source-backed alias requires competition and exact provider team ID",()=>{
+ assert.equal(same("스포르팅CP","Sporting CP","uefa.champions","2250"),true);
+ assert.equal(same("스포르팅CP","Sporting CP","uefa.champions","999"),false);
+ assert.equal(same("스포르팅CP","Sporting CP","uefa.europa","2250"),false);
+});
+test("adjacent date queries are discovery only, live budget stays bounded",async()=>{
+ const calls=[];
+ const f=async(url)=>{calls.push(url);return {ok:true,json:async()=>({leagues:[{slug:"uefa.nations"}],events:[]})};};
+ const s={records:[{...row,independentAuditPhase:1}]};
+ await auditDirect(s,at,{fetchFn:f,maxGroups:4,live:true});assert.equal(calls.length,1);assert.ok(calls[0].includes("dates=20261114"));
+ calls.length=0;await auditDirect(s,at,{fetchFn:f,maxGroups:4});assert.equal(calls.length,3);assert.ok(calls.some(x=>x.includes("20261116")));
 });
