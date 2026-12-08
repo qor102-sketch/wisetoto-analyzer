@@ -337,27 +337,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           if [ ! -s automation-state/research-public.json ]; then exit 0; fi
-          # Preserve the full 120-day research sample while staying well below
-          # GitHub Contents API's 1 MiB inline-content limit.
-          gzip -cn automation-state/research-state.json > /tmp/research-state.json.gz
-          for remote_file in "research-state.json.gz" "research-public.json"; do
-            if [ "$remote_file" = "research-state.json.gz" ]; then
-              local_file="/tmp/research-state.json.gz"
-            else
-              local_file="automation-state/research-public.json"
-            fi
-            sha="$(gh api "/repos/$GITHUB_REPOSITORY/contents/$remote_file?ref=automation-data" --jq .sha 2>/dev/null || true)"
-            LOCAL_FILE="$local_file" CURRENT_SHA="$sha" node --input-type=module -e '
-              import fs from "node:fs";
-              const body={branch:"automation-data",
-                message:"Persist genuine prekickoff odds research",content:fs.readFileSync(process.env.LOCAL_FILE).toString("base64")};
-              if(process.env.CURRENT_SHA)body.sha=process.env.CURRENT_SHA;
-              fs.writeFileSync("/tmp/research-put.json",JSON.stringify(body));
-            '
-            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/$remote_file" \
-              --input /tmp/research-put.json >/dev/null
-          done
+          node automation/research/publish-research-pair.mjs
       - name: Open 4-week research TOP1 review issue for manual iteration
         if: always() && steps.evidence_archive.outcome == 'success'
         env:

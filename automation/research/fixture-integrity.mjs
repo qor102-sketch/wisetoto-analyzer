@@ -1,5 +1,7 @@
 // Independent source identity audit: never replace SportsAPI fixtureId.
 import {espnLeague,espnTeamEq,parseEspnFinal} from "./espn-fast-final.mjs";
+import {readFileSync} from "node:fs";
+const reviewedAliases=JSON.parse(readFileSync(new URL("./espn-source-team-aliases.json",import.meta.url),"utf8")).rows;
 const H=3600000,D=24*H,scope=r=>["축구","야구"].includes(r?.sport);
 const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");
 const id=x=>/^\d+$/.test(String(x??""))&&Number(x)>0?String(x):null;
@@ -10,7 +12,8 @@ const nations={
  "미국":"United States","캐나다":"Canada","멕시코":"Mexico","파나마":"Panama","코스타리카":"Costa Rica","온두라스":"Honduras","과테말라":"Guatemala","엘살바도르":"El Salvador","자메이카":"Jamaica","트리니다드토바고":"Trinidad and Tobago","아이티":"Haiti","쿠바":"Cuba","니카라과":"Nicaragua","퀴라소":"Curacao","수리남":"Suriname","가이아나":"Guyana","도미니카공화국":"Dominican Republic",
  "대한민국":"South Korea","한국":"South Korea","일본":"Japan","중국":"China","호주":"Australia","뉴질랜드":"New Zealand","인도":"India","카타르":"Qatar","사우디아라비아":"Saudi Arabia","이란":"Iran","이라크":"Iraq","요르단":"Jordan","아랍에미리트":"United Arab Emirates","오만":"Oman","바레인":"Bahrain","쿠웨이트":"Kuwait","우즈베키스탄":"Uzbekistan","베트남":"Vietnam","태국":"Thailand","인도네시아":"Indonesia","브라질":"Brazil","아르헨티나":"Argentina","우루과이":"Uruguay","콜롬비아":"Colombia","칠레":"Chile","페루":"Peru","에콰도르":"Ecuador","파라과이":"Paraguay","볼리비아":"Bolivia","베네수엘라":"Venezuela","모로코":"Morocco","이집트":"Egypt","튀니지":"Tunisia","알제리":"Algeria","세네갈":"Senegal","나이지리아":"Nigeria","가나":"Ghana","카메룬":"Cameroon","남아프리카공화국":"South Africa"};
 const special={"Turkey":["Türkiye","Turkiye"],"Czechia":["Czech Republic"],"United States":["USA","US"],"South Korea":["Korea Republic"],"Republic of Ireland":["Ireland"],"Curacao":["Curaçao"],"China":["China PR"]};
-function same(a,b,l){
+export function same(a,b,l,teamId){
+ if(reviewedAliases.some(([league,k,n,t])=>l===league&&norm(a)===norm(k)&&norm(b)===norm(n)&&String(teamId)===t))return true;
  if(espnTeamEq(a,b))return true;
  if(!["uefa.nations","fifa.friendly","concacaf.nations.league"].includes(l))return false;
  const n=nations[norm(a)];return !!n&&[n,...(special[n]??[])].some(x=>norm(x)===norm(b));
@@ -49,7 +52,7 @@ export function normalizeDirect(payload,league){
 }
 export function matchDirect(r,events,at){
  const league=directLeague(r);if(!league)return {reason:"UNSUPPORTED"};
- const matches=events.filter(e=>Math.abs(Date.parse(e.date)-r.startMs)<=2*H&&["home","away"].every(s=>{const c=e.competitors.find(x=>x.homeAway===s);return c&&[c.name,c.shortName].some(n=>same(r[s],n,league));}));
+ const matches=events.filter(e=>Math.abs(Date.parse(e.date)-r.startMs)<=2*H&&["home","away"].every(s=>{const c=e.competitors.find(x=>x.homeAway===s);return c&&[c.name,c.shortName].some(n=>same(r[s],n,league,c.teamId));}));
  const ids=new Map();for(const e of matches){if(ids.has(e.id)&&JSON.stringify(ids.get(e.id))!==JSON.stringify(e))return {reason:"CONFLICTING_ID"};ids.set(e.id,e);}
  if(ids.size!==1)return {reason:ids.size?"AMBIGUOUS":"NO_EXACT_MATCH"};
  const e=[...ids.values()][0],identity={provider:"ESPN",id:e.id,scope:r.sport+":"+league,observedAt:at,evidence:"DIRECT_ESPN_EXACT_IDENTITY",sourceKickoffAt:Date.parse(e.date)};
@@ -100,11 +103,16 @@ export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=fals
  const tasks=[];
  for(const [league,g] of groups){
   const days=new Map();
-  for(const r of g){const k=ymd(r.startMs),a=days.get(k)??[];a.push(r);days.set(k,a);}
+  for(const r of g){
+   // Provider local calendar can differ from UTC. Discovery only: exact
+   // competition, both teams, orientation and original 2h match bound stay.
+   const offsets=live?[([0,-1,1][(Number.isInteger(r.independentAuditPhase)?r.independentAuditPhase:0)%3])]:[0,-1,1];
+   for(const offset of offsets){const k=ymd(r.startMs+offset*D),a=days.get(k)??[];a.push(r);days.set(k,a);}
+  }
   for(const [date,g] of days)tasks.push({league,date,g});
  }
  const ordered=tasks.sort((a,b)=>Number(b.g.some(r=>r.startMs>at))-Number(a.g.some(r=>r.startMs>at))||Math.min(...a.g.map(r=>r.lastIndependentAuditAt??0))-Math.min(...b.g.map(r=>r.lastIndependentAuditAt??0))||b.g.length-a.g.length);
- const proposals=[],sources=[],errors=[],reasons={},attempted=new Set();
+ const proposals=[],sources=[],errors=[],reasons={},attempted=new Set(),diagnostics=[];
  const eventsByLeague=new Map();
  const future=ordered.filter(x=>x.g.some(r=>r.startMs>at)),past=ordered.filter(x=>!x.g.some(r=>r.startMs>at));
  const reserved=live?[...future.slice(0,Math.ceil(maxGroups/2)),...past.slice(0,Math.floor(maxGroups/2))]:[];
@@ -122,8 +130,18 @@ export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=fals
  for(const r of rows){
   const events=eventsByLeague.get(directLeague(r));if(!events)continue;
   const x=matchDirect(r,events,at);
-  if(attempted.has(r.key))reasons[x.reason]=(reasons[x.reason]??0)+1;
+  if(attempted.has(r.key)){
+   reasons[x.reason]=(reasons[x.reason]??0)+1;
+   if(!x.identity){
+    const near=events.filter(e=>Math.abs(Date.parse(e.date)-r.startMs)<=2*H);
+    const describe=e=>({id:e.id,date:e.date,status:e.statusName,home:e.competitors.find(c=>c.homeAway==="home"),away:e.competitors.find(c=>c.homeAway==="away")});
+    const side=(e,s)=>{const c=e.competitors.find(c=>c.homeAway===s);return c&&[c.name,c.shortName].some(n=>same(r[s],n,directLeague(r),c.teamId));};
+    const one=near.filter(e=>side(e,"home")!==side(e,"away"));
+    const time=events.filter(e=>side(e,"home")&&side(e,"away"));
+    diagnostics.push({key:r.key,league:r.league,home:r.home,away:r.away,startMs:r.startMs,reason:x.reason,nearCount:near.length,oneSide:one.slice(0,8).map(describe),bothOutside:time.slice(0,6).map(describe),near:near.slice(0,6).map(describe)});
+   }
+  }
   if(x.identity)proposals.push({key:r.key,...x});
  }
- return {proposals,sources,errors,reasons,attempted:[...attempted]};
+ return {proposals,sources,errors,reasons,attempted:[...attempted],diagnostics};
 }

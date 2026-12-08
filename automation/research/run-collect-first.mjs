@@ -79,7 +79,7 @@ console.log("PREGAME_LINEUP_AUDIT "+JSON.stringify(lineupScan.summary));
   const observed=Date.now(),direct=await auditDirect(state,observed,{maxGroups:4,live:true});
   const recovered=applyIdentityAndFinalPlan(state,direct.proposals,Date.now(),mergeProviderFinal);
   const attempted=new Set(direct.attempted);
-  state={...recovered.state,records:recovered.state.records.map(r=>attempted.has(r.key)?{...r,lastIndependentAuditAt:observed}:r)};
+  state={...recovered.state,records:recovered.state.records.map(r=>attempted.has(r.key)?{...r,lastIndependentAuditAt:observed,independentAuditPhase:((Number.isInteger(r.independentAuditPhase)?r.independentAuditPhase:0)+1)%3}:r)};
   console.log("INDEPENDENT_IDENTITY_AUDIT "+JSON.stringify({attempted:attempted.size,newVerified:recovered.settled,alreadyVerified:recovered.alreadyVerified,blocked:recovered.blocked,before:recovered.before,after:recovered.after,errors:direct.errors,reasons:direct.reasons}));
  }
 let sportsApiLimited=false,naverFailedRows=0,naverOutageSkipped=0,finalDeferred=0;

@@ -1,0 +1,565 @@
+{
+  "schema": "espn-source-team-aliases-v1",
+  "reviewRun": "47962865828",
+  "reviewArtifact": "16124556073",
+  "columns": [
+    "competition",
+    "betmanName",
+    "providerDisplayName",
+    "providerTeamId",
+    "sourceEventId"
+  ],
+  "rows": [
+    [
+      "uefa.champions",
+      "스포르팅CP",
+      "Sporting CP",
+      "2250",
+      "401915373"
+    ],
+    [
+      "uefa.champions",
+      "슬라비아 프라하",
+      "Slavia Prague",
+      "494",
+      "401915293"
+    ],
+    [
+      "uefa.champions",
+      "사바FK",
+      "Sabah FK",
+      "21922",
+      "401915378"
+    ],
+    [
+      "uefa.champions",
+      "비킹FK",
+      "Viking FK",
+      "510",
+      "401915291"
+    ],
+    [
+      "afc.champions",
+      "알가라파SC",
+      "Al-Gharafa",
+      "7129",
+      "401912600"
+    ],
+    [
+      "afc.champions",
+      "트락토르",
+      "Tractor",
+      "15107",
+      "401912619"
+    ],
+    [
+      "afc.cup",
+      "탬피니스 로버스",
+      "Tampines Rovers FC",
+      "7998",
+      "401912745"
+    ],
+    [
+      "afc.cup",
+      "BG빠툼 유나이티드",
+      "BG Pathum United",
+      "8519",
+      "401912774"
+    ],
+    [
+      "afc.champions",
+      "전북 현대모터스",
+      "Jeonbuk Hyundai Motors",
+      "7119",
+      "401912617"
+    ],
+    [
+      "afc.champions",
+      "조호르 다룰탁짐",
+      "Johor Darul Ta'zim",
+      "17689",
+      "401912617"
+    ],
+    [
+      "uefa.europa.conf",
+      "FK보라츠 바냐루카",
+      "Borac Banja Luka",
+      "20710",
+      "401915806"
+    ],
+    [
+      "uefa.europa",
+      "슈투름 그라츠",
+      "SK Sturm Graz",
+      "3746",
+      "401915515"
+    ],
+    [
+      "uefa.europa.conf",
+      "파나티나이코스",
+      "Panathinaikos",
+      "443",
+      "401915819"
+    ],
+    [
+      "uefa.europa",
+      "야기엘로니아 비아위스토크",
+      "Jagiellonia Bialystok",
+      "11505",
+      "401915536"
+    ],
+    [
+      "uefa.europa",
+      "릴레스트룀SK",
+      "Lillestrom",
+      "987",
+      "401915527"
+    ],
+    [
+      "uefa.europa",
+      "NK첼레",
+      "NK Celje",
+      "3362",
+      "401915516"
+    ],
+    [
+      "uefa.europa.conf",
+      "FC툰",
+      "FC Thun",
+      "3024",
+      "401915828"
+    ],
+    [
+      "uefa.europa",
+      "레흐 포즈난",
+      "Lech Poznan",
+      "2990",
+      "401915525"
+    ],
+    [
+      "uefa.europa.conf",
+      "우니베르시타테아 크라이오바",
+      "Universitatea Craiova",
+      "8089",
+      "401915814"
+    ],
+    [
+      "uefa.europa",
+      "레프스키 소피아",
+      "Levski Sofia",
+      "490",
+      "401915536"
+    ],
+    [
+      "uefa.europa.conf",
+      "이베리아1999 트빌리시",
+      "Iberia 1999",
+      "20025",
+      "401915813"
+    ],
+    [
+      "uefa.europa.conf",
+      "하트오브 미들로디언",
+      "Heart of Midlothian",
+      "262",
+      "401915828"
+    ],
+    [
+      "uefa.europa.conf",
+      "미엘뷔AIF",
+      "Mjällby AIF",
+      "20301",
+      "401915816"
+    ],
+    [
+      "afc.cup",
+      "타이포FC",
+      "Tai Po FC",
+      "131377",
+      "401912774"
+    ],
+    [
+      "uefa.champions",
+      "샤흐타르 도네츠크",
+      "Shakhtar Donetsk",
+      "493",
+      "401915375"
+    ],
+    [
+      "uefa.champions",
+      "SK슬로반 브라티슬라바",
+      "Slovan Bratislava",
+      "521",
+      "401915385"
+    ],
+    [
+      "uefa.champions",
+      "AEK아테네",
+      "AEK Athens",
+      "887",
+      "401915296"
+    ],
+    [
+      "uefa.champions",
+      "포르투",
+      "FC Porto",
+      "437",
+      "401915294"
+    ],
+    [
+      "afc.champions",
+      "알사드SC",
+      "Al Sadd",
+      "7135",
+      "401912630"
+    ],
+    [
+      "uefa.champions",
+      "LASK",
+      "LASK Linz",
+      "4411",
+      "401915385"
+    ],
+    [
+      "uefa.champions",
+      "갈라타사라이",
+      "Galatasaray",
+      "432",
+      "401915300"
+    ],
+    [
+      "afc.champions",
+      "S알이티하드",
+      "Al Ittihad",
+      "2276",
+      "401912601"
+    ],
+    [
+      "uefa.nations",
+      "보스니아 헤르체고비나",
+      "Bosnia-Herzegovina",
+      "452",
+      "401861196"
+    ],
+    [
+      "uefa.nations",
+      "아일랜드공화국",
+      "Republic of Ireland",
+      "476",
+      "401861192"
+    ],
+    [
+      "fifa.friendly",
+      "싱가포르",
+      "Singapore",
+      "4384",
+      "401916338"
+    ],
+    [
+      "fifa.friendly",
+      "말레이시아",
+      "Malaysia",
+      "2405",
+      "401930236"
+    ],
+    [
+      "afc.champions",
+      "알아흘리 사우디",
+      "Al Ahli",
+      "8346",
+      "401912630"
+    ],
+    [
+      "afc.champions",
+      "샤바브 알아흘리두바이",
+      "Shabab Al Ahli",
+      "790",
+      "401912603"
+    ],
+    [
+      "afc.champions",
+      "에어포스 알쿠와알자위야",
+      "Al-Quwa Al-Jawiya",
+      "20912",
+      "401912600"
+    ],
+    [
+      "afc.champions",
+      "알힐랄SFC",
+      "Al Hilal",
+      "929",
+      "401912612"
+    ],
+    [
+      "afc.champions",
+      "알아인",
+      "Al Ain",
+      "7128",
+      "401912602"
+    ],
+    [
+      "afc.champions",
+      "에스테그랄 테헤란",
+      "Esteghlal FC",
+      "7525",
+      "401912607"
+    ],
+    [
+      "afc.champions",
+      "네프치 페르가나",
+      "Neftchi Fergana",
+      "7530",
+      "401912619"
+    ],
+    [
+      "afc.champions",
+      "알와슬",
+      "Al Wasl",
+      "8365",
+      "401912611"
+    ],
+    [
+      "afc.champions",
+      "알카디시야",
+      "Al Qadsiah",
+      "22022",
+      "401912598"
+    ],
+    [
+      "afc.champions",
+      "알샤말SC",
+      "Al-Shamal",
+      "21575",
+      "401912610"
+    ],
+    [
+      "afc.cup",
+      "킷치SC",
+      "Kitchee SC",
+      "17686",
+      "401912744"
+    ],
+    [
+      "afc.cup",
+      "쿠칭시티",
+      "Kuching City",
+      "21844",
+      "401912775"
+    ],
+    [
+      "afc.cup",
+      "라이언시티 세일러스",
+      "Lion City Sailors FC",
+      "8040",
+      "401912742"
+    ],
+    [
+      "uefa.europa.conf",
+      "CSKA소피아",
+      "CSKA Sofia",
+      "10834",
+      "401915819"
+    ],
+    [
+      "uefa.europa.conf",
+      "트라브존스포르",
+      "Trabzonspor",
+      "997",
+      "401915803"
+    ],
+    [
+      "uefa.europa.conf",
+      "HNK하이두크 스플리트",
+      "Hajduk Split",
+      "489",
+      "401915805"
+    ],
+    [
+      "uefa.europa.conf",
+      "신트 트라위던VV",
+      "Sint-Truidense",
+      "936",
+      "401915805"
+    ],
+    [
+      "uefa.europa.conf",
+      "KAA헨트",
+      "KAA Gent",
+      "3611",
+      "401915826"
+    ],
+    [
+      "uefa.europa",
+      "OFI크레타",
+      "OFI Crete",
+      "1010",
+      "401915532"
+    ],
+    [
+      "uefa.europa",
+      "RSC안더레흐트",
+      "Anderlecht",
+      "441",
+      "401915538"
+    ],
+    [
+      "uefa.europa.conf",
+      "SC브라가",
+      "Braga",
+      "2994",
+      "401915831"
+    ],
+    [
+      "uefa.europa.conf",
+      "KuPS쿠오피오",
+      "KuPS Kuopio",
+      "8169",
+      "401915826"
+    ],
+    [
+      "uefa.europa.conf",
+      "인터클럽드 에스칼데스",
+      "Inter D'Escaldes",
+      "20703",
+      "401915738"
+    ],
+    [
+      "uefa.europa.conf",
+      "코펜하겐",
+      "F.C. København",
+      "909",
+      "401915740"
+    ],
+    [
+      "uefa.europa.conf",
+      "KF에그나티아",
+      "Egnatia",
+      "21943",
+      "401915810"
+    ],
+    [
+      "uefa.europa.conf",
+      "링컨 레드임프스",
+      "Lincoln Red Imps",
+      "17856",
+      "401915810"
+    ],
+    [
+      "uefa.europa",
+      "베식타시",
+      "Besiktas",
+      "1895",
+      "401915522"
+    ],
+    [
+      "uefa.europa",
+      "하포엘 베르셰바",
+      "Hapoel Be'er",
+      "13083",
+      "401915532"
+    ],
+    [
+      "uefa.europa.conf",
+      "야블로네츠",
+      "Jablonec",
+      "7922",
+      "401915812"
+    ],
+    [
+      "uefa.europa.conf",
+      "루가노",
+      "FC Lugano",
+      "7672",
+      "401915823"
+    ],
+    [
+      "uefa.europa",
+      "잘츠부르크",
+      "RB Salzburg",
+      "2790",
+      "401915538"
+    ],
+    [
+      "uefa.europa",
+      "아라라트 아르메니아",
+      "Ararat-Armenia",
+      "20024",
+      "401915520"
+    ],
+    [
+      "uefa.europa.conf",
+      "카우노 잘기리스",
+      "Kauno Zalgiris",
+      "20028",
+      "401915823"
+    ],
+    [
+      "afc.cup",
+      "강원FC",
+      "Gangwon FC",
+      "131373",
+      "401912775"
+    ],
+    [
+      "uefa.europa",
+      "SL벤피카",
+      "Benfica",
+      "1929",
+      "401915525"
+    ],
+    [
+      "uefa.europa",
+      "셀틱",
+      "Celtic",
+      "256",
+      "401915522"
+    ],
+    [
+      "uefa.europa.conf",
+      "AGF오르후스",
+      "AGF",
+      "7853",
+      "401915831"
+    ],
+    [
+      "uefa.europa",
+      "빅토리아 플젠",
+      "Viktoria Plzen",
+      "11706",
+      "401915527"
+    ],
+    [
+      "uefa.europa.conf",
+      "FK츠르베나 즈베즈다",
+      "Red Star Belgrade",
+      "2290",
+      "401915804"
+    ],
+    [
+      "uefa.europa",
+      "SCU토렌세",
+      "Torreense",
+      "21615",
+      "401915512"
+    ],
+    [
+      "uefa.europa.conf",
+      "SK브란",
+      "SK Brann",
+      "620",
+      "401915808"
+    ],
+    [
+      "uefa.europa.conf",
+      "리가FC",
+      "Riga FC",
+      "19246",
+      "401915739"
+    ]
+  ],
+  "followupReview": {
+    "run": "47963380433",
+    "artifact": "16124951746",
+    "sha256": "55dbf6e73f19d4390756ac8578c8d4de510dedf262260ca4ae838c113cc50cca"
+  }
+}
