@@ -1,0 +1,39 @@
+name: Prospective coverage replay review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: prospective-coverage-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/prospective-coverage-v6-integration' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test all immutable-record and research rules
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Read ledger and research state from one exact automation-data commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/coverage-ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/coverage-research.json
+          echo "REVIEW_INPUT_COMMIT $ref"
+      - name: Audit actual frozen locks and remaining backlog without mutation
+        run: node automation/research/review-prospective-coverage.mjs /tmp/coverage-ledger.json /tmp/coverage-research.json /tmp/prospective-coverage-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prospective-coverage-review-only
+          path: /tmp/prospective-coverage-review.json
+          retention-days: 7
