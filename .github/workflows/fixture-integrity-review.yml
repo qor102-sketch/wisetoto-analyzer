@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   review:
-    if: github.head_ref == 'research/fixture-discovery-reliability-v2' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.head_ref == 'research/residual-official-sources-v1' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify exact identity, immutable history and final proof
-        run: node --test automation/research/fixture-integrity.test.mjs automation/research/publish-research-pair.test.mjs
+        run: node --test automation/research/fixture-integrity.test.mjs automation/research/publish-research-pair.test.mjs automation/research/apbc-official-final.test.mjs
       - name: Read current production ledger without write permissions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,8 +39,12 @@ jobs:
           node --input-type=module -e 'import {readFileSync} from "node:fs"; import {preparePair} from "./automation/research/publish-research-pair.mjs"; const p=preparePair(readFileSync("/tmp/research-actual.json"),readFileSync("/tmp/research-public-actual.json")); console.log("ACTUAL_RESEARCH_PAIR_VALIDATED",Object.fromEntries(Object.entries(p).map(([k,v])=>[k,v.length])));'
       - name: Compare existing and independent provider identities and backlog
         run: node automation/research/review-fixture-integrity.mjs /tmp/fixture-ledger.json /tmp/fixture-integrity-report.json
+      - name: Probe official APBC result sources
+        run: node automation/research/probe-apbc-official.mjs /tmp/apbc-source-review.json
       - uses: actions/upload-artifact@v4
         with:
-          name: fixture-discovery-v2-review-only
-          path: /tmp/fixture-integrity-report.json
+          name: residual-official-sources-review-only
+          path: |
+            /tmp/fixture-integrity-report.json
+            /tmp/apbc-source-review.json
           retention-days: 7
