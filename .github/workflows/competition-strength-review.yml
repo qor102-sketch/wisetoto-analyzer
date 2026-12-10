@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify cross competition model and calibration guards
-        run: node --test automation/research/competition-strength.test.mjs
+        run: node --test automation/research/competition-strength.test.mjs automation/research/jfa-cup-review.test.mjs
       - name: Restore same commit actual ledger and frozen research
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,13 +35,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16383577032/zip" > /tmp/competition.zip
-          echo "2c607583204f1a5870721c4c8fc6a09515d3e8452ec6abce3b92e057929a4f69  /tmp/competition.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16384226588/zip" > /tmp/competition.zip
+          echo "66d61ae6d1ebe0554ede44a9cf60b526800fcf36e41737c1c217ca46ee1deaa2  /tmp/competition.zip" | sha256sum -c -
           unzip -p /tmp/competition.zip competition-strength-review.json > /tmp/competition-strength-review.json
+          unzip -p /tmp/competition.zip jfa-cup-probe.json > /tmp/jfa-cup-probe.json
       - name: Evaluate separate market and raw score calibration
         run: node automation/research/review-competition-calibration.mjs /tmp/ledger.json /tmp/research.json /tmp/competition-strength-review.json /tmp/competition-calibration.json
-      - name: Inspect official Japanese cup result pages
-        run: node automation/research/probe-jfa-cup.mjs /tmp/jfa-cup-probe.json
+      - name: Verify actual official Japanese cup regulation scores
+        run: node automation/research/review-jfa-cup.mjs /tmp/ledger.json /tmp/competition-strength-review.json /tmp/jfa-cup-probe.json /tmp/jfa-cup-review.json
       - uses: actions/upload-artifact@v4
         with:
           name: competition-strength-review-only
@@ -49,4 +50,5 @@ jobs:
             /tmp/competition-strength-review.json
             /tmp/competition-calibration.json
             /tmp/jfa-cup-probe.json
+            /tmp/jfa-cup-review.json
           retention-days: 7
