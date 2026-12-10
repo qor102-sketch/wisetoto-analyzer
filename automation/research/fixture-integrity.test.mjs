@@ -8,7 +8,9 @@ const row={key:"a",sport:"축구",league:"UEFA 네이션스리그",home:"프랑�
 const event={id:"123",date:new Date(t).toISOString(),statusName:"STATUS_FULL_TIME",completed:true,competitors:[{homeAway:"home",name:"France",teamId:"1",score:"2"},{homeAway:"away",name:"Türkiye",teamId:"2",score:"1"}]};
 test("exact source competition, both teams, orientation and time required",()=>{
  assert.equal(directLeague(row),"uefa.nations");
- assert.equal(directLeague({...row,league:"여자축구 국제친선경기"}),null);
+ assert.equal(directLeague({...row,league:"여자축구 국제친선경기"}),"fifa.friendly.w");
+ assert.equal(same("한국_여자","South Korea","fifa.friendly.w","1"),true);
+ assert.equal(same("한국","South Korea","fifa.friendly.w","1"),false);
  assert.equal(directLeague({...row,sport:"농구"}),null);
  const x=matchDirect(row,[event],at);assert.equal(x.identity.id,"123");assert.equal(x.final.ok,true);
  assert.equal(matchDirect({...row,home:"독일"},[event],at).identity,undefined);
