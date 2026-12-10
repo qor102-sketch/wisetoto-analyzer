@@ -5,7 +5,7 @@ import {lockCompetition,competitionReport,updateCompetitionEvaluation} from "./c
 import {fixtureKey} from "./collect-first.mjs";
 const now=Date.parse("2026-12-10T13:00:00Z"),M=60000,D=86400000;
 test("retained source blobs, license, stage semantics, duplicates",()=>{
- const a=loadCompetitionArchive();assert.equal(a.files.length,7);assert.equal(a.files.reduce((s,r)=>s+r.total,0),1050);assert.ok(a.rows.length>1000);assert.ok(a.archiveRows.some(r=>!r.regulationConfirmed));assert.ok(a.rows.every(r=>r.regulationConfirmed));
+ const a=loadCompetitionArchive();assert.equal(a.files.length,7);assert.equal(a.files.reduce((s,r)=>s+r.total,0),1150);assert.ok(a.rows.length>1000);assert.ok(a.archiveRows.some(r=>!r.regulationConfirmed));assert.ok(a.rows.every(r=>r.regulationConfirmed));
  const p=parseCompetition("▪ League, Matchday 1\nTue Sep 16 2025\n18:45  A (ENG) v B (GER) 2-1\n▪ Finals\nWed May 6 2026\nA (ENG) v B (GER) 4-3","uefa.champions",2025,now);
  assert.equal(p.rows[0].regulationConfirmed,true);assert.equal(p.rows[1].regulationConfirmed,false);
 });
