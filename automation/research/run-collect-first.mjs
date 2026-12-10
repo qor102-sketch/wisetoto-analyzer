@@ -22,6 +22,7 @@ import {selectFinalAuditRows} from "./final-scan-plan.mjs";
 import {effectTotals,recordOperationalEffect} from "./operational-effect.mjs";
 import {purgeNbaCollectionState} from "../nba-policy.mjs";
 import {auditDirect,applyIdentityAndFinalPlan} from "./fixture-integrity.mjs";
+import {isApbcFixture,reviewApbc} from "./apbc-official-final.mjs";
 const dir="automation-state",file=dir+"/collect-first-state.json";
 await fs.mkdir(dir,{recursive:true});
 let state;
@@ -76,11 +77,27 @@ console.log("PREGAME_LINEUP_AUDIT "+JSON.stringify(lineupScan.summary));
  // day requests maximum, split between missing future IDs and overdue results.
  // Naver stays disabled; direct failures never become scores.
  if(focused){
-  const observed=Date.now(),direct=await auditDirect(state,observed,{maxGroups:4,live:true});
+  const observed=Date.now();
+  // Share the existing four-request direct-source budget: one schedule and
+  // one NPB detail only when a historical APBC fixture is due for audit.
+  const apbcDue=state.records.filter(r=>r.verdict==="PENDING"&&isApbcFixture(r)&&observed-r.startMs>=240*60000&&(!Number.isFinite(r.lastApbcAuditAt)||observed-r.lastApbcAuditAt>=6*3600000));
+  const direct=await auditDirect(state,observed,{maxGroups:apbcDue.length?2:4,live:true});
   const recovered=applyIdentityAndFinalPlan(state,direct.proposals,Date.now(),mergeProviderFinal);
   const attempted=new Set(direct.attempted);
   state={...recovered.state,records:recovered.state.records.map(r=>attempted.has(r.key)?{...r,lastIndependentAuditAt:observed,independentAuditPhase:((Number.isInteger(r.independentAuditPhase)?r.independentAuditPhase:0)+1)%3}:r)};
   console.log("INDEPENDENT_IDENTITY_AUDIT "+JSON.stringify({attempted:attempted.size,newVerified:recovered.settled,alreadyVerified:recovered.alreadyVerified,blocked:recovered.blocked,before:recovered.before,after:recovered.after,errors:direct.errors,reasons:direct.reasons}));
+  if(apbcDue.length){
+   const chosen=apbcDue[0],review=await reviewApbc({...state,records:state.records.filter(r=>!isApbcFixture(r)||r.key===chosen.key||r.verdict!=="PENDING"||r.startMs===chosen.startMs&&r.home===chosen.home&&r.away===chosen.away)},observed,{max:1});
+   let settled=0;
+   for(const p of review.proposals){
+    state=mergeProviderFinal(state,p.key,p.final,Date.now());
+    if(state.records.find(r=>r.key===p.key)?.verdict==="VERIFIED"){
+     settled++;state={...state,records:state.records.map(r=>r.key===p.key?{...r,apbcFinalProof:p.final.proof}:r)};
+    }
+   }
+   state={...state,records:state.records.map(r=>r.key===chosen.key?{...r,lastApbcAuditAt:observed}:r)};
+   console.log("APBC_OFFICIAL_AUDIT "+JSON.stringify({requests:review.requests,settled,errors:review.errors}));
+  }
  }
 let sportsApiLimited=false,naverFailedRows=0,naverOutageSkipped=0,finalDeferred=0;
 const naverFailureGroups=new Map();
