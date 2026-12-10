@@ -30,10 +30,23 @@ jobs:
           gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
           gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
           echo "REVIEW_INPUT_COMMIT $ref"
-      - name: Collect bounded source history and evaluate time separated performance
-        run: node automation/research/review-competition-strength.mjs /tmp/ledger.json /tmp/research.json /tmp/competition-strength-review.json
+      - name: Restore pinned acquired archive (no repeat bulk requests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16383577032/zip" > /tmp/competition.zip
+          echo "2c607583204f1a5870721c4c8fc6a09515d3e8452ec6abce3b92e057929a4f69  /tmp/competition.zip" | sha256sum -c -
+          unzip -p /tmp/competition.zip competition-strength-review.json > /tmp/competition-strength-review.json
+      - name: Evaluate separate market and raw score calibration
+        run: node automation/research/review-competition-calibration.mjs /tmp/ledger.json /tmp/research.json /tmp/competition-strength-review.json /tmp/competition-calibration.json
+      - name: Inspect official Japanese cup result pages
+        run: node automation/research/probe-jfa-cup.mjs /tmp/jfa-cup-probe.json
       - uses: actions/upload-artifact@v4
         with:
           name: competition-strength-review-only
-          path: /tmp/competition-strength-review.json
+          path: |
+            /tmp/competition-strength-review.json
+            /tmp/competition-calibration.json
+            /tmp/jfa-cup-probe.json
           retention-days: 7
