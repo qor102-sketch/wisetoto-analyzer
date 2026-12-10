@@ -103,3 +103,48 @@ export function prospectiveReport(state,now){
   return [s,{status:now<a+WINDOW?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+WINDOW,locked:primary.length,early:early.length,standard:standard.length,earlyFallback:primary.length-standard.length,deadline:{due:due.length,missed:due.filter(f=>!sm.has(f.id)&&!em.has(f.id)).length},reasons,coverageReasons,identityConfirmed:primary.filter(x=>x.c.independentFixtureIdentityProven).length,v5Modeled:primary.filter(x=>x.c.v5).length,sparseModeled:primary.filter(x=>x.c.sparse).length,sparseOnly:primary.filter(x=>!x.c.v5&&x.c.sparse).length,strategies:compare(primary,now),leadCompare}];
  }))};
 }
+
+// Independent long-lead reserve experiment. Existing V6 primary selection and
+// official PRE/TOP1 are not changed. A reserve is an actual fresh observation,
+// not a reconstruction from old snapshots.
+const RESERVE="long-lead-reserve-v1",MAX_RESERVE=48*60,RESERVE_ARMS=["market","v5","legacyGoal","goalMix","v5Mix","sparse","sparseMix"];
+export function lockReserve(fixtures,markets,records,previous,now,asOf){
+ const activation={...(previous??{})};let locked=0,activated=0;
+ if(!F(now)||!F(asOf)||asOf>now||now-asOf>5*M)return {activation,locked,activated};
+ const due=fixtures.filter(f=>SPORTS.includes(f.sport)&&!f.truth&&!f.reserveV1&&!f.prospectiveV6&&F(f.startMs)&&markets.has(f.id)&&f.startMs-now>180*M&&f.startMs-now<=MAX_RESERVE*M);
+ for(const s of SPORTS)if(!F(activation[s])&&due.some(f=>f.sport===s)){activation[s]=asOf;activated++;}
+ const histories=new Map(),cache=new Map();
+ for(const f of due){
+  const a=activation[f.sport],end=a+WINDOW;
+  if(!F(a)||asOf<a||f.startMs>=end||now>=end)continue;
+  if(!histories.has(f.sport))histories.set(f.sport,combinedHistory(records.filter(r=>r.sport===f.sport),asOf,a,bundles));
+  const hist=histories.get(f.sport),k=key(f),rows=hist.groups.get(k)??[];
+  if(!cache.has(k))cache.set(k,advancedRatings(rows,f.sport,asOf));
+  const c=decision({...f,advancedEarlyV2:null},markets.get(f.id),hist,cache.get(k),now,asOf,a,end,{maxLead:MAX_RESERVE,minTeam:3});
+  if(!c)continue;
+  const model=scoringModel(f,rows,asOf),sparse=sparseScoringModel(f,rows,asOf),arms=researchArms(f.sport,c.market,model,c.goals,sparse);
+  if(!arms)continue;
+  f.reserveV1={version:RESERVE,asOf,lockedAt:now,leadMinutes:round((f.startMs-now)/M),...Object.fromEntries(RESERVE_ARMS.map(k=>[k,arms[k]])),qualification:"RESERVE_RESEARCH_ONLY",officialChanged:false};
+  locked++;
+ }
+ return {activation,locked,activated};
+}
+function validReserve(f,c,a,now){
+ return c?.version===RESERVE&&[a,c.asOf,c.lockedAt,f.startMs].every(F)&&c.asOf>=a&&c.asOf<=c.lockedAt&&c.lockedAt-c.asOf<=5*M&&c.lockedAt<=now&&f.startMs-c.lockedAt>180*M&&f.startMs-c.lockedAt<=MAX_RESERVE*M&&f.startMs<a+WINDOW&&validProb(c.market,f.sport);
+}
+export function reserveReport(state,now){
+ const activation=state.reserveV1StartedAt??{},all=state.fixtures??[];
+ return {version:RESERVE,officialChanged:false,autoPromote:false,windowDays:28,leadMinutes:{minExclusive:180,max:MAX_RESERVE},bySport:Object.fromEntries(SPORTS.map(s=>{
+  const a=activation[s];if(!F(a))return [s,{status:"NOT_STARTED"}];
+  const rows=all.filter(f=>f.sport===s&&validReserve(f,f.reserveV1,a,now)).map(f=>({f,c:f.reserveV1}));
+  const v6a=state.prospectiveV6StartedAt?.[s];
+  const later=f=>f.prospectiveV6?.version===V&&(validLock(f,f.prospectiveV6.standard,v6a,now,"standard")?f.prospectiveV6.standard:validLock(f,f.prospectiveV6.early,v6a,now,"early")?f.prospectiveV6.early:null);
+  const due=rows.filter(({f})=>f.startMs-65*M<=now);
+  const both=due.filter(({f})=>later(f));
+  const paired=Object.fromEntries(RESERVE_ARMS.map(arm=>{
+   const p=both.filter(x=>grade(x,now)&&validProb(x.c[arm],s)&&validProb(later(x.f)[arm],s));
+   return [arm,{reserve:metrics(p,arm),v6:metrics(p.map(x=>({f:x.f,c:later(x.f)})),arm)}];
+  }));
+  return [s,{status:now<a+WINDOW?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+WINDOW,locked:rows.length,due:due.length,withLaterV6:both.length,reserveOnly:due.length-both.length,strategies:Object.fromEntries(Object.entries(compare(rows,now)).filter(([k])=>RESERVE_ARMS.includes(k))),matchedLaterV6:paired}];
+ }))};
+}
