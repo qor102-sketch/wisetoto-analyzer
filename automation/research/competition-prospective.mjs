@@ -20,7 +20,7 @@ function locked(f,a,now){
  const c=f.competitionV1;return c?.version===V&&[a,c.asOf,c.lockedAt,f.startMs].every(F)&&c.asOf>=a&&c.asOf<=c.lockedAt&&c.lockedAt-c.asOf<=5*M&&c.lockedAt<=now&&f.startMs-c.lockedAt>=65*M&&f.startMs-c.lockedAt<=180*M&&f.startMs<a+28*D&&validProb(c.market);
 }
 function graded(f,now){
- const c=f.competitionV1;return f.competitionV1Evaluation?.status==='VERIFIED'&&F(f.truth?.verifiedAt)&&f.truth.verifiedAt>f.startMs&&f.truth.verifiedAt<=now&&!f.truth.untrained&&Object.hasOwn(c.market,f.truth.winner);
+ const c=f.competitionV1;return f.competitionV1Evaluation?.status==='VERIFIED'&&F(f.truth?.verifiedAt)&&f.truth.verifiedAt>f.startMs&&f.truth.verifiedAt<=now&&Object.hasOwn(c.market,f.truth.winner);
 }
 // Calibrate only same competition, same version, earlier verified outcomes.
 // Never train on #88's simulated archive or the later test fold.
@@ -28,11 +28,12 @@ export function fitLeagueCalibration(fixtures,competition,activation,asOf,blocke
  const rows=fixtures.filter(f=>league(f)===competition&&locked(f,activation,asOf)&&graded(f,asOf)&&f.competitionV1Evaluation.observedAt<asOf&&f.truth.verifiedAt<asOf&&!blocked.has(key(f))&&(!validKeys||validKeys.has(key(f)))&&validProb(f.competitionV1.raw)).map(f=>({market:f.competitionV1.market,raw:f.competitionV1.raw,asOf:f.competitionV1.asOf,verifiedAt:f.truth.verifiedAt,y:f.truth.winner}));
  return fitCalibration(rows,asOf,{min:40});
 }
-export function lockCompetition(fixtures,markets,records,previous,now,asOf,{archive:get=getArchive()}={}){
+export function lockCompetition(fixtures,markets,records,previous,now,asOf,{archive:provided}={}){
  let activation=previous,lockedCount=0;
- if(!F(now)||!F(asOf)||asOf>now||now-asOf>5*M||asOf<get.knownAt)return {activation,locked:0,activated:false};
+ if(!F(now)||!F(asOf)||asOf>now||now-asOf>5*M)return {activation,locked:0,activated:false};
  const due=fixtures.filter(f=>league(f)&&!f.truth&&!f.competitionV1&&F(f.startMs)&&f.startMs-now>=65*M&&f.startMs-now<=180*M&&markets.has(f.id)&&validProb(prob(markets.get(f.id))));
  if(!due.length)return {activation,locked:0,activated:false};
+ const get=provided??getArchive();if(asOf<get.knownAt)return {activation,locked:0,activated:false};
  const activated=!F(activation);if(activated)activation=asOf;
  if(asOf<activation||now>=activation+28*D)return {activation,locked:0,activated:false};
  const audit=identityAudit(records.filter(r=>typeof r.key==="string"),asOf),byKey=new Map(records.map(r=>[r.key,r]));
