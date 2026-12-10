@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {lockProspective,prospectiveReport,researchArms} from "./prospective-accuracy.mjs";
+import {lockProspective,prospectiveReport,researchArms,lockReserve,reserveReport} from "./prospective-accuracy.mjs";
 import {ingestEvidence,publicEvidence,SCHEMA} from "./evidence.mjs";
 import {scoringModel,sparseScoringModel} from "./sport-specific.mjs";
 import {fixtureKey} from "./collect-first.mjs";
@@ -74,4 +74,18 @@ test("source identity must be established before lock; future verification canno
  assert.equal(x.prospectiveV6.early.independentFixtureIdentityProven,false);
  const y={...f};lockProspective([y],markets,[...history,{...future,lineup:{...future.lineup,capturedAt:now-1}}],{},now,now);
  assert.equal(y.prospectiveV6.early.independentFixtureIdentityProven,true);
+});
+
+test("reserve captures only fresh 3–48h observations; V6 later selection is untouched",()=>{
+ const x={...f,startMs:now+24*60*M},a=lockReserve([x],markets,history,{},now,now);
+ assert.equal(a.locked,1);assert.equal(a.activation["축구"],now);assert.equal(x.prospectiveV6,undefined);assert.equal(x.reserveV1.qualification,"RESERVE_RESEARCH_ONLY");
+ const saved=structuredClone(x.reserveV1);
+ assert.equal(lockReserve([x],markets,history,a.activation,now+M,now+M).locked,0);
+ assert.deepEqual(x.reserveV1,saved);
+ const late=x.startMs-100*M,v=lockProspective([x],markets,history,{},late,late);assert.equal(v.locked,1);
+ assert.deepEqual(x.reserveV1,saved);
+ const rep=reserveReport({fixtures:[x],reserveV1StartedAt:a.activation,prospectiveV6StartedAt:v.activation},x.startMs+M).bySport["축구"];assert.equal(rep.withLaterV6,1);assert.equal(rep.reserveOnly,0);
+});
+test("reserve rejects stale quotes, expired/too-distant fixtures and excluded sports",()=>{
+ for(const [x,asOf] of [[{...f,startMs:now+181*M},now-6*M],[{...f,startMs:now+180*M},now],[{...f,startMs:now+2881*M},now],[{...f,startMs:now+181*M,truth:{winner:"win"}},now],[{...f,startMs:now+181*M,sport:"농구"},now]])assert.equal(lockReserve([x],markets,history,{},now,asOf).locked,0);
 });

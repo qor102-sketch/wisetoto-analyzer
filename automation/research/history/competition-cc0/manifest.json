@@ -1,0 +1,24 @@
+{
+  "schema": "competition-cc0-archive-v1",
+  "source": "https://github.com/openfootball/champions-league",
+  "license": "CC0-1.0",
+  "licenseBlob": "670154e3538863b2d9891fd5483160fbdfc89164",
+  "knownAt": "2026-12-10T11:06:22Z",
+  "datePrecision": "calendar-day-only",
+  "files": [
+    ["cl-2025-26.txt","2025-26/cl.txt","0b794b1f2f396c0fff29f910904fe27ff7b98c7a","uefa.champions",2025,189],
+    ["cl-2024-25.txt","2024-25/cl.txt","f5f2516114bb4cc3de1b6fd8c58467cb0cd3362f","uefa.champions",2024,189],
+    ["el-2024-25.txt","2024-25/el.txt","e607d44d6ec936be86894c76e367c259aba4b271","uefa.europa",2024,189],
+    ["conf-2024-25.txt","2024-25/conf.txt","91046c6d9f9b13401d40bfc756fd746a32a0a75f","uefa.europa.conf",2024,153],
+    ["clq-2025-26.txt","2025-26/clq.txt","ba341386240ee625704b97127e0edb36374da601","uefa.champions.qual",2025,92],
+    ["elq-2025-26.txt","2025-26/elq.txt","b2c056ca599742dfa662249f452baf298664d5f9","uefa.europa.qual",2025,82],
+    ["confq-2025-26.txt","2025-26/confq.txt","ac9927b1fac46402401d33a537cb146257262c08","uefa.europa.conf.qual",2025,256]
+  ],
+  "priorRestrictedReview": {
+    "artifactId": 16384192144,
+    "sha256": "7ad68eab4ada564af22f21ae6415531f6ae5530d9f4730f2d3c458fe405e2809",
+    "espnRows": 711,
+    "jfaRows": 8,
+    "policy": "Review evidence only; do not commit raw ESPN/JFA content to the public repository or enable as production training without a verified use grant."
+  }
+}
