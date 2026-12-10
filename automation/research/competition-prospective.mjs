@@ -20,12 +20,12 @@ function locked(f,a,now){
  const c=f.competitionV1;return c?.version===V&&[a,c.asOf,c.lockedAt,f.startMs].every(F)&&c.asOf>=a&&c.asOf<=c.lockedAt&&c.lockedAt-c.asOf<=5*M&&c.lockedAt<=now&&f.startMs-c.lockedAt>=65*M&&f.startMs-c.lockedAt<=180*M&&f.startMs<a+28*D&&validProb(c.market);
 }
 function graded(f,now){
- const c=f.competitionV1;return F(f.truth?.verifiedAt)&&f.truth.verifiedAt>f.startMs&&f.truth.verifiedAt<=now&&!f.truth.untrained&&Object.hasOwn(c.market,f.truth.winner);
+ const c=f.competitionV1;return f.competitionV1Evaluation?.status==='VERIFIED'&&F(f.truth?.verifiedAt)&&f.truth.verifiedAt>f.startMs&&f.truth.verifiedAt<=now&&!f.truth.untrained&&Object.hasOwn(c.market,f.truth.winner);
 }
 // Calibrate only same competition, same version, earlier verified outcomes.
 // Never train on #88's simulated archive or the later test fold.
 export function fitLeagueCalibration(fixtures,competition,activation,asOf,blocked=new Set(),validKeys=null){
- const rows=fixtures.filter(f=>league(f)===competition&&locked(f,activation,asOf)&&graded(f,asOf)&&f.truth.verifiedAt<asOf&&!blocked.has(key(f))&&(!validKeys||validKeys.has(key(f)))&&validProb(f.competitionV1.raw)).map(f=>({market:f.competitionV1.market,raw:f.competitionV1.raw,asOf:f.competitionV1.asOf,verifiedAt:f.truth.verifiedAt,y:f.truth.winner}));
+ const rows=fixtures.filter(f=>league(f)===competition&&locked(f,activation,asOf)&&graded(f,asOf)&&f.competitionV1Evaluation.observedAt<asOf&&f.truth.verifiedAt<asOf&&!blocked.has(key(f))&&(!validKeys||validKeys.has(key(f)))&&validProb(f.competitionV1.raw)).map(f=>({market:f.competitionV1.market,raw:f.competitionV1.raw,asOf:f.competitionV1.asOf,verifiedAt:f.truth.verifiedAt,y:f.truth.winner}));
  return fitCalibration(rows,asOf,{min:40});
 }
 export function lockCompetition(fixtures,markets,records,previous,now,asOf,{archive:get=getArchive()}={}){
@@ -50,6 +50,19 @@ export function lockCompetition(fixtures,markets,records,previous,now,asOf,{arch
   lockedCount++;
  }
  return {activation,locked:lockedCount,activated};
+}
+// Evaluation is separate from immutable prediction. A later collision revokes
+// eligibility, not the original prediction or existing official truth.
+export function updateCompetitionEvaluation(fixtures,records,now){
+ const audit=identityAudit(records.filter(r=>typeof r.key==="string"),now),map=new Map(records.map(r=>[r.key,r]));let changed=0;
+ for(const f of fixtures.filter(x=>x.competitionV1)){
+  const k=key(f),r=map.get(k);
+  const valid=r?.verdict==="VERIFIED"&&F(r.verifiedAt)&&r.verifiedAt>f.startMs&&r.verifiedAt<=now&&retainedIdentity(r,now).some(p=>p.provider!=="SPORTSAPI")&&Number.isInteger(r.final?.homeScore)&&Number.isInteger(r.final?.awayScore)&&f.truth&&f.truth.verifiedAt<=now;
+  const winner=valid?(r.final.homeScore>r.final.awayScore?"win":r.final.homeScore<r.final.awayScore?"lose":"draw"):null;
+  const status=audit.blocked.has(k)?"QUARANTINED_IDENTITY":valid&&winner===f.truth.winner?"VERIFIED":"PENDING_OR_UNCONFIRMED";
+  if(f.competitionV1Evaluation?.status!==status){f.competitionV1Evaluation={status,observedAt:now};changed++;}
+ }
+ return changed;
 }
 export function competitionReport(state,now){
  const a=state.competitionV1StartedAt,all=state.fixtures??[];
