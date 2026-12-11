@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {captureFirstQuote,selectLock,unifiedReport,unifiedEvaluation} from "./unified-lock.mjs";
+import {fixtureKey} from "./collect-first.mjs";
 import {loadCompetitionArchive} from "./competition-cc0.mjs";
 const M=60000,D=86400000,now=Date.parse("2026-12-11T01:00:00Z"),a=now-D;
 const f={id:"a",sport:"축구",league:"L",home:"H",away:"A",firstSeenAt:now-D,startMs:now+100*M};
@@ -24,4 +25,12 @@ test("one exact due cohort, priority standard > early > reserve > first quote",(
 test("expanded archive verifies original blobs and domestic source availability",()=>{
  const a=loadCompetitionArchive();assert.equal(a.extensionStats.length,7);assert.equal(a.extensionStats.reduce((s,x)=>s+x.rows,0),963);
  assert.ok(a.rows.every(r=>r.regulationConfirmed));assert.ok(a.resolve("SC브라가"));assert.ok(a.resolve("트벤테"));
+});
+
+test("reserve-only result can be evaluated independently; old truth never fabricated or overwritten",()=>{
+ const x={...f,reserveV1:{version:"long-lead-reserve-v1",market:m,asOf:now-200*M,lockedAt:now-200*M}},k=fixtureKey({sport:x.sport,home:x.home,away:x.away,gameDateMs:x.startMs}),at=x.startMs+3*60*M;
+ const row={key:k,sport:x.sport,league:x.league,home:x.home,away:x.away,startMs:x.startMs,verdict:"VERIFIED",verifiedAt:at-1,final:{homeScore:2,awayScore:1},resultSource:"ESPN",finalEvidence:"FINAL",finalProviderGameId:"999"};
+ assert.equal(unifiedEvaluation([x],[row],at),1);assert.equal(x.truth,undefined);assert.equal(x.unifiedEvaluation.status,"VERIFIED");
+ assert.equal(unifiedReport({...state,fixtures:[x]},at).evaluation["축구"].market.hits,1);
+ unifiedEvaluation([x],[row,{...row,key:"duplicate"}],at+1);assert.equal(x.unifiedEvaluation.status,"QUARANTINED");assert.equal(x.truth,undefined);
 });
