@@ -1,0 +1,57 @@
+{
+  "schema": "cc0-domestic-extension-v1",
+  "source": "https://github.com/openfootball/football.json",
+  "license": "CC0-1.0",
+  "knownAt": "2026-12-11T01:00:00Z",
+  "files": [
+    [
+      "2025-26-nl.1.json",
+      "2025-26/nl.1.json",
+      "99889d39d14dd5fb379864f6036faf253d055dd7",
+      "NED",
+      "ned.1"
+    ],
+    [
+      "2026-27-nl.1.json",
+      "2026-27/nl.1.json",
+      "6968fd62fc9c539c3b9d9bb31d4e7789dee7e79d",
+      "NED",
+      "ned.1"
+    ],
+    [
+      "2025-26-pt.1.json",
+      "2025-26/pt.1.json",
+      "8985030c51a10cc192aeb1d5adb4f925541f8360",
+      "POR",
+      "por.1"
+    ],
+    [
+      "2026-27-pt.1.json",
+      "2026-27/pt.1.json",
+      "90cb28d92b189b9d11d725a72b961757375682c4",
+      "POR",
+      "por.1"
+    ],
+    [
+      "2025-26-be.1.json",
+      "2025-26/be.1.json",
+      "136e3ed191394087bf946092692963bc19a667bc",
+      "BEL",
+      "bel.1"
+    ],
+    [
+      "2025-26-at.1.json",
+      "2025-26/at.1.json",
+      "b2fa50124dac9c83230c17b7ad73f61a3b1a2dac",
+      "AUT",
+      "aut.1"
+    ],
+    [
+      "2025-26-tr.1.json",
+      "2025-26/tr.1.json",
+      "538e940373773c95d0808d23b00fb42e976f44b0",
+      "TUR",
+      "tur.1"
+    ]
+  ]
+}
