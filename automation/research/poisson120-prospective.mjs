@@ -16,6 +16,23 @@ const group=(rows,fn)=>{const m=new Map();for(const r of rows){const k=fn(r),g=m
 const bundles=["epl","laliga","seriea","bundesliga","ligue1"].map(n=>JSON.parse(readFileSync(new URL("./history/openfootball-"+n+".json",import.meta.url),"utf8")));
 let archive;const getArchive=()=>archive??=loadCompetitionArchive();
 const marketProb=m=>{const c=m?.choices;if(!Array.isArray(c)||c.length!==3||new Set(c.map(x=>x.side)).size!==3||c.some(x=>!F(x.odds)||x.odds<=1))return null;const p=Object.fromEntries(c.map(x=>[x.side,x.p]));return validProb(p)?p:null;};
+// Recent independently verified results from existing collection ledger only.
+// Never rewrite the archive; conservative no-overlap per competition and day.
+export function recentHistory(a,records,asOf){
+ const D=86400000,groups=group(records.filter(r=>typeof r.key==="string"),r=>r.key),audit=identityAudit(records.filter(r=>typeof r.key==="string"),asOf),latest=new Map(),candidates=[];
+ for(const r of a.rows)if(r.regulationConfirmed&&F(r.knownAt)&&r.knownAt<=asOf&&r.startMs+2*D<=asOf)latest.set(r.competition,Math.max(latest.get(r.competition)??0,r.startMs));
+ const reasons={};const reject=k=>reasons[k]=(reasons[k]??0)+1;
+ for(const r of records){
+  const competition=comp(r);if(!competition||!F(r.startMs)||r.startMs<asOf-90*D||r.startMs+2*D>asOf||Math.floor(r.startMs/D)<=Math.floor((latest.get(competition)??0)/D))continue;
+  if(!r.key||groups.get(r.key)?.length!==1||audit.blocked.has(r.key)||!finalProof(r,asOf)){reject("FINAL_OR_IDENTITY_UNCONFIRMED");continue;}
+  const h=a.resolve(r.home),g=a.resolve(r.away);
+  if(!h||!g||h===g||!a.rows.some(x=>x.competition===competition&&(x.home===h||x.away===h))||!a.rows.some(x=>x.competition===competition&&(x.home===g||x.away===g))){reject("TEAM_LINK_UNCONFIRMED");continue;}
+  candidates.push({id:"ledger:"+r.key,competition,home:h,away:g,hs:r.final.homeScore,as:r.final.awayScore,startMs:r.startMs,knownAt:r.verifiedAt,regulationConfirmed:true,source:"EXISTING_VERIFIED_LEDGER"});
+ }
+ const byPair=group(candidates,r=>JSON.stringify([r.competition,Math.floor(r.startMs/D),r.home,r.away]));
+ const added=[...byPair.values()].filter(g=>g.length===1).map(g=>g[0]);
+ return {archive:{...a,rows:[...a.rows,...added],sourceHash:a.sourceHash},added,diagnostics:{accepted:added.length,reasons,duplicatePairRows:candidates.length-added.length}};
+}
 export function resolvePoisson(f,asOf,a=getArchive()){
  const competition=comp(f);
  if(!competition)return {reason:"OUT_OF_SCOPE"};
@@ -37,7 +54,8 @@ export function lockPoisson(fixtures,markets,records,previous,now,asOf,v6Activat
  if(![now,asOf].every(F)||asOf>now||now-asOf>5*M)return {activation,locked};
  const due=fixtures.filter(f=>comp(f)&&!f.truth&&F(f.startMs)&&F(f.firstSeenAt)&&f.firstSeenAt<=now&&f.startMs-now>=65*M&&f.startMs-now<=180*M&&marketProb(markets.get(f.id)));
  if(!due.length)return {activation,locked};
- const a=provided??getArchive();if(a.duplicateIds)throw Error("POISSON_ARCHIVE_DUPLICATES");
+ const base=provided??getArchive();if(base.duplicateIds)throw Error("POISSON_ARCHIVE_DUPLICATES");
+ const history=recentHistory(base,records,asOf),a=history.archive;
  if(!F(activation))activation=asOf;
  if(asOf<activation||now>=activation+28*D)return {activation,locked};
  const x=indexes(fixtures,records,asOf),v6a=v6Activation?.["축구"];
@@ -49,7 +67,7 @@ export function lockPoisson(fixtures,markets,records,previous,now,asOf,v6Activat
   const v=f.prospectiveV6?.[stage],same=v?.asOf===asOf&&v?.lockedAt===now&&validProb(v.market)&&["win","draw","lose"].every(s=>Math.abs(v.market[s]-market[s])<1e-8);
   const v5=same?(validProb(v.v5)?v.v5:null):v5History?scoringModel(f,v5History.groups.get(JSON.stringify([f.sport,norm(f.league)]))??[],asOf)?.prob??null:null;
   const raw=validProb(model.prob)?model.prob:null;
-  f.poisson120V1={...(old??{version:V}),[stage]:{asOf,lockedAt:now,market,poisson:raw,v5:validProb(v5)?v5:null,v5Source:same?"SAME_OBSERVATION_V6":"SAME_OBSERVATION_V5_CODE",mix10:raw?blend(market,raw,.1):null,mix20:raw?blend(market,raw,.2):null,model,officialChanged:false}};
+  f.poisson120V1={...(old??{version:V}),[stage]:{asOf,lockedAt:now,market,poisson:raw,v5:validProb(v5)?v5:null,v5Source:same?"SAME_OBSERVATION_V6":"SAME_OBSERVATION_V5_CODE",mix10:raw?blend(market,raw,.1):null,mix20:raw?blend(market,raw,.2):null,model:{...model,ledgerHistoryRows:history.added.filter(r=>r.competition===comp(f)).length,ledgerHistoryCutoff:asOf},officialChanged:false}};
   locked++;
  }
  return {activation,locked};
