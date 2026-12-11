@@ -36,8 +36,10 @@ export function unifiedEvaluation(fixtures,records,now){
  for(const f of fixtures.filter(x=>S.includes(x.sport)&&(x.unifiedFirstQuote||x.prospectiveV6||x.reserveV1))){
   const k=key(f),r=map.get(k),valid=r?.verdict==="VERIFIED"&&F(r.verifiedAt)&&r.verifiedAt>f.startMs&&r.verifiedAt<=now&&Number.isInteger(r.final?.homeScore)&&Number.isInteger(r.final?.awayScore)&&retainedIdentity(r,now).some(p=>p.provider!=="SPORTSAPI");
   const y=valid?(r.final.homeScore>r.final.awayScore?"win":r.final.homeScore<r.final.awayScore?"lose":"draw"):null;
-  const status=a.blocked.has(k)?"QUARANTINED":valid&&f.truth?.winner===y&&F(f.truth.verifiedAt)&&f.truth.verifiedAt<=now&&f.truth.verifiedAt>f.startMs?"VERIFIED":"PENDING";
-  if(f.unifiedEvaluation?.status!==status){f.unifiedEvaluation={status,observedAt:now};changed++;}
+  const conflict=valid&&f.truth&&f.truth.winner!==y;
+  const status=a.blocked.has(k)||conflict?"QUARANTINED":valid?"VERIFIED":"PENDING";
+  const next={status,winner:status==="VERIFIED"?y:null,verifiedAt:status==="VERIFIED"?r.verifiedAt:null};
+  if(f.unifiedEvaluation?.status!==status||f.unifiedEvaluation?.winner!==next.winner||f.unifiedEvaluation?.verifiedAt!==next.verifiedAt){f.unifiedEvaluation={...next,observedAt:now};changed++;}
  }
  return changed;
 }
@@ -54,12 +56,13 @@ export function unifiedReport(state,now){
   const g=due.map(f=>{const x=selectLock(f,state,now);return {f,x};}),counts={STANDARD:0,EARLY:0,RESERVE:0,FIRST_QUOTE:0,MISSING:0};
   for(const {f,x} of g){
    counts[x?.stage??"MISSING"]++;
-   if(!x||f.unifiedEvaluation?.status!=="VERIFIED"||!F(f.truth?.verifiedAt)||f.truth.verifiedAt<=f.startMs||f.truth.verifiedAt>now||!Object.hasOwn(x.c.market,f.truth.winner))continue;
+   const e=f.unifiedEvaluation;
+   if(!x||e?.status!=="VERIFIED"||!F(e.verifiedAt)||e.verifiedAt<=f.startMs||e.verifiedAt>now||!Object.hasOwn(x.c.market,e.winner))continue;
    const c=x.c,p=c.market,raw=validProb(c.v5,s)?c.v5:validProb(c.sparse,s)?c.sparse:null;
    // Fixed candidate weights; never select based on observed outcomes.
    const blend10=raw?mix(p,raw,.1):null,blend20=raw?mix(p,raw,.2):null;
    const confidence=Math.max(...Object.values(p)),agreement=raw&&best(raw)===best(p);
-   rows.push({id:f.id,sport:s,league:f.league,stage:x.stage,y:f.truth.winner,market:p,blend10,blend20,confidence,agreement:!!agreement});
+   rows.push({id:f.id,sport:s,league:f.league,stage:x.stage,y:e.winner,market:p,blend10,blend20,confidence,agreement:!!agreement});
   }
   bySport[s]={due:due.length,covered:due.length-counts.MISSING,missing:counts.MISSING,counts};
  }
