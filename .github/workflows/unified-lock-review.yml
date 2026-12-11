@@ -1,0 +1,39 @@
+name: Unified lock and strength review
+on:
+  pull_request:
+    branches: [research/durable-competition-prospective-v1, main]
+permissions:
+  contents: read
+concurrency:
+  group: unified-lock-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/unified-lock-strength-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full immutable record and research regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore same commit actual state read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "REVIEW_INPUT_COMMIT $ref"
+      - name: Compare exact union and matched actual outcomes
+        run: node automation/research/review-unified-lock.mjs /tmp/ledger.json /tmp/research.json /tmp/unified-lock-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-lock-review-only
+          path: /tmp/unified-lock-review.json
+          retention-days: 7
