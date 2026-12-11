@@ -1,6 +1,6 @@
 {
   "schema": "cc0-club-crosswalk-v1",
-  "notes": "Explicit reviewed country and club label pairs from retained openfootball text files and ledger Korean names. IDs are local namespace only; never infer ESPN identity. Unknown or ambiguous names are excluded.",
+  "notes": "Explicit reviewed country and club label pairs from retained openfootball text files and ledger Korean names. IDs are local namespace only; never infer ESPN identity. Unknown or ambiguous names are excluded. Domestic aliases reviewed against exact retained source club labels and current ledger display names, not external provider fixture IDs.",
   "aliases": [
     [
       "KAZ",
@@ -231,6 +231,156 @@
       "TUR",
       "Trabzonspor",
       "트라브존스포르"
+    ],
+    [
+      "ENG",
+      "Nottingham Forest FC",
+      "노팅엄 포리스트"
+    ],
+    [
+      "ITA",
+      "Venezia FC",
+      "베네치아"
+    ],
+    [
+      "ITA",
+      "Bologna FC 1909",
+      "볼로냐"
+    ],
+    [
+      "FRA",
+      "Paris FC",
+      "파리FC"
+    ],
+    [
+      "FRA",
+      "Racing Club de Lens",
+      "RC랑스"
+    ],
+    [
+      "FRA",
+      "Stade Brestois 29",
+      "스타드 브레스투아29"
+    ],
+    [
+      "FRA",
+      "Angers SCO",
+      "앙제SCO"
+    ],
+    [
+      "GER",
+      "Hamburger SV",
+      "함부르크"
+    ],
+    [
+      "GER",
+      "FC Schalke 04",
+      "샬케04"
+    ],
+    [
+      "GER",
+      "1. FC Union Berlin",
+      "우니온 베를린"
+    ],
+    [
+      "GER",
+      "1. FC Köln",
+      "쾰른"
+    ],
+    [
+      "GER",
+      "SC Paderborn 07",
+      "파더보른07"
+    ],
+    [
+      "GER",
+      "SV 07 Elversberg",
+      "엘버스베르크"
+    ],
+    [
+      "GER",
+      "Borussia Mönchengladbach",
+      "묀헨글라트바흐"
+    ],
+    [
+      "GER",
+      "1. FSV Mainz 05",
+      "FSV마인츠05"
+    ],
+    [
+      "GER",
+      "FC Bayern München",
+      "바이에른 뮌헨"
+    ],
+    [
+      "GER",
+      "SV Werder Bremen",
+      "베르더 브레멘"
+    ],
+    [
+      "NED",
+      "FC Utrecht",
+      "위트레흐트"
+    ],
+    [
+      "NED",
+      "Fortuna Sittard",
+      "포르튀나 시타르트"
+    ],
+    [
+      "NED",
+      "SC Heerenveen",
+      "SC헤이렌베인"
+    ],
+    [
+      "NED",
+      "Go Ahead Eagles",
+      "고어헤드 이글스"
+    ],
+    [
+      "NED",
+      "PEC Zwolle",
+      "PEC즈볼러"
+    ],
+    [
+      "NED",
+      "SBV Excelsior",
+      "엑셀시오르 로테르담"
+    ],
+    [
+      "NED",
+      "PSV",
+      "PSV에인트호번"
+    ],
+    [
+      "NED",
+      "Telstar 1963",
+      "텔스타"
+    ],
+    [
+      "NED",
+      "Willem II Tilburg",
+      "빌럼II"
+    ],
+    [
+      "NED",
+      "ADO Den Haag",
+      "ADO덴하흐"
+    ],
+    [
+      "NED",
+      "FC Groningen",
+      "흐로닝언"
+    ],
+    [
+      "NED",
+      "Feyenoord Rotterdam",
+      "페예노르트"
+    ],
+    [
+      "NED",
+      "SC Cambuur-Leeuwarden",
+      "SC캄뷔르"
     ]
   ],
   "variants": [

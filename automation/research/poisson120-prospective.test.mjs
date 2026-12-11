@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {lockPoisson,evaluatePoisson,poissonReport,resolvePoisson,readiness,finalProof} from "./poisson120-prospective.mjs";
+import {lockPoisson,evaluatePoisson,poissonReport,resolvePoisson,readiness,finalProof,recentHistory} from "./poisson120-prospective.mjs";
 import {fixtureKey} from "./collect-first.mjs";
 const D=86400000,M=60000,now=Date.parse("2026-12-11T07:00:00Z"),a=now-D;
 const market={win:.6,draw:.2,lose:.2},v5={win:.3,draw:.2,lose:.5};
@@ -46,4 +46,15 @@ test("cutoff, stale feeds, unknown teams, future archive rows and duplicate rows
 test("earlier observation of V5 cannot be silently substituted for same observation",()=>{
  const x=structuredClone(f);x.prospectiveV6.standard.asOf=now-M;
  assert.equal(capture(x).locked,1);assert.equal(x.poisson120V1.standard.v5,null);
+});
+
+test("recent ledger adds only verified nonoverlapping known history and keeps source archive immutable",()=>{
+ const startMs=now-3*D,known=now-2*D,record={...result,startMs,verifiedAt:known,key:fixtureKey({...f,gameDateMs:startMs}),independentIdentity:[{provider:"ESPN",id:"999",scope:"축구:eng.1",observedAt:known,evidence:"DIRECT_ESPN_EXACT_IDENTITY"}]};
+ const snapshot=structuredClone(rows);
+ const x=recentHistory(archive,[record],now);
+ assert.equal(x.added.length,1);assert.equal(x.added[0].knownAt,known);assert.equal(x.archive.rows.length,rows.length+1);assert.deepEqual(archive.rows,snapshot);
+ assert.equal(recentHistory(archive,[{...record,verifiedAt:now+1}],now).added.length,0);
+ assert.equal(recentHistory(archive,[record,record],now).added.length,0);
+ assert.equal(recentHistory(archive,[{...record,home:"unknown"}],now).added.length,0);
+ assert.equal(recentHistory(archive,[{...record,startMs:rows[0].startMs}],now).added.length,0);
 });
