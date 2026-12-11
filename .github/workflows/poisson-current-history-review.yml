@@ -1,0 +1,58 @@
+name: Poisson current history review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: poisson-current-history-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/poisson-current-history-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: All immutable record regression tests
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Read-only actual state and baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+          git worktree add --detach /tmp/poisson-base 99341c0d9a6a039c53b04ee057efb2811963067a
+      - name: Compare same-fixture alias and history coverage
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          import {readiness,recentHistory,poissonReport} from './automation/research/poisson120-prospective.mjs';
+          import {loadCompetitionArchive as oldArchive} from '/tmp/poisson-base/automation/research/competition-cc0.mjs';
+          import {readiness as oldReadiness} from '/tmp/poisson-base/automation/research/poisson120-prospective.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),s=JSON.parse(readFileSync('/tmp/research.json')),now=Date.now();
+          if(l.schema!=='wisetoto-collect-first-v1'||s.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const before=JSON.stringify([l,s]),a=loadCompetitionArchive(),o=oldArchive();
+          if(a.duplicateIds||o.duplicateIds)throw Error('ARCHIVE_DUPLICATES');
+          const history=recentHistory(a,l.records,now),baseline=oldReadiness(s.fixtures,now,o),aliasOnly=readiness(s.fixtures,now,a),enhanced=readiness(s.fixtures,now,history.archive);
+          const byLeague={};for(const r of history.added)byLeague[r.competition]=(byLeague[r.competition]??0)+1;
+          if(before!==JSON.stringify([l,s]))throw Error('STATE_MUTATED');
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,ledgerRows:l.records.length,archiveRows:a.rows.length,baseline,aliasOnly,enhanced,history:{...history.diagnostics,byLeague},actualProductionResearch:poissonReport(s,now),newLocks:0,officialChanged:false};
+          writeFileSync('/tmp/poisson-current-history.json',JSON.stringify(out,null,2));
+          console.log('POISSON_HISTORY_REVIEW '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poisson-current-history-review-only
+          path: /tmp/poisson-current-history.json
+          retention-days: 7
