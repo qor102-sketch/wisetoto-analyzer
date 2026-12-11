@@ -1,0 +1,43 @@
+name: Durable competition research review
+on:
+  pull_request:
+    branches: [main, research/competition-strength-calibration-v1]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: durable-competition-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/durable-competition-prospective-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test all research and immutable record guards
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore exact production snapshot and pinned prior JFA review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16384192144/zip" > /tmp/jfa-review.zip
+          echo "7ad68eab4ada564af22f21ae6415531f6ae5530d9f4730f2d3c458fe405e2809  /tmp/jfa-review.zip" | sha256sum -c -
+          unzip -p /tmp/jfa-review.zip jfa-cup-review.json > /tmp/jfa-review.json
+          echo "REVIEW_INPUT_COMMIT $ref"
+      - name: Read-only actual coverage and temporal evaluation
+        run: node automation/research/review-durable-competition.mjs /tmp/ledger.json /tmp/research.json /tmp/jfa-review.json /tmp/durable-competition-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: durable-competition-review-only
+          path: /tmp/durable-competition-review.json
+          retention-days: 7

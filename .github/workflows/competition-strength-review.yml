@@ -1,0 +1,54 @@
+name: Competition strength and calibration review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: competition-strength-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/competition-strength-calibration-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify cross competition model and calibration guards
+        run: node --test automation/research/competition-strength.test.mjs automation/research/jfa-cup-review.test.mjs
+      - name: Restore same commit actual ledger and frozen research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "REVIEW_INPUT_COMMIT $ref"
+      - name: Restore pinned acquired archive (no repeat bulk requests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16384226588/zip" > /tmp/competition.zip
+          echo "66d61ae6d1ebe0554ede44a9cf60b526800fcf36e41737c1c217ca46ee1deaa2  /tmp/competition.zip" | sha256sum -c -
+          unzip -p /tmp/competition.zip competition-strength-review.json > /tmp/competition-strength-review.json
+          unzip -p /tmp/competition.zip jfa-cup-probe.json > /tmp/jfa-cup-probe.json
+      - name: Evaluate separate market and raw score calibration
+        run: node automation/research/review-competition-calibration.mjs /tmp/ledger.json /tmp/research.json /tmp/competition-strength-review.json /tmp/competition-calibration.json
+      - name: Verify actual official Japanese cup regulation scores
+        run: node automation/research/review-jfa-cup.mjs /tmp/ledger.json /tmp/competition-strength-review.json /tmp/jfa-cup-probe.json /tmp/jfa-cup-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: competition-strength-review-only
+          path: |
+            /tmp/competition-strength-review.json
+            /tmp/competition-calibration.json
+            /tmp/jfa-cup-probe.json
+            /tmp/jfa-cup-review.json
+          retention-days: 7

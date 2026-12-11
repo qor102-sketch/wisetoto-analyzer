@@ -1,0 +1,288 @@
+{
+  "schema": "cc0-club-crosswalk-v1",
+  "notes": "Explicit reviewed country and club label pairs from retained openfootball text files and ledger Korean names. IDs are local namespace only; never infer ESPN identity. Unknown or ambiguous names are excluded.",
+  "aliases": [
+    [
+      "KAZ",
+      "FK Kairat",
+      "카이라트 알마티"
+    ],
+    [
+      "ROU",
+      "CS Universitatea Craiova",
+      "우니베르시타테아 크라이오바"
+    ],
+    [
+      "CYP",
+      "Omonia Nikosia",
+      "AC오모니아"
+    ],
+    [
+      "SCO",
+      "Celtic FC",
+      "셀틱"
+    ],
+    [
+      "NED",
+      "AZ Alkmaar",
+      "AZ알크마르"
+    ],
+    [
+      "AUT",
+      "SK Sturm Graz",
+      "슈투름 그라츠"
+    ],
+    [
+      "FIN",
+      "Kuopion PS",
+      "KuPS쿠오피오"
+    ],
+    [
+      "SVN",
+      "NK Celje",
+      "NK첼레"
+    ],
+    [
+      "GRE",
+      "Olympiakos Piraeus",
+      "올림피아코스"
+    ],
+    [
+      "BEL",
+      "RSC Anderlecht",
+      "RSC안더레흐트"
+    ],
+    [
+      "NOR",
+      "SK Brann",
+      "SK브란"
+    ],
+    [
+      "POR",
+      "Sporting Braga",
+      "SC브라가"
+    ],
+    [
+      "LVA",
+      "Riga FC",
+      "리가FC"
+    ],
+    [
+      "GIB",
+      "Lincoln Red Imps",
+      "링컨 레드임프스"
+    ],
+    [
+      "DEN",
+      "FC Midtjylland",
+      "미트윌란"
+    ],
+    [
+      "CRO",
+      "GNK Dinamo Zagreb",
+      "GNK디나모 자그레브"
+    ],
+    [
+      "ARM",
+      "FC Ararat-Armenia",
+      "아라라트 아르메니아"
+    ],
+    [
+      "POL",
+      "Jagiellonia Białystok",
+      "야기엘로니아 비아위스토크"
+    ],
+    [
+      "GEO",
+      "FC Iberia 1999",
+      "이베리아1999 트빌리시"
+    ],
+    [
+      "SRB",
+      "FK Crvena Zvezda",
+      "FK츠르베나 즈베즈다"
+    ],
+    [
+      "DEN",
+      "FC København",
+      "코펜하겐"
+    ],
+    [
+      "SUI",
+      "FC Lugano",
+      "루가노"
+    ],
+    [
+      "GRE",
+      "Panathinaikos",
+      "파나티나이코스"
+    ],
+    [
+      "ISR",
+      "Hapoel Be'er Sheva",
+      "하포엘 베르셰바"
+    ],
+    [
+      "CZE",
+      "Viktoria Plzeň",
+      "빅토리아 플젠"
+    ],
+    [
+      "NED",
+      "FC Twente",
+      "트벤테"
+    ],
+    [
+      "CRO",
+      "Hajduk Split",
+      "HNK하이두크 스플리트"
+    ],
+    [
+      "ALB",
+      "Egnatia Rrogozhine",
+      "KF에그나티아"
+    ],
+    [
+      "LTU",
+      "Kauno Žalgiris",
+      "카우노 잘기리스"
+    ],
+    [
+      "POR",
+      "Sport Lisboa e Benfica",
+      "SL벤피카"
+    ],
+    [
+      "BUL",
+      "Levski Sofia",
+      "레프스키 소피아"
+    ],
+    [
+      "POL",
+      "Lech Poznań",
+      "레흐 포즈난"
+    ],
+    [
+      "HUN",
+      "Ferencvárosi TC",
+      "페렌츠바로시TC"
+    ],
+    [
+      "CYP",
+      "Paphos FC",
+      "파포스FC"
+    ],
+    [
+      "TUR",
+      "Beşiktaş",
+      "베식타시"
+    ],
+    [
+      "NED",
+      "AFC Ajax",
+      "AFC아약스"
+    ],
+    [
+      "BEL",
+      "Royale Union Saint-Gilloise",
+      "루아얄 위니옹 생질루아즈"
+    ],
+    [
+      "AUT",
+      "FC Red Bull Salzburg",
+      "잘츠부르크"
+    ],
+    [
+      "CZE",
+      "AC Sparta Praha",
+      "스파르타 프라하"
+    ],
+    [
+      "BEL",
+      "KAA Gent",
+      "KAA헨트"
+    ],
+    [
+      "SCO",
+      "Heart of Midlothian",
+      "하트오브 미들로디언"
+    ],
+    [
+      "BIH",
+      "Borac Banja Luka",
+      "FK보라츠 바냐루카"
+    ],
+    [
+      "AND",
+      "Inter Club d'Escaldes",
+      "인터클럽드 에스칼데스"
+    ],
+    [
+      "NED",
+      "NEC",
+      "NEC네이메헌"
+    ],
+    [
+      "BEL",
+      "Sint-Truidense VV",
+      "신트 트라위던VV"
+    ],
+    [
+      "TUR",
+      "Trabzonspor",
+      "트라브존스포르"
+    ]
+  ],
+  "variants": [
+    [
+      "AUT",
+      "SK Sturm Graz",
+      "Sturm Graz"
+    ],
+    [
+      "GRE",
+      "Olympiakos Piraeus",
+      "PAE Olympiakos SFP"
+    ],
+    [
+      "SRB",
+      "FK Crvena Zvezda",
+      "Crvena Zvezda"
+    ],
+    [
+      "POR",
+      "Sport Lisboa e Benfica",
+      "SL Benfica"
+    ],
+    [
+      "BEL",
+      "Royale Union Saint-Gilloise",
+      "Union Saint-Gilloise"
+    ],
+    [
+      "AUT",
+      "FC Red Bull Salzburg",
+      "RB Salzburg"
+    ],
+    [
+      "NED",
+      "AZ Alkmaar",
+      "AZ"
+    ],
+    [
+      "NED",
+      "FC Twente",
+      "FC Twente '65"
+    ],
+    [
+      "POR",
+      "Sporting Braga",
+      "Sporting Clube de Braga"
+    ],
+    [
+      "BEL",
+      "Royale Union Saint-Gilloise",
+      "Union Saint-Gilloise"
+    ]
+  ]
+}

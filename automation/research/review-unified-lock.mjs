@@ -1,0 +1,15 @@
+import {readFileSync,writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {unifiedEvaluation,unifiedReport,selectLock} from "./unified-lock.mjs";
+import {loadCompetitionArchive} from "./competition-cc0.mjs";
+import {resolveStrength} from "./competition-prospective.mjs";
+const [lp,rp,out]=process.argv.slice(2),lr=readFileSync(lp),rr=readFileSync(rp),ledger=JSON.parse(lr),state=JSON.parse(rr),now=Date.now(),F=Number.isFinite,M=60000;
+if(ledger.schema!=="wisetoto-collect-first-v1"||state.schema!=="wisetoto-market-evidence-v1")throw Error("SCHEMA");
+const original=JSON.stringify(state.fixtures.map(f=>[f.id,f.prospectiveV6,f.reserveV1,f.unifiedFirstQuote,f.frozenCandidate,f.truth]));
+unifiedEvaluation(state.fixtures,ledger.records,now);
+const report=unifiedReport(state,now),archive=loadCompetitionArchive(),asOf=Math.max(now,archive.knownAt);
+const target=state.fixtures.filter(f=>f.sport==="축구"&&["UEFA 챔피언스리그","UEFA 유로파리그","UEFA 컨퍼런스리그"].includes(f.league)&&(f.startMs>=now-2*86400000&&f.startMs<=now+7*86400000));
+const coverage=target.map(f=>{const m=resolveStrength(f,asOf,archive);return {id:f.id,league:f.league,startMs:f.startMs,home:f.home,away:f.away,reason:m.reason,upcoming:f.startMs>=asOf+65*M};});
+if(original!==JSON.stringify(state.fixtures.map(f=>[f.id,f.prospectiveV6,f.reserveV1,f.unifiedFirstQuote,f.frozenCandidate,f.truth])))throw Error("LOCK_MUTATED");
+const summary={schema:"unified-lock-review-v1",at:new Date(now).toISOString(),report,archive:{extension:archive.extensionStats,eligible:archive.rows.length,clubs:archive.clubCount,duplicates:archive.duplicateIds,knownAt:new Date(archive.knownAt).toISOString()},coverage:{total:coverage.length,modeled:coverage.filter(x=>x.reason==="MODELED").length,upcoming:coverage.filter(x=>x.upcoming).length,upcomingModeled:coverage.filter(x=>x.upcoming&&x.reason==="MODELED").length,reasons:coverage.reduce((a,x)=>(a[x.reason]=(a[x.reason]??0)+1,a),{})},officialChanged:false,actualNewLocks:0,retroactivePredictionsCreated:0,inputHashes:{ledger:createHash("sha256").update(lr).digest("hex"),research:createHash("sha256").update(rr).digest("hex")}};
+writeFileSync(out,JSON.stringify({summary,coverage},null,2)+"\n");console.log("UNIFIED_LOCK_REVIEW "+JSON.stringify(summary));
