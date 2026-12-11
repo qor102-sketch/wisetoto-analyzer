@@ -1,0 +1,52 @@
+name: Strict paired evidence review
+on:
+  pull_request:
+    branches: [research/unified-lock-strength-v1, main]
+permissions:
+  contents: read
+concurrency:
+  group: strict-paired-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/strict-paired-evidence-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full immutable record regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore actual state from one immutable ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Read-only exact fixture and probability comparison
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {strictAudit,freshness} from './automation/research/strict-paired-evidence.mjs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          const lb=readFileSync('/tmp/ledger.json'),rb=readFileSync('/tmp/research.json'),l=JSON.parse(lb),r=JSON.parse(rb),now=Date.now();
+          if(l.schema!=='wisetoto-collect-first-v1'||r.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const before=JSON.stringify([l,r]),report=strictAudit(r,l.records,now),data=freshness(r.fixtures,loadCompetitionArchive(),now);
+          if(before!==JSON.stringify([l,r]))throw Error('STATE_MUTATED');
+          const out={stateRef:process.env.STATE_REF,at:new Date(now).toISOString(),ledgerRows:l.records.length,report,data,hashes:[lb,rb].map(b=>createHash('sha256').update(b).digest('hex'))};
+          writeFileSync('/tmp/strict-paired-review.json',JSON.stringify(out,null,2));
+          const {rows,...summary}=report;console.log('STRICT_PAIRED_REVIEW '+JSON.stringify({stateRef:out.stateRef,at:out.at,ledgerRows:out.ledgerRows,summary,data}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strict-paired-review-only
+          path: /tmp/strict-paired-review.json
+          retention-days: 7
