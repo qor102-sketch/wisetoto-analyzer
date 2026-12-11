@@ -216,6 +216,21 @@
       "AND",
       "Inter Club d'Escaldes",
       "인터클럽드 에스칼데스"
+    ],
+    [
+      "NED",
+      "NEC",
+      "NEC네이메헌"
+    ],
+    [
+      "BEL",
+      "Sint-Truidense VV",
+      "신트 트라위던VV"
+    ],
+    [
+      "TUR",
+      "Trabzonspor",
+      "트라브존스포르"
     ]
   ],
   "variants": [
@@ -248,6 +263,26 @@
       "AUT",
       "FC Red Bull Salzburg",
       "RB Salzburg"
+    ],
+    [
+      "NED",
+      "AZ Alkmaar",
+      "AZ"
+    ],
+    [
+      "NED",
+      "FC Twente",
+      "FC Twente '65"
+    ],
+    [
+      "POR",
+      "Sporting Braga",
+      "Sporting Clube de Braga"
+    ],
+    [
+      "BEL",
+      "Royale Union Saint-Gilloise",
+      "Union Saint-Gilloise"
     ]
   ]
 }
