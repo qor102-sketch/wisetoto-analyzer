@@ -1,0 +1,65 @@
+name: Poisson 120 prospective review
+on:
+  pull_request:
+    branches: [main, research/goal-distribution-v1]
+permissions:
+  contents: read
+concurrency:
+  group: poisson-prospective-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/poisson120-prospective-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Immutable record and new research regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore actual state at one immutable commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Actual fixture readiness, no retroactive prediction generation
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {readiness,poissonReport,finalProof} from './automation/research/poisson120-prospective.mjs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          import {retainedIdentity,identityAudit} from './automation/research/fixture-integrity.mjs';
+          import {fixtureKey} from './automation/research/collect-first.mjs';
+          import {selectLock} from './automation/research/unified-lock.mjs';
+          const lb=readFileSync('/tmp/ledger.json'),rb=readFileSync('/tmp/research.json'),l=JSON.parse(lb),s=JSON.parse(rb),now=Date.now();
+          if(l.schema!=='wisetoto-collect-first-v1'||s.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const before=JSON.stringify([l,s]),a=loadCompetitionArchive();
+          if(a.duplicateIds)throw Error('ARCHIVE_DUPLICATES');
+          const ready=readiness(s.fixtures,now,a),report=poissonReport(s,now),audit=identityAudit(l.records,now),groups=new Map();
+          for(const r of l.records){const g=groups.get(r.key)??[];g.push(r);groups.set(r.key,g);}
+          const old={locked:0,validFinal:0,finalEvidenceLabelOverwritten:0};
+          for(const f of s.fixtures.filter(f=>f.sport==='축구'&&selectLock(f,s,now)&&f.startMs<=now)){
+            old.locked++;const k=fixtureKey({sport:f.sport,home:f.home,away:f.away,gameDateMs:f.startMs}),g=groups.get(k)??[],r=g[0];
+            if(g.length!==1||audit.blocked.has(k)||!finalProof(r,now)||r.league!==f.league||r.startMs!==f.startMs||f.truth&&f.truth.winner!==finalProof(r,now))continue;
+            old.validFinal++;
+            if(!retainedIdentity(r,now).some(p=>p.provider!=='SPORTSAPI'&&p.evidence==='EXISTING_VERIFIED_FINAL'))old.finalEvidenceLabelOverwritten++;
+          }
+          if(before!==JSON.stringify([l,s]))throw Error('STATE_MUTATED');
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,ledgerRows:l.records.length,archiveRows:a.rows.length,archiveHash:a.sourceHash,ready,report,legacyProofDiagnostic:old,actualNewLocks:0,hashes:[lb,rb].map(b=>createHash('sha256').update(b).digest('hex'))};
+          writeFileSync('/tmp/poisson-prospective-review.json',JSON.stringify(out,null,2));
+          console.log('POISSON_PROSPECTIVE_REVIEW '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poisson-prospective-review-only
+          path: /tmp/poisson-prospective-review.json
+          retention-days: 7

@@ -1,0 +1,44 @@
+name: Goal distribution research review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: goal-distribution-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/goal-distribution-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full immutable record regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Chronological replay of licensed archive
+        run: |
+          node --input-type=module <<'NODE'
+          import {writeFileSync} from 'node:fs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          import {replay} from './automation/research/goal-distribution-research.mjs';
+          const archive=loadCompetitionArchive();
+          if(archive.duplicateIds)throw Error('ARCHIVE_DUPLICATES');
+          const report=replay(archive.rows);
+          const out={archiveHash:archive.sourceHash,archiveRows:archive.rows.length,...report};
+          const {validationIds,testRows,...summary}=out;
+          if(testRows.some(r=>validationIds.includes(r.id)))throw Error('OVERLAPPING_FOLDS');
+          if(!report.testN||!report.validationN)throw Error('EMPTY_FOLD');
+          writeFileSync('/tmp/goal-distribution-review.json',JSON.stringify(out,null,2));
+          console.log('GOAL_DISTRIBUTION_REVIEW '+JSON.stringify(summary));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goal-distribution-review-only
+          path: /tmp/goal-distribution-review.json
+          retention-days: 7
