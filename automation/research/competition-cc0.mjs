@@ -58,8 +58,23 @@ export function loadCompetitionArchive(){
    domestic.push({id:num(competition+"|"+day+"|"+h+"|"+a),competition,home:H,away:A,homeKey:h,awayKey:a,hs:r.score[0],as:r.score[1],startMs:day+D-1,knownAt:Math.max(knownAt,Date.parse(b.sourceCommitAt)),regulationConfirmed:true,source:"OPENFOOTBALL_CC0"});
   }
  }
+ const extension=JSON.parse(readFileSync(new URL("domestic-extension.json",dir),"utf8")),extensionAt=Date.parse(extension.knownAt);
+ if(extension.schema!=="cc0-domestic-extension-v1"||extension.license!=="CC0-1.0"||!Number.isFinite(extensionAt))throw Error("EXTENSION_MANIFEST");
+ const extensionStats=[];
+ for(const [file,path,sha,c,competition] of extension.files){
+  const bytes=readFileSync(new URL(file,dir));if(blob(bytes)!==sha)throw Error("EXTENSION_BLOB_HASH "+file);
+  const data=JSON.parse(bytes),before=domestic.length;let last=null;
+  for(const r of data.matches??[]){
+   const day=Date.parse(r.date+"T00:00:00Z"),s=r.score?.ft;if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==r.date||day+D+2*D>extensionAt||!Array.isArray(s)||s.length!==2||!s.every(x=>Number.isInteger(x)&&x>=0&&x<=30)||typeof r.team1!=="string"||typeof r.team2!=="string")continue;
+   const h=club(c,r.team1),a=club(c,r.team2);if(h===a)continue;
+   const H=num(h),A=num(a);add(H,h);add(A,a);
+   domestic.push({id:num(competition+"|"+day+"|"+h+"|"+a),competition,home:H,away:A,homeKey:h,awayKey:a,hs:s[0],as:s[1],startMs:day+D-1,knownAt:extensionAt,regulationConfirmed:true,source:"OPENFOOTBALL_CC0"});if(!last||r.date>last)last=r.date;
+  }
+  extensionStats.push({file,path,sha,rows:domestic.length-before,last});
+ }
+ for(const [c,n,ko] of crosswalk.aliases){const id=num(club(c,n));if(clubs.has(id))alias(ko,id);}
  const dedup=(rows)=>{const m=new Map(),bad=new Set();for(const r of rows){if(m.has(r.id))bad.add(r.id);m.set(r.id,r);}return {rows:[...m.values()].filter(r=>!bad.has(r.id)),duplicateIds:bad.size};};
  const g=dedup(raw),h=dedup(domestic),eligible=dedup([...g.rows.filter(r=>r.regulationConfirmed),...h.rows]);
- return {knownAt,files,archiveRows:g.rows,domesticRows:h.rows,rows:eligible.rows,duplicateIds:g.duplicateIds+h.duplicateIds+eligible.duplicateIds,clubCount:clubs.size,names,
-  resolve(name){const s=names.get(norm(name));return s?.size===1?[...s][0]:null;},sourceHash:hash(JSON.stringify(manifest))};
+ return {knownAt:Math.max(knownAt,extensionAt),files,extensionStats,archiveRows:g.rows,domesticRows:h.rows,rows:eligible.rows,duplicateIds:g.duplicateIds+h.duplicateIds+eligible.duplicateIds,clubCount:clubs.size,names,
+  resolve(name){const s=names.get(norm(name));return s?.size===1?[...s][0]:null;},sourceHash:hash(JSON.stringify([manifest,crosswalk,extension]))};
 }
