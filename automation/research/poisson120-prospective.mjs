@@ -7,6 +7,7 @@ import {identityAudit,retainedIdentity} from "./fixture-integrity.mjs";
 import {combinedHistory} from "./early-advanced.mjs";
 import {scoringModel} from "./sport-specific.mjs";
 import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 const D=86400000,M=60000,F=Number.isFinite,V="poisson120-prospective-v1";
 const leagueMap={"잉글랜드 프리미어리그":"eng.1","스페인 라리가":"esp.1","이탈리아 세리에A":"ita.1","독일 분데스리가":"ger.1","프랑스 리그1":"fra.1","네덜란드 에레디비시":"ned.1","포르투갈 프리메이라리가":"por.1"};
 const comp=f=>f.sport==="축구"&&Object.hasOwn(leagueMap,f.league)?leagueMap[f.league]:null;
@@ -24,7 +25,7 @@ export function recentHistory(a,records,asOf){
  const reasons={};const reject=k=>reasons[k]=(reasons[k]??0)+1;
  for(const r of records){
   const competition=comp(r);if(!competition||!F(r.startMs)||r.startMs<asOf-90*D||r.startMs+2*D>asOf||Math.floor(r.startMs/D)<=Math.floor((latest.get(competition)??0)/D))continue;
-  if(!r.key||groups.get(r.key)?.length!==1||audit.blocked.has(r.key)||!finalProof(r,asOf)){reject("FINAL_OR_IDENTITY_UNCONFIRMED");continue;}
+  if(!r.key||r.key!==key(r)||groups.get(r.key)?.length!==1||audit.blocked.has(r.key)||!finalProof(r,asOf)){reject("FINAL_OR_IDENTITY_UNCONFIRMED");continue;}
   const h=a.resolve(r.home),g=a.resolve(r.away);
   if(!h||!g||h===g||!a.rows.some(x=>x.competition===competition&&(x.home===h||x.away===h))||!a.rows.some(x=>x.competition===competition&&(x.home===g||x.away===g))){reject("TEAM_LINK_UNCONFIRMED");continue;}
   candidates.push({id:"ledger:"+r.key,competition,home:h,away:g,hs:r.final.homeScore,as:r.final.awayScore,startMs:r.startMs,knownAt:r.verifiedAt,regulationConfirmed:true,source:"EXISTING_VERIFIED_LEDGER"});
@@ -67,7 +68,7 @@ export function lockPoisson(fixtures,markets,records,previous,now,asOf,v6Activat
   const v=f.prospectiveV6?.[stage],same=v?.asOf===asOf&&v?.lockedAt===now&&validProb(v.market)&&["win","draw","lose"].every(s=>Math.abs(v.market[s]-market[s])<1e-8);
   const v5=same?(validProb(v.v5)?v.v5:null):v5History?scoringModel(f,v5History.groups.get(JSON.stringify([f.sport,norm(f.league)]))??[],asOf)?.prob??null:null;
   const raw=validProb(model.prob)?model.prob:null;
-  f.poisson120V1={...(old??{version:V}),[stage]:{asOf,lockedAt:now,market,poisson:raw,v5:validProb(v5)?v5:null,v5Source:same?"SAME_OBSERVATION_V6":"SAME_OBSERVATION_V5_CODE",mix10:raw?blend(market,raw,.1):null,mix20:raw?blend(market,raw,.2):null,model:{...model,ledgerHistoryRows:history.added.filter(r=>r.competition===comp(f)).length,ledgerHistoryCutoff:asOf},officialChanged:false}};
+  f.poisson120V1={...(old??{version:V}),[stage]:{asOf,lockedAt:now,market,poisson:raw,v5:validProb(v5)?v5:null,v5Source:same?"SAME_OBSERVATION_V6":"SAME_OBSERVATION_V5_CODE",mix10:raw?blend(market,raw,.1):null,mix20:raw?blend(market,raw,.2):null,model:{...model,dataPolicy:"CC0_PLUS_VERIFIED_LEDGER_V1",ledgerHistoryRows:history.added.filter(r=>r.competition===comp(f)).length,ledgerHistoryHash:createHash("sha256").update(JSON.stringify(history.added.filter(r=>r.competition===comp(f)).sort((a,b)=>a.id.localeCompare(b.id)))).digest("hex"),ledgerHistoryCutoff:asOf},officialChanged:false}};
   locked++;
  }
  return {activation,locked};
@@ -115,7 +116,7 @@ export function poissonReport(state,now){
  const graded=locked.filter(({f})=>f.poisson120Evaluation?.status==="VERIFIED"&&F(f.poisson120Evaluation.verifiedAt)&&f.poisson120Evaluation.verifiedAt>f.startMs&&f.poisson120Evaluation.verifiedAt<=now).map(({f,c})=>({...c,y:f.poisson120Evaluation.y,league:f.league}));
  const compare=g=>({poissonVsMarket:pair(g,"poisson","market"),poissonVsV5:pair(g,"poisson","v5"),mix10VsMarket:pair(g,"mix10","market"),mix20VsMarket:pair(g,"mix20","market"),triple: Object.fromEntries(["poisson","market","v5"].map(k=>[k,metric(g.filter(r=>validProb(r.poisson)&&validProb(r.v5)),k)]))});
  const comparisons=compare(graded);
- return {...base,status:now<a+28*D?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+28*D,locked:locked.length,modeled:locked.filter(x=>validProb(x.c.poisson)).length,v5Modeled:locked.filter(x=>validProb(x.c.v5)).length,graded:graded.length,tripleMatched:comparisons.triple.poisson.n,reasons,deadline:{due:due.length,missed:due.filter(f=>!select(f,a,now)).length},comparisons,byLeague:Object.fromEntries(Object.keys(leagueMap).map(l=>[l,compare(graded.filter(r=>r.league===l))]))};
+ return {...base,status:now<a+28*D?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+28*D,locked:locked.length,modeled:locked.filter(x=>validProb(x.c.poisson)).length,v5Modeled:locked.filter(x=>validProb(x.c.v5)).length,graded:graded.length,tripleMatched:comparisons.triple.poisson.n,reasons,deadline:{due:due.length,missed:due.filter(f=>!select(f,a,now)).length},comparisons,byDataPolicy:Object.fromEntries([...new Set(graded.map(r=>r.model.dataPolicy??"CC0_ONLY"))].map(p=>[p,compare(graded.filter(r=>(r.model.dataPolicy??"CC0_ONLY")===p))])),byLeague:Object.fromEntries(Object.keys(leagueMap).map(l=>[l,compare(graded.filter(r=>r.league===l))]))};
 }
 export function readiness(fixtures,now,a=getArchive()){
  const g=fixtures.filter(f=>f.sport==="축구"&&f.startMs>=now+65*M&&f.startMs<=now+7*D),reasons={},byLeague={};let modeled=0,stale=0;
