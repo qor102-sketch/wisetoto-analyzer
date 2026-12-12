@@ -1,0 +1,42 @@
+name: Extended history replay research
+on:
+  pull_request:
+    branches: [main, research/rolling-draw-tier-v1]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions:
+  contents: read
+concurrency:
+  group: extended-history-replay-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/extended-history-replay-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Frozen prior-selected extended-history simulation
+        run: |
+          node --input-type=module <<'NODE'
+          import {writeFileSync} from 'node:fs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          import {loadLongArchive,extendedReplay} from './automation/research/extended-history-replay.mjs';
+          const a=loadCompetitionArchive();if(a.duplicateIds)throw Error('BASE_DUPLICATE');
+          const b=loadLongArchive(a.rows),r=extendedReplay(a.rows,b.rows);
+          if(!r.commonN||r.testRows.some(x=>r.fitIds.includes(x.id)))throw Error('REPLAY_FOLD');
+          const out={originalRows:a.rows.length,added:b.added.length,total:b.rows.length,archiveHash:b.sourceHash,stats:b.stats,replay:r};
+          writeFileSync('/tmp/extended-history.json',JSON.stringify(out,null,2));
+          const {fitIds,testRows,...replay}=r;console.log('EXTENDED_HISTORY_REVIEW '+JSON.stringify({...out,replay}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extended-history-research-only
+          path: /tmp/extended-history.json
+          retention-days: 7
