@@ -1,4 +1,5 @@
 import {captureFirstQuote,unifiedEvaluation,unifiedReport} from "./unified-lock.mjs";
+import {lockElo,evaluateElo,eloReport} from "./poisson-elo-prospective.mjs";
 import {lockPoisson,evaluatePoisson,poissonReport} from "./poisson120-prospective.mjs";
 // Separate pregame market-evidence research. This is NOT the existing PRE engine.
 // Never backfill past kickoff, never use final scores as pregame features.
@@ -256,12 +257,15 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
  const poisson=state.sportFocus?.version===1?lockPoisson(fixtures,currentMarkets,collectionRecords,state.poisson120StartedAt,now,observedAt,prospective.activation):{activation:state.poisson120StartedAt,locked:0};
  const poissonChanged=state.sportFocus?.version===1?evaluatePoisson(fixtures,collectionRecords,now):0;
  const poissonDeadlineChanged=JSON.stringify(poissonReport({...state,fixtures,poisson120StartedAt:poisson.activation},now).deadline??null)!==JSON.stringify(poissonReport(state,state.updatedAt??now).deadline??null);
- const stats={poissonLocked:poisson.locked,poissonChanged,poissonDeadlineChanged,unifiedLocked:first.locked,unifiedChanged,unifiedDeadlineChanged,competitionEvaluationChanged,compDeadlineChanged,competitionLocked:comp.locked,competitionActivated:comp.activated,reserveDeadlineChanged,reserveLocked:reserve.locked,reserveActivated:reserve.activated,prospectiveLocked:prospective.locked,prospectiveActivated:prospective.activated,prospectiveDeadlineChanged,specificActivated,specificLocked,specificDeadlineChanged,total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
+ const elo=state.sportFocus?.version===1?lockElo(fixtures,currentMarkets,collectionRecords,state.poissonEloStartedAt,now,observedAt):{activation:state.poissonEloStartedAt,locked:0};
+ const eloChanged=state.sportFocus?.version===1?evaluateElo(fixtures,collectionRecords,now):0;
+ const eloDeadlineChanged=JSON.stringify(eloReport({...state,fixtures,poissonEloStartedAt:elo.activation},now).deadline??null)!==JSON.stringify(eloReport(state,state.updatedAt??now).deadline??null);
+ const stats={eloLocked:elo.locked,eloChanged,eloDeadlineChanged,poissonLocked:poisson.locked,poissonChanged,poissonDeadlineChanged,unifiedLocked:first.locked,unifiedChanged,unifiedDeadlineChanged,competitionEvaluationChanged,compDeadlineChanged,competitionLocked:comp.locked,competitionActivated:comp.activated,reserveDeadlineChanged,reserveLocked:reserve.locked,reserveActivated:reserve.activated,prospectiveLocked:prospective.locked,prospectiveActivated:prospective.activated,prospectiveDeadlineChanged,specificActivated,specificLocked,specificDeadlineChanged,total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
    observed:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.top1).length,
    researchTop1:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.stage==="RESEARCH_TOP1").length,
    verified:fixtures.filter(f=>f.truth&&!f.truth.untrained).length,
    pilotMilestone:startedAt!==null&&(!priorPilot||priorPilot.lastReportedWeek!==milestone)};
- return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt,specificStartedAt,prospectiveV6StartedAt:prospective.activation,reserveV1StartedAt:reserve.activation,competitionV1StartedAt:comp.activation,unifiedStartedAt:first.activation,poisson120StartedAt:poisson.activation},stats};
+ return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt,specificStartedAt,prospectiveV6StartedAt:prospective.activation,reserveV1StartedAt:reserve.activation,competitionV1StartedAt:comp.activation,unifiedStartedAt:first.activation,poisson120StartedAt:poisson.activation,poissonEloStartedAt:elo.activation},stats};
 }
 export function publicEvidence(state,now=Date.now()){
  const upcoming=withoutNba(state?.fixtures).filter(f=>f.startMs>now&&f.startMs<now+7*DAY)
@@ -290,6 +294,7 @@ export function publicEvidence(state,now=Date.now()){
    competitionAccuracy:competitionReport(state,now),
    unifiedAccuracy:unifiedReport(state,now),
    poisson120Accuracy:poissonReport(state,now),
+    poissonEloAccuracy:eloReport(state,now),
    counts:{future:upcoming.length,observed:upcoming.filter(r=>r.lastEvidence?.top1).length,
      researchTop1:upcoming.filter(r=>r.lastEvidence?.stage==="RESEARCH_TOP1").length,
      insufficient:upcoming.filter(r=>r.lastEvidence?.stage!=="RESEARCH_TOP1").length},records:rows};
