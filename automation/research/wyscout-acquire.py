@@ -9,6 +9,7 @@ ROOT = pathlib.Path(sys.argv[1])
 ROOT.mkdir(parents=True, exist_ok=True)
 FILES = {"matches.zip": 14464622, "events.zip": 14464685, "players.json": 15073721, "teams.json": 15073697}
 LEAGUES = {"France": "fra.1", "England": "eng.1", "Spain": "esp.1", "Italy": "ita.1", "Germany": "ger.1"}
+EXPECTED = {"matches.zip":"c8f92bb7533e5c127e043cee764c991b5c25b4f5e70a65be931baae0b1765ce9","events.zip":"877e015b716ffdeea18f04418e3f24fed307ed03c37ff305cabe1f47c4822a45","players.json":"877a111cb1005b73df5645e9338bd74fb4b496bace2fbc545a72abb3b73efa2e","teams.json":"9f7a4a3b3d92c0be33f40613ad6e6eb4316c3b9771ec74c61a22c9b8ece23a4d"}
 manifest = {"source": "https://figshare.com/collections/Soccer_match_event_dataset/4415000",
             "citation": "Pappalardo, Luca; Massucco, Emanuele (2019): Soccer match event dataset. figshare.",
             "paper": "https://doi.org/10.1038/s41597-019-0247-7",
@@ -28,6 +29,7 @@ for name, fid in FILES.items():
             if n > 600 * 1024 * 1024: raise ValueError("download exceeds limit")
             digest.update(b)
             out.write(b)
+    if digest.hexdigest()!=EXPECTED[name]: raise ValueError("source checksum changed "+name)
     manifest["files"][name] = {"url":url,"sha256":digest.hexdigest(),"bytes":n}
     print("WYSCOUT_FILE", name, n, digest.hexdigest(), flush=True)
 
@@ -55,6 +57,7 @@ for country, league in LEAGUES.items():
         seen_events.add(e["id"])
         by_match[e["matchId"]].append(e)
     counters = collections.Counter()
+    goal_types = collections.Counter()
     league_rows = []
     for m in matches:
         mid = m["wyId"]
@@ -94,14 +97,19 @@ for country, league in LEAGUES.items():
             side="home" if e.get("teamId")==h["teamId"] else "away" if e.get("teamId")==a["teamId"] else None
             tags={x.get("id") for x in e.get("tags",[])}
             if side is None: valid=False;continue
-            if 102 in tags: score["away" if side=="home" else "home"]+=1
-            elif 101 in tags: score[side]+=1
+            # Goal tags may appear on the goalkeeper's event too; count only scoring actions.
+            shot=e.get("eventName")=="Shot" or e.get("subEventName") in ("Penalty","Free kick shot")
+            own=102 in tags and e.get("eventName") not in ("Save attempt","Goalkeeper leaving line")
+            goal=101 in tags and shot and not own
+            if 101 in tags or 102 in tags: goal_types[str(e.get("eventName"))+"/"+str(e.get("subEventName"))+"/"+("own" if 102 in tags else "goal")]+=1
+            if own: score["away" if side=="home" else "home"]+=1
+            elif goal: score[side]+=1
             pid=e.get("playerId")
             if not pid: counters["unassignedEvents"]+=1;continue
             p=pstats.get(pid)
-            if p is None or p["side"]!=side: valid=False;continue
+            if p is None or p["side"]!=side: counters["eventPlayerMismatch"]+=1;valid=False;continue
             p["shots"]+=int(e.get("eventName")=="Shot" or e.get("subEventName") in ("Penalty","Free kick shot"))
-            p["goals"]+=int(101 in tags and 102 not in tags)
+            p["goals"]+=int(goal)
             p["assists"]+=int(301 in tags)
             p["pass"]+=int(e.get("eventName")=="Pass")
             p["accurate"]+=int(e.get("eventName")=="Pass" and 1801 in tags)
@@ -125,7 +133,7 @@ for country, league in LEAGUES.items():
         else: counters["playerQuarantined"]+=1
         league_rows.append(r)
     if set(by_match)-{m["wyId"] for m in matches}: raise ValueError("orphan match events")
-    stats[league]={"sourceMatches":len(matches),"acceptedScores":len(league_rows),"events":len(events),**counters}
+    stats[league]={"sourceMatches":len(matches),"acceptedScores":len(league_rows),"events":len(events),"goalTagTypes":dict(goal_types),**counters}
     rows.extend(league_rows)
     print("WYSCOUT_LEAGUE",league,json.dumps(stats[league]),flush=True)
     del events,by_match,seen_events,matches
