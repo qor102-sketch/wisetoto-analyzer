@@ -7,7 +7,7 @@ const leagues={"프랑스 리그1":"fra.1","잉글랜드 프리미어리그":"en
 const norm=s=>String(s??"").normalize("NFKC").trim().toLowerCase().replace(/\s+/g," ");
 const id=x=>/^\d+$/.test(String(x??""));
 const num=x=>typeof x==="number"&&F(x)?x:typeof x==="string"&&/^\d+(\.\d+)?$/.test(x)?Number(x):null;
-const stat=(stats,names)=>{const x=stats?.find?.(s=>names.includes(String(s.name??s.abbreviation??"").toLowerCase()));return num(x?.value??x?.displayValue);};
+const stat=(stats,names)=>{const x=stats?.find?.(s=>names.includes(String(s.name??s.abbreviation??"").toLowerCase()));const v=num(x?.value??x?.displayValue);return v!==null&&v>=0?v:null;};
 // Provider clock labels are not exact elapsed time. Never label a 90-minute proxy as actual minutes.
 export function clockMinute(v){const m=String(v??"").trim().match(/^(\d{1,3})(?:\+(\d{1,2}))?['’]?$/);if(!m)return null;const n=Number(m[1])+Number(m[2]??0);return n<=130?n:null;}
 export function substitutionEvidence(x){
@@ -59,7 +59,7 @@ export function parseSummary(p,r,observedAt){
 export function priorPlayerFeatures(matches,teamId,t){
  const rows=matches.filter(r=>r.reason==="VERIFIED"&&F(r.observedAt)&&r.observedAt<=t&&r.startMs+2*D<=t&&r.startMs>=t-90*D&&r.players.some(p=>p.teamId===teamId)).sort((a,b)=>b.startMs-a.startMs).slice(0,5);
  if(new Set(rows.map(r=>r.event)).size!==rows.length)return null;
- const m=new Map();for(const r of rows)for(const p of r.players.filter(p=>p.teamId===teamId)){const a=m.get(p.playerId)??{playerId:p.playerId,starts:0,knownMinutes:0,minutes:0,goals:0,assists:0,knownAttackingGames:0,knownTackleGames:0,tackles:0};a.starts+=Number(p.starter);if(F(p.minutes)){a.knownMinutes++;a.minutes+=p.minutes;}if(F(p.goals)&&F(p.assists)){a.knownAttackingGames++;a.goals+=p.goals;a.assists+=p.assists;}if(F(p.tackles)){a.knownTackleGames++;a.tackles+=p.tackles;}m.set(p.playerId,a);}
+ const m=new Map();for(const r of rows)for(const p of r.players.filter(p=>p.teamId===teamId)){const a=m.get(p.playerId)??{playerId:p.playerId,starts:0,knownMinutes:0,minutes:0,goals:0,assists:0,knownAttackingGames:0,knownTackleGames:0,tackles:0,knownProxyGames:0,proxyMinutes:0,knownShotGames:0,shots:0,knownSaveGames:0,saves:0};a.starts+=Number(p.starter);if(F(p.minutes)){a.knownMinutes++;a.minutes+=p.minutes;}if(r.scoreConsistent&&F(p.goals)&&F(p.assists)){a.knownAttackingGames++;a.goals+=p.goals;a.assists+=p.assists;}if(F(p.regulationMinutesProxy)){a.knownProxyGames++;a.proxyMinutes+=p.regulationMinutesProxy;}if(F(p.shots)){a.knownShotGames++;a.shots+=p.shots;}if(F(p.saves)){a.knownSaveGames++;a.saves+=p.saves;}if(F(p.tackles)){a.knownTackleGames++;a.tackles+=p.tackles;}m.set(p.playerId,a);}
  return {matches:rows.length,players:[...m.values()],notAnInjuryReport:true,observedTimeRequired:true};
 }
 export async function probe(records,now,{fetchFn=fetch,limit=24}={}){
