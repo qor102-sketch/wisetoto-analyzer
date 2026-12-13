@@ -1,0 +1,64 @@
+name: Wyscout rolling selection and source audit
+on:
+  pull_request:
+    branches: [main, research/wyscout-season-player-v1]
+permissions:
+  contents: read
+concurrency:
+  group: wyscout-rolling-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/wyscout-rolling-selection-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Acquire hash-pinned licensed history and audit exclusions
+        run: python3 automation/research/wyscout-acquire.py /tmp/wyscout
+      - name: Nested chronological selection and coverage
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {rolling} from './automation/research/wyscout-rolling-selection.mjs';
+          const m=JSON.parse(readFileSync('/tmp/wyscout/manifest.json')),rows=JSON.parse(readFileSync('/tmp/wyscout/domestic-compact.json')),r=rolling(rows);
+          const out={archiveRows:rows.length,playerMatches:rows.filter(x=>x.players).length,leagueStats:m.leagueStats,rolling:r};
+          writeFileSync('/tmp/wyscout/rolling.json',JSON.stringify(out,null,2));console.log('WYSCOUT_ROLLING '+JSON.stringify(out));
+          NODE
+      - name: Restore immutable actual state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Read-only latest player source and paired market audit
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {probe} from './automation/research/player-identity-minutes.mjs';
+          import {auditLive} from './automation/research/venue-player-audit.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),s=JSON.parse(readFileSync('/tmp/research.json')),now=Date.now(),before=JSON.stringify([l,s]);
+          if(l.schema!=='wisetoto-collect-first-v1'||s.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,live:auditLive(s,l.records,now),playerSource:await probe(l.records,now,{limit:24})};
+          if(before!==JSON.stringify([l,s]))throw Error('STATE_MUTATED');
+          writeFileSync('/tmp/wyscout/current-audit.json',JSON.stringify(out,null,2));console.log('CURRENT_PLAYER_AUDIT '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wyscout-rolling-research-only
+          path: |
+            /tmp/wyscout/manifest.json
+            /tmp/wyscout/domestic-compact.json
+            /tmp/wyscout/rolling.json
+            /tmp/wyscout/current-audit.json
+          retention-days: 7
