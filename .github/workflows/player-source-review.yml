@@ -1,0 +1,47 @@
+name: Player identity and minutes source review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: player-source-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/player-identity-minutes-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Regression tests
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore actual immutable ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Bounded source schema review and aggregate only
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {probe} from './automation/research/player-identity-minutes.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),now=Date.now(),before=JSON.stringify(l);
+          if(l.schema!=='wisetoto-collect-first-v1')throw Error('SCHEMA');
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,...await probe(l.records,now)};
+          if(before!==JSON.stringify(l))throw Error('STATE_MUTATED');
+          writeFileSync('/tmp/player-source-review.json',JSON.stringify(out,null,2));console.log('PLAYER_SOURCE_REVIEW '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-source-aggregate-review
+          path: /tmp/player-source-review.json
+          retention-days: 7
