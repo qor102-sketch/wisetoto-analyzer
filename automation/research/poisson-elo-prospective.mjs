@@ -20,7 +20,7 @@ export function lockElo(fixtures,markets,records,previous,now,asOf,{archive:prov
  if(![now,asOf].every(F)||asOf>now||now-asOf>5*M)return {activation,locked};
  const due=fixtures.filter(f=>scope(f)&&!f.truth&&[f.startMs,f.firstSeenAt].every(F)&&f.firstSeenAt<=asOf&&f.startMs-now>=65*M&&f.startMs-now<=180*M&&quote(markets.get(f.id)));
  if(!due.length)return {activation,locked};
- if(!F(activation))activation=now;
+ if(!F(activation))activation=asOf;
  if(asOf<activation||now>=activation+28*D)return {activation,locked};
  const base=provided??(archive??=loadCompetitionArchive());
  if(base.duplicateIds)throw Error("ELO_ARCHIVE_DUPLICATES");
@@ -32,7 +32,7 @@ export function lockElo(fixtures,markets,records,previous,now,asOf,{archive:prov
   const p=m.reason==="MODELED"?predict({id:null,competition:m.competition,home:m.homeId,away:m.awayId,startMs:f.startMs},h.archive.rows,asOf,{simulated:false}):null;
   const modeled=validProb(p?.p120)&&validProb(p?.elo),poisson=modeled?p.p120:null,elo=modeled?p.elo:null;
   const hybrid=modeled?blend(poisson,elo,.5):null;
-  const v=f.poisson120V1?.standard??f.poisson120V1?.early;
+  const v=[f.poisson120V1?.standard,f.poisson120V1?.early].find(z=>z?.asOf===asOf&&z.lockedAt===now);
   const same=v?.asOf===asOf&&v.lockedAt===now&&validProb(v.market)&&Object.keys(market).every(k=>Math.abs(v.market[k]-market[k])<1e-8);
   const history=h.added.filter(r=>r.competition===m.competition).sort((a,b)=>a.id.localeCompare(b.id));
   f.poissonEloV1={version:V,asOf,lockedAt:now,market,poisson,elo,hybrid,elo25:modeled?blend(poisson,elo,.25):null,elo75:modeled?blend(poisson,elo,.75):null,mix10:modeled?blend(market,hybrid,.1):null,mix20:modeled?blend(market,hybrid,.2):null,v5:same&&validProb(v.v5)?v.v5:null,reason:modeled?"MODELED":m.reason,archiveHash:base.sourceHash,ledgerHash:createHash("sha256").update(JSON.stringify(history)).digest("hex"),ledgerRows:history.length,dataPolicy:"CC0_PLUS_VERIFIED_LEDGER_V1",officialChanged:false};
