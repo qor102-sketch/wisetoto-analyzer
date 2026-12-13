@@ -1,0 +1,42 @@
+name: Wyscout season player research
+on:
+  pull_request:
+    branches: [main, research/player-depth-impact-v1]
+permissions:
+  contents: read
+concurrency:
+  group: wyscout-season-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/wyscout-season-player-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: All regression tests
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Acquire original licensed data and compact features
+        run: python3 automation/research/wyscout-acquire.py /tmp/wyscout
+      - name: Chronological historical simulation
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {replay} from './automation/research/wyscout-season-replay.mjs';
+          const m=JSON.parse(readFileSync('/tmp/wyscout/manifest.json')),rows=JSON.parse(readFileSync('/tmp/wyscout/domestic-compact.json')),r=replay(rows);
+          const out={archiveRows:rows.length,playerMatches:rows.filter(x=>x.players).length,uniqueAppearingPlayers:new Set(rows.flatMap(x=>(x.players??[]).map(p=>p.id))).size,replay:r};
+          writeFileSync('/tmp/wyscout/replay.json',JSON.stringify(out,null,2));console.log('WYSCOUT_REPLAY '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wyscout-licensed-domestic-compact
+          path: |
+            /tmp/wyscout/manifest.json
+            /tmp/wyscout/domestic-compact.json
+            /tmp/wyscout/replay.json
+          retention-days: 7
