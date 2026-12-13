@@ -10,7 +10,9 @@ const key=f=>fixtureKey({sport:f.sport,home:f.home,away:f.away,gameDateMs:f.star
 export function lineupProof(r,t){
  const l=r?.lineup;
  if(!F(t)||!F(r?.startMs)||l?.status!=="CONFIRMED"||!F(l.capturedAt)||l.capturedAt>t||l.capturedAt>=r.startMs||!l.gameId||l.source!=="ESPN_MATCH_SUMMARY")return null;
- if(!retainedIdentity(r,t).some(p=>p.provider==="ESPN"&&p.id===String(l.gameId)))return null;
+ // Exclude lineup-derived identity itself; require separate exact evidence.
+ const proof=retainedIdentity({...r,lineup:null},t).filter(p=>p.provider==="ESPN");
+ if(!proof.length||proof.some(p=>p.id!==String(l.gameId)))return null;
  const names=g=>Array.isArray(g)&&g.length===11&&g.every(x=>typeof x==="string"&&norm(x))&&new Set(g.map(norm)).size===11?g.map(norm):null;
  const h=names(l.home),a=names(l.away);if(!h||!a||h.some(x=>a.includes(x)))return null;
  return {home:h,away:a,capturedAt:l.capturedAt,gameId:String(l.gameId)};
