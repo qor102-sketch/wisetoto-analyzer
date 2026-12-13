@@ -8,6 +8,27 @@ const norm=s=>String(s??"").normalize("NFKC").trim().toLowerCase().replace(/\s+/
 const id=x=>/^\d+$/.test(String(x??""));
 const num=x=>typeof x==="number"&&F(x)?x:typeof x==="string"&&/^\d+(\.\d+)?$/.test(x)?Number(x):null;
 const stat=(stats,names)=>{const x=stats?.find?.(s=>names.includes(String(s.name??s.abbreviation??"").toLowerCase()));return num(x?.value??x?.displayValue);};
+// Provider clock labels are not exact elapsed time. Never label a 90-minute proxy as actual minutes.
+export function clockMinute(v){const m=String(v??"").trim().match(/^(\d{1,3})(?:\+(\d{1,2}))?['’]?$/);if(!m)return null;const n=Number(m[1])+Number(m[2]??0);return n<=130?n:null;}
+export function substitutionEvidence(x){
+ const flag=v=>typeof v==="boolean"?v:typeof v?.didSub==="boolean"?v.didSub:null;
+ const a=flag(x.subbedIn),b=flag(x.subbedOut);
+ const plays=(Array.isArray(x.plays)?x.plays:[]).filter(p=>p.substitution===true).map(p=>clockMinute(p.clock?.displayValue)).filter(F);
+ const direct=v=>clockMinute(v?.clock?.displayValue),inClock=direct(x.subbedIn),outClock=direct(x.subbedOut);
+ let enter=a===true?inClock:null,exit=b===true?outClock:null;
+ if(a===true&&b===false&&enter===null&&plays.length===1)enter=plays[0];
+ if(b===true&&a===false&&exit===null&&plays.length===1)exit=plays[0];
+ if(a===true&&b===true&&plays.length===2&&plays[0]<=plays[1]){enter??=plays[0];exit??=plays[1];}
+ if(x.starter===true&&a===true||enter!==null&&exit!==null&&exit<enter)return {enter:null,exit:null,regulationMinutesProxy:null};
+ const red=stat(x.stats,["redcards"]),appeared=stat(x.stats,["appearances"]);
+ let proxy=null;
+ // Explicit substitution flags and participation; red cards must be known zero.
+ if(red===0&&a!==null&&b!==null&&appeared===1&&(x.starter===true||a===true)){
+  const start=x.starter===true?0:enter,end=b===true?exit:90;
+  if(start!==null&&end!==null&&end>=start)proxy=Math.max(0,Math.min(90,end)-Math.min(90,start));
+ }
+ return {enter,exit,regulationMinutesProxy:proxy};
+}
 export function parseSummary(p,r,observedAt){
  const league=leagues[r.league],event=String(r.finalProviderGameId??"");
  if(!league||!id(event)||!F(observedAt)||!finalProof(r,observedAt)||r.resultSource!=="ESPN")return {reason:"FINAL_UNCONFIRMED"};
@@ -27,11 +48,13 @@ export function parseSummary(p,r,observedAt){
   if(names.length!==11||new Set(names).size!==11||!xi[side].every(x=>names.includes(x)))return {reason:"STARTER_NAME_MISMATCH"};
   for(const x of g[0].roster){
    const a=x.athlete,playerId=String(a?.id??"");if(!id(playerId)||seen.has(playerId))return {reason:"PLAYER_ID_UNCONFIRMED"};seen.add(playerId);
-   const minutes=stat(x.stats,["minutes","minutesplayed","min"]),goals=stat(x.stats,["goals","g"]),assists=stat(x.stats,["assists","a"]),shots=stat(x.stats,["totalshots","shots","sh"]),tackles=stat(x.stats,["tackles","totaltackles"]);
-   output.push({playerId,teamId:String(team.team.id),side,starter:x.starter===true,minutes:minutes!==null&&minutes>=0&&minutes<=130?minutes:null,goals,assists,shots,tackles});
+   const minutes=stat(x.stats,["minutes","minutesplayed","min"]),goals=stat(x.stats,["totalgoals","goals","g"]),assists=stat(x.stats,["goalassists","assists","a"]),shots=stat(x.stats,["totalshots","shots","sh"]),tackles=stat(x.stats,["tackles","totaltackles"]);
+   const subs=substitutionEvidence(x),saves=stat(x.stats,["saves"]),goalsConceded=stat(x.stats,["goalsconceded"]),shotsFaced=stat(x.stats,["shotsfaced"]),shotsOnTarget=stat(x.stats,["shotsontarget"]),ownGoals=stat(x.stats,["owngoals"]);
+   output.push({playerId,teamId:String(team.team.id),side,starter:x.starter===true,minutes:minutes!==null&&minutes>=0&&minutes<=130?minutes:null,...subs,goals,assists,shots,tackles,saves,goalsConceded,shotsFaced,shotsOnTarget,ownGoals});
   }
  }
- return {reason:"VERIFIED",event,league,startMs:r.startMs,observedAt,players:output,source:"ESPN_SUMMARY_REVIEW_ONLY"};
+ const scoreConsistent=["home","away"].every(side=>{const a=output.filter(p=>p.side===side),b=output.filter(p=>p.side!==side);return a.every(p=>F(p.goals))&&b.every(p=>F(p.ownGoals))&&a.reduce((s,p)=>s+p.goals,0)+b.reduce((s,p)=>s+p.ownGoals,0)===(side==="home"?r.final.homeScore:r.final.awayScore);});
+ return {reason:"VERIFIED",event,league,startMs:r.startMs,observedAt,players:output,scoreConsistent,source:"ESPN_SUMMARY_REVIEW_ONLY"};
 }
 export function priorPlayerFeatures(matches,teamId,t){
  const rows=matches.filter(r=>r.reason==="VERIFIED"&&F(r.observedAt)&&r.observedAt<=t&&r.startMs+2*D<=t&&r.startMs>=t-90*D&&r.players.some(p=>p.teamId===teamId)).sort((a,b)=>b.startMs-a.startMs).slice(0,5);
@@ -41,7 +64,7 @@ export function priorPlayerFeatures(matches,teamId,t){
 }
 export async function probe(records,now,{fetchFn=fetch,limit=24}={}){
  const ix=identityAudit(records,now),g=records.filter(r=>r.sport==="축구"&&leagues[r.league]&&r.resultSource==="ESPN"&&r.startMs+2*D<=now&&r.startMs>=now-90*D&&!ix.blocked.has(r.key)&&finalProof(r,now)&&lineupProof(r,now)).sort((a,b)=>b.startMs-a.startMs);
- const seen=new Set(),targets=[...g.filter(r=>leagues[r.league]==="fra.1").slice(0,12),...g.filter(r=>leagues[r.league]!=="fra.1").slice(0,12)].filter(r=>{const k=r.finalProviderGameId;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,limit);
+ const seen=new Set(),targets=[...g.filter(r=>leagues[r.league]==="fra.1").slice(0,Math.ceil(limit/2)),...g.filter(r=>leagues[r.league]!=="fra.1").slice(0,Math.floor(limit/2))].filter(r=>{const k=r.finalProviderGameId;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,limit);
  const results=[],schema={rosterKeys:{},statNames:{},boxPlayerGroups:{},subClockRows:0,explicitMinutesKeys:{}};const add=(g,k)=>g[k]=(g[k]??0)+1;for(const r of targets){
   const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+leagues[r.league]+"/summary?event="+encodeURIComponent(r.finalProviderGameId);
   try{const res=await fetchFn(url,{signal:AbortSignal.timeout(10000),cache:"no-store"});if(!res.ok){results.push({reason:"HTTP_"+res.status});continue;}const p=await res.json(),parsed=parseSummary(p,r,Date.now());results.push(parsed);
@@ -56,5 +79,5 @@ export async function probe(records,now,{fetchFn=fetch,limit=24}={}){
  }}catch(e){results.push({reason:"FETCH_OR_PARSE_ERROR"});}
  }
  const accepted=results.filter(r=>r.reason==="VERIFIED"),players=accepted.flatMap(r=>r.players),reasons={};for(const r of results)reasons[r.reason]=(reasons[r.reason]??0)+1;
- return {requested:targets.length,accepted:accepted.length,reasons,schema,playerRows:players.length,uniquePlayers:new Set(players.map(p=>p.playerId)).size,starters:players.filter(p=>p.starter).length,minutesRows:players.filter(p=>F(p.minutes)).length,goalsAssistsRows:players.filter(p=>F(p.goals)&&F(p.assists)).length,tackleRows:players.filter(p=>F(p.tackles)).length,france:accepted.filter(r=>r.league==="fra.1").length,teamFeatures:[...new Set(players.map(p=>p.teamId))].map(id=>priorPlayerFeatures(accepted,id,Date.now())).filter(Boolean).map(x=>({matches:x.matches,players:x.players.length})),injuryFeedVerified:false,expectedLineupFeedVerified:false,actualPastAvailabilityProven:false,permanentExternalDataStorage:false,newLocks:0,officialChanged:false};
+ return {requested:targets.length,accepted:accepted.length,reasons,schema,playerRows:players.length,uniquePlayers:new Set(players.map(p=>p.playerId)).size,starters:players.filter(p=>p.starter).length,minutesRows:players.filter(p=>F(p.minutes)).length,goalsAssistsRows:players.filter(p=>F(p.goals)&&F(p.assists)).length,tackleRows:players.filter(p=>F(p.tackles)).length,scoreConsistentMatches:accepted.filter(r=>r.scoreConsistent).length,scoreConsistentAttackRows:accepted.filter(r=>r.scoreConsistent).flatMap(r=>r.players).filter(p=>F(p.goals)&&F(p.assists)).length,subClockRows:players.filter(p=>F(p.enter)||F(p.exit)).length,regulationMinutesProxyRows:players.filter(p=>F(p.regulationMinutesProxy)).length,shotsOnTargetRows:players.filter(p=>F(p.shotsOnTarget)).length,savesRows:players.filter(p=>F(p.saves)).length,goalsConcededRows:players.filter(p=>F(p.goalsConceded)).length,shotsFacedRows:players.filter(p=>F(p.shotsFaced)).length,france:accepted.filter(r=>r.league==="fra.1").length,teamFeatures:[...new Set(players.map(p=>p.teamId))].map(id=>priorPlayerFeatures(accepted,id,Date.now())).filter(Boolean).map(x=>({matches:x.matches,players:x.players.length})),injuryFeedVerified:false,expectedLineupFeedVerified:false,actualPastAvailabilityProven:false,permanentExternalDataStorage:false,newLocks:0,officialChanged:false};
 }
