@@ -29,7 +29,7 @@ test("reject late, stale, past, duplicate, future activation and wrong sport",()
  assert.equal(lock([structuredClone(f)],undefined,now,now-6*M).locked,0);
  assert.equal(lock([structuredClone(f)],now+M).locked,0);
  assert.equal(lock([{...f,sport:"야구"}],undefined).locked,0);
- assert.equal(lock([structuredClone(f),structuredClone(f)],undefined).locked,0);
+ assert.deepEqual(lock([structuredClone(f),structuredClone(f)],undefined),{activation:undefined,locked:0});
  assert.equal(lock([structuredClone(f)],now-29*D).locked,0);
  assert.equal(lock([{...f,firstSeenAt:now}],undefined,now,now-M).locked,0);
 });
