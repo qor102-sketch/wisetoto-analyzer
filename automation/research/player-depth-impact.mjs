@@ -47,14 +47,16 @@ export function teamFeatures(matches,team,t,{simulated=false}={}){
 }
 export function replayPlayer(matches,records){
  const base=loadCompetitionArchive(),extended=loadLongArchive(base.rows),archive={...base,rows:extended.rows},rows=[],skips={};const skip=k=>skips[k]=(skips[k]??0)+1;
- for(const r of matches.sort((a,b)=>a.startMs-b.startMs||a.event.localeCompare(b.event))){
+ for(const r of [...matches].sort((a,b)=>a.startMs-b.startMs||a.event.localeCompare(b.event))){
   const t=r.startMs-65*M,league=r.league,h=base.resolve(r.homeLabel),a=base.resolve(r.awayLabel);
   if(!h||!a||h===a){skip("TEAM_LINK");continue;}
-  const hist=recentHistory(archive,records,t).archive.rows,q=predict({id:null,competition:league,home:h,away:a,startMs:r.startMs},hist,t,{simulated:true});
+  const latest=Math.max(0,...archive.rows.filter(x=>x.competition===league).map(x=>Math.floor(x.startMs/D)));
+  const added=recentHistory(archive,records,t).added.filter(x=>x.competition===league&&Math.floor(x.startMs/D)>latest);
+  const hist=[...archive.rows,...added],q=predict({id:null,competition:league,home:h,away:a,startMs:r.startMs},hist,t,{simulated:true});
   if(!validProb(q?.p120)){skip("SCORE_BASELINE");continue;}
   const g=matches.filter(x=>x.league===league),H=teamFeatures(g,r.home,t,{simulated:true}),A=teamFeatures(g,r.away,t,{simulated:true});
   if(!H||!A){skip("FIVE_PRIOR_MATCHES");continue;}
-  const leaguePrior=prior(g.filter(x=>x.scoreConsistent),t,true);
+  const leaguePrior=prior(g.filter(x=>x.scoreConsistent&&x.players.every(p=>F(p.shotsOnTarget))),t,true);
   if(leaguePrior.length<20){skip("LEAGUE_SAMPLE");continue;}
   const mean=leaguePrior.reduce((s,x)=>s+x.players.reduce((z,p)=>z+(p.shotsOnTarget??0),0),0)/(2*leaguePrior.length);
   if(mean<=0){skip("SHOT_BASE");continue;}
