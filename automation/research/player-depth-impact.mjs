@@ -17,10 +17,24 @@ export function selectDepth(records,now,limit=96){
  if(!F(now)||!Number.isInteger(limit)||limit<1||limit>96)throw Error("LIMIT");
  const ix=identityAudit(records,now),keys=group(records,r=>r.key),ids=group(records.filter(r=>r.finalProviderGameId&&r.resultSource==="ESPN"),r=>String(r.finalProviderGameId));
  const g=records.filter(r=>r.sport==="축구"&&leagues[r.league]&&r.resultSource==="ESPN"&&F(r.startMs)&&r.startMs+2*D<=now&&r.startMs>=now-90*D&&r.key===key(r)&&keys.get(r.key)?.length===1&&ids.get(String(r.finalProviderGameId))?.length===1&&!ix.blocked.has(r.key)&&finalProof(r,now)&&lineupProof(r,now)).sort((a,b)=>b.startMs-a.startMs||a.key.localeCompare(b.key));
- // Prefer contiguous recent French league history, not winners or high scoring matches.
- const france=g.filter(r=>leagues[r.league]==="fra.1"),other=g.filter(r=>leagues[r.league]!=="fra.1");
- const a=france.slice(0,Math.ceil(limit*.75)),b=other.slice(0,limit-a.length);
- return {targets:[...a,...b],eligible:g.length,franceEligible:france.length};
+ // Select complete history packs on fixture identity/timestamps only, never outcomes.
+ const france=g.filter(r=>leagues[r.league]==="fra.1"),teamKey=(r,n)=>JSON.stringify([r.league,norm(n)]),byTeam=new Map();
+ for(const r of g)for(const n of [r.home,r.away]){const k=teamKey(r,n),v=byTeam.get(k)??[];v.push(r);byTeam.set(k,v);}
+ const packs=[];for(const r of g){const t=r.startMs-65*M,h=byTeam.get(teamKey(r,r.home)).filter(x=>x.startMs+2*D<=t&&x.verifiedAt<=t).slice(0,5),a=byTeam.get(teamKey(r,r.away)).filter(x=>x.startMs+2*D<=t&&x.verifiedAt<=t).slice(0,5);if(h.length===5&&a.length===5)packs.push({target:r,rows:[...new Map([r,...h,...a].map(x=>[x.key,x])).values()]});}
+ const chosen=new Map(),add=rows=>{for(const r of rows)if(chosen.size<limit)chosen.set(r.key,r);};
+ // Retain up to a third of the budget for Ligue 1; complete packs take precedence thereafter.
+ add(france.slice(0,Math.ceil(limit/3)));
+ let remaining=[...packs];
+ while(remaining.length&&chosen.size<limit){
+  const cost=p=>p.rows.filter(r=>!chosen.has(r.key)).length;
+  remaining.sort((a,b)=>cost(a)-cost(b)||Number(b.target.league==="프랑스 리그1")-Number(a.target.league==="프랑스 리그1")||b.target.startMs-a.target.startMs||a.target.key.localeCompare(b.target.key));
+  const p=remaining.shift();if(cost(p)+chosen.size<=limit)add(p.rows);else break;
+ }
+ // Complete five-match team histories before filling spare slots.
+ const teamPacks=[...byTeam.values()].filter(v=>v.length>=5).map(v=>v.slice(0,5));
+ while(chosen.size<limit&&teamPacks.length){teamPacks.sort((a,b)=>a.filter(x=>!chosen.has(x.key)).length-b.filter(x=>!chosen.has(x.key)).length||b[0].startMs-a[0].startMs||a[0].key.localeCompare(b[0].key));const p=teamPacks.shift();if(p.filter(x=>!chosen.has(x.key)).length+chosen.size<=limit)add(p);else break;}
+ add(g);
+ return {targets:[...chosen.values()],eligible:g.length,franceEligible:france.length,eligibleTeamsAtLeast5:[...byTeam.values()].filter(v=>v.length>=5).length,eligibleCompletePacks:packs.length,selectedCompletePacks:packs.filter(p=>p.rows.every(r=>chosen.has(r.key))).length};
 }
 const prior=(g,t,simulated)=>g.filter(r=>r.startMs+2*D<=t&&r.verifiedAt<=t&&(simulated||r.observedAt<=t));
 export function teamFeatures(matches,team,t,{simulated=false}={}){
@@ -83,5 +97,5 @@ export async function depthProbe(records,now,{fetchFn=fetch,limit=96}={}){
  }
  const g=accepted.filter(r=>r.scoreConsistent),teams=new Set(g.flatMap(r=>[r.home,r.away])),at=Date.now(),depth=[...teams].map(team=>g.filter(r=>r.home===team||r.away===team).length),players=accepted.flatMap(r=>r.players);
  const eligible=[...teams].filter(team=>teamFeatures(g,team,at));
- return {requested,planned:s.targets.length,eligible:s.eligible,franceEligible:s.franceEligible,accepted:accepted.length,scoreConsistent:g.length,france:g.filter(r=>r.league==="fra.1").length,reasons,playerRows:players.length,uniquePlayers:new Set(players.map(p=>p.playerId)).size,explicitMinutes:players.filter(p=>F(p.minutes)).length,proxyMinutes:players.filter(p=>F(p.regulationMinutesProxy)).length,subClockRows:players.filter(p=>F(p.enter)||F(p.exit)).length,attackRows:g.flatMap(r=>r.players).filter(p=>F(p.goals)&&F(p.assists)&&F(p.shotsOnTarget)).length,tackleRows:players.filter(p=>F(p.tackles)).length,teams:teams.size,teamsAtLeast3:depth.filter(n=>n>=3).length,teamsAtLeast5:depth.filter(n=>n>=5).length,featureReadyTeams:eligible.length,franceFeatureReadyTeams:eligible.filter(x=>JSON.parse(x)[0]==="fra.1").length,replay:replayPlayer(g,records),permanentExternalStorage:false,actualNewLocks:0};
+ return {requested,planned:s.targets.length,eligible:s.eligible,franceEligible:s.franceEligible,eligibleTeamsAtLeast5:s.eligibleTeamsAtLeast5,eligibleCompletePacks:s.eligibleCompletePacks,selectedCompletePacks:s.selectedCompletePacks,accepted:accepted.length,scoreConsistent:g.length,france:g.filter(r=>r.league==="fra.1").length,reasons,playerRows:players.length,uniquePlayers:new Set(players.map(p=>p.playerId)).size,explicitMinutes:players.filter(p=>F(p.minutes)).length,proxyMinutes:players.filter(p=>F(p.regulationMinutesProxy)).length,subClockRows:players.filter(p=>F(p.enter)||F(p.exit)).length,attackRows:g.flatMap(r=>r.players).filter(p=>F(p.goals)&&F(p.assists)&&F(p.shotsOnTarget)).length,tackleRows:players.filter(p=>F(p.tackles)).length,teams:teams.size,teamsAtLeast3:depth.filter(n=>n>=3).length,teamsAtLeast5:depth.filter(n=>n>=5).length,featureReadyTeams:eligible.length,franceFeatureReadyTeams:eligible.filter(x=>JSON.parse(x)[0]==="fra.1").length,replay:replayPlayer(g,records),permanentExternalStorage:false,actualNewLocks:0};
 }
