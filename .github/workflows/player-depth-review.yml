@@ -2,6 +2,7 @@ name: Player depth and impact research
 on:
   pull_request:
     branches: [main, research/player-stats-continuity-v1]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 permissions:
   contents: read
 concurrency:
