@@ -42,10 +42,19 @@ export function priorPlayerFeatures(matches,teamId,t){
 export async function probe(records,now,{fetchFn=fetch,limit=24}={}){
  const ix=identityAudit(records,now),g=records.filter(r=>r.sport==="축구"&&leagues[r.league]&&r.resultSource==="ESPN"&&r.startMs+2*D<=now&&r.startMs>=now-90*D&&!ix.blocked.has(r.key)&&finalProof(r,now)&&lineupProof(r,now)).sort((a,b)=>b.startMs-a.startMs);
  const seen=new Set(),targets=[...g.filter(r=>leagues[r.league]==="fra.1").slice(0,12),...g.filter(r=>leagues[r.league]!=="fra.1").slice(0,12)].filter(r=>{const k=r.finalProviderGameId;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,limit);
- const results=[];for(const r of targets){
+ const results=[],schema={rosterKeys:{},statNames:{},boxPlayerGroups:{},subClockRows:0,explicitMinutesKeys:{}};const add=(g,k)=>g[k]=(g[k]??0)+1;for(const r of targets){
   const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+leagues[r.league]+"/summary?event="+encodeURIComponent(r.finalProviderGameId);
-  try{const res=await fetchFn(url,{signal:AbortSignal.timeout(10000),cache:"no-store"});if(!res.ok){results.push({reason:"HTTP_"+res.status});continue;}const p=await res.json();results.push(parseSummary(p,r,Date.now()));}catch(e){results.push({reason:"FETCH_OR_PARSE_ERROR"});}
+  try{const res=await fetchFn(url,{signal:AbortSignal.timeout(10000),cache:"no-store"});if(!res.ok){results.push({reason:"HTTP_"+res.status});continue;}const p=await res.json(),parsed=parseSummary(p,r,Date.now());results.push(parsed);
+ if(parsed.reason==="VERIFIED"){
+  for(const g of p.rosters??[])for(const x of g.roster??[]){
+   for(const k of Object.keys(x))add(schema.rosterKeys,k);
+   for(const z of Array.isArray(x.stats)?x.stats:[]){const name=String(z.name??z.abbreviation??"UNKNOWN");add(schema.statNames,name);}
+   for(const k of Object.keys(x).filter(k=>/minute|playingtime/i.test(k)))add(schema.explicitMinutesKeys,k);
+   if([x.subbedIn,x.subbedOut].some(v=>v?.didSub&&v.clock?.displayValue))schema.subClockRows++;
+  }
+  for(const g of p.boxscore?.players??[])for(const s of g.statistics??[])for(const k of s.names??s.keys??[])add(schema.boxPlayerGroups,String(k));
+ }}catch(e){results.push({reason:"FETCH_OR_PARSE_ERROR"});}
  }
  const accepted=results.filter(r=>r.reason==="VERIFIED"),players=accepted.flatMap(r=>r.players),reasons={};for(const r of results)reasons[r.reason]=(reasons[r.reason]??0)+1;
- return {requested:targets.length,accepted:accepted.length,reasons,playerRows:players.length,uniquePlayers:new Set(players.map(p=>p.playerId)).size,starters:players.filter(p=>p.starter).length,minutesRows:players.filter(p=>F(p.minutes)).length,goalsAssistsRows:players.filter(p=>F(p.goals)&&F(p.assists)).length,tackleRows:players.filter(p=>F(p.tackles)).length,france:accepted.filter(r=>r.league==="fra.1").length,teamFeatures:[...new Set(players.map(p=>p.teamId))].map(id=>priorPlayerFeatures(accepted,id,Date.now())).filter(Boolean).map(x=>({matches:x.matches,players:x.players.length})),injuryFeedVerified:false,expectedLineupFeedVerified:false,actualPastAvailabilityProven:false,permanentExternalDataStorage:false,newLocks:0,officialChanged:false};
+ return {requested:targets.length,accepted:accepted.length,reasons,schema,playerRows:players.length,uniquePlayers:new Set(players.map(p=>p.playerId)).size,starters:players.filter(p=>p.starter).length,minutesRows:players.filter(p=>F(p.minutes)).length,goalsAssistsRows:players.filter(p=>F(p.goals)&&F(p.assists)).length,tackleRows:players.filter(p=>F(p.tackles)).length,france:accepted.filter(r=>r.league==="fra.1").length,teamFeatures:[...new Set(players.map(p=>p.teamId))].map(id=>priorPlayerFeatures(accepted,id,Date.now())).filter(Boolean).map(x=>({matches:x.matches,players:x.players.length})),injuryFeedVerified:false,expectedLineupFeedVerified:false,actualPastAvailabilityProven:false,permanentExternalDataStorage:false,newLocks:0,officialChanged:false};
 }
