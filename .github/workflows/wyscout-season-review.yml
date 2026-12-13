@@ -2,6 +2,7 @@ name: Wyscout season player research
 on:
   pull_request:
     branches: [main, research/player-depth-impact-v1]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 permissions:
   contents: read
 concurrency:
