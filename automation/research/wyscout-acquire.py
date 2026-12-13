@@ -74,31 +74,32 @@ for country, league in LEAGUES.items():
         r={"id":str(mid),"competition":league,"home":str(h["teamId"]),"away":str(a["teamId"]),"hs":hs,"as":aw,"startMs":t,"knownAt":t+172800000,"regulationConfirmed":True}
         pstats={}
         valid=True
+        reasons=set()
         for side,team in sides.items():
             f=team.get("formation") or {}
             xi=f.get("lineup") or []
             bench=f.get("bench") or []
             subs=f.get("substitutions") or []
-            if not isinstance(subs,list): valid=False;break
+            if not isinstance(subs,list): valid=False;reasons.add("SUBSTITUTION_SCHEMA");break
             starters=[x.get("playerId") for x in xi]
             roster=starters+[x.get("playerId") for x in bench]
-            if len(starters)!=11 or len(set(roster))!=len(roster) or not set(roster)<=player_ids or set(roster)&set(pstats): valid=False;break
+            if len(starters)!=11 or len(set(roster))!=len(roster) or not set(roster)<=player_ids or set(roster)&set(pstats): valid=False;reasons.add("LINEUP_OR_ID");break
             for pid in roster:
                 pstats[pid]={"id":str(pid),"side":side,"starter":pid in starters,"enter":0 if pid in starters else None,"exit":90,"shots":0,"goals":0,"assists":0,"pass":0,"accurate":0,"duelsWon":0,"interceptions":0,"red":False}
             for sub in subs:
                 i,o,minute=sub.get("playerIn"),sub.get("playerOut"),sub.get("minute")
-                if i not in roster or o not in roster or not isinstance(minute,(int,float)) or not 0<=minute<=130 or pstats[i]["enter"] is not None or pstats[o]["enter"] is None: valid=False;break
+                if i not in roster or o not in roster or not isinstance(minute,(int,float)) or not 0<=minute<=130 or pstats[i]["enter"] is not None or pstats[o]["enter"] is None: valid=False;reasons.add("SUBSTITUTION_ID_OR_CLOCK");break
                 pstats[i]["enter"]=minute;pstats[o]["exit"]=minute
         score=collections.Counter()
         ev=by_match.get(mid,[])
-        if not ev: valid=False
+        if not ev: valid=False;reasons.add("EVENTS_MISSING")
         for e in ev:
             if e.get("matchPeriod") not in ("1H","2H"): continue
             side="home" if e.get("teamId")==h["teamId"] else "away" if e.get("teamId")==a["teamId"] else None
             tags={x.get("id") for x in e.get("tags",[])}
-            if side is None: valid=False;continue
+            if side is None: valid=False;reasons.add("EVENT_TEAM");continue
             # Goal tags may appear on the goalkeeper's event too; count only scoring actions.
-            shot=e.get("eventName")=="Shot" or e.get("subEventName") in ("Penalty","Free kick shot")
+            shot=e.get("eventName")=="Shot" or e.get("subEventName") in ("Penalty","Free kick shot","Corner")
             own=102 in tags and e.get("eventName") not in ("Save attempt","Goalkeeper leaving line")
             goal=101 in tags and shot and not own
             if 101 in tags or 102 in tags: goal_types[str(e.get("eventName"))+"/"+str(e.get("subEventName"))+"/"+("own" if 102 in tags else "goal")]+=1
@@ -107,7 +108,7 @@ for country, league in LEAGUES.items():
             pid=e.get("playerId")
             if not pid: counters["unassignedEvents"]+=1;continue
             p=pstats.get(pid)
-            if p is None or p["side"]!=side: counters["eventPlayerMismatch"]+=1;valid=False;continue
+            if p is None or p["side"]!=side: counters["eventPlayerMismatch"]+=1;valid=False;reasons.add("EVENT_PLAYER_OR_SIDE");continue
             p["shots"]+=int(e.get("eventName")=="Shot" or e.get("subEventName") in ("Penalty","Free kick shot"))
             p["goals"]+=int(goal)
             p["assists"]+=int(301 in tags)
@@ -116,21 +117,23 @@ for country, league in LEAGUES.items():
             p["duelsWon"]+=int(e.get("eventName")=="Duel" and 703 in tags)
             p["interceptions"]+=int(1401 in tags)
             p["red"] |= bool({1701,1703}&tags)
-        if score["home"]!=hs or score["away"]!=aw: counters["scoreMismatch"]+=1;valid=False
+        if score["home"]!=hs or score["away"]!=aw: counters["scoreMismatch"]+=1;valid=False;reasons.add("SCORE_MISMATCH")
         ps=[]
         for p in pstats.values():
             enter,exit=p.pop("enter"),p.pop("exit")
-            if enter is not None and exit<enter: valid=False
+            if enter is not None and exit<enter: valid=False;reasons.add("CLOCK_ORDER")
             p["minutesProxy"]=None if p.pop("red") or enter is None else max(0,min(90,exit)-min(90,enter))
             p["appeared"]=enter is not None
             if p["appeared"]: ps.append(p)
-            elif any(p[k] for k in ("shots","goals","assists","pass","duelsWon","interceptions")): valid=False
+            elif any(p[k] for k in ("shots","goals","assists","pass","duelsWon","interceptions")): valid=False;reasons.add("EVENT_ON_UNUSED_PLAYER")
         if valid:
             r["players"]=ps
             counters["playerMatches"]+=1
             counters["playerRows"]+=len(ps)
             counters["proxyMinutes"]+=sum(p["minutesProxy"] is not None for p in ps)
-        else: counters["playerQuarantined"]+=1
+        else:
+            counters["playerQuarantined"]+=1
+            for reason in reasons or {"OTHER"}: counters["exclude_"+reason]+=1
         league_rows.append(r)
     if set(by_match)-{m["wyId"] for m in matches}: raise ValueError("orphan match events")
     stats[league]={"sourceMatches":len(matches),"acceptedScores":len(league_rows),"events":len(events),"goalTagTypes":dict(goal_types),**counters}
