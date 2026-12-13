@@ -1,0 +1,47 @@
+name: Player depth and impact research
+on:
+  pull_request:
+    branches: [main, research/player-stats-continuity-v1]
+permissions:
+  contents: read
+concurrency:
+  group: player-depth-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/player-depth-impact-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable actual ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Bounded depth and fixed-rule chronological simulation
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {depthProbe} from './automation/research/player-depth-impact.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),now=Date.now(),before=JSON.stringify(l);
+          if(l.schema!=='wisetoto-collect-first-v1')throw Error('SCHEMA');
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,...await depthProbe(l.records,now,{limit:96})};
+          if(before!==JSON.stringify(l))throw Error('STATE_MUTATED');
+          writeFileSync('/tmp/player-depth.json',JSON.stringify(out,null,2));console.log('PLAYER_DEPTH_REVIEW '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-depth-aggregate
+          path: /tmp/player-depth.json
+          retention-days: 7
