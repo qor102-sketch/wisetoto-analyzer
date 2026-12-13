@@ -1,0 +1,69 @@
+name: Prospective Poisson Elo research review
+on:
+  pull_request:
+    branches: [main, research/wyscout-rolling-selection-v1]
+permissions:
+  contents: read
+concurrency:
+  group: poisson-elo-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/poisson-elo-prospective-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable actual state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Read-only prospective readiness and existing lock audit
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          import {recentHistory,readiness,poissonReport} from './automation/research/poisson120-prospective.mjs';
+          import {eloReport} from './automation/research/poisson-elo-prospective.mjs';
+          import {predict} from './automation/research/goal-distribution-research.mjs';
+          import {resolvePoisson} from './automation/research/poisson120-prospective.mjs';
+          import {validProb} from './automation/research/competition-strength.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),s=JSON.parse(readFileSync('/tmp/research.json')),now=Date.now(),before=JSON.stringify([l,s]);
+          if(l.schema!=='wisetoto-collect-first-v1'||s.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const a=recentHistory(loadCompetitionArchive(),l.records,now).archive,upcoming=s.fixtures.filter(f=>f.sport==='축구'&&f.startMs>=now+65*60000&&f.startMs<=now+7*86400000);
+          let both=0;
+          for(const f of upcoming){const m=resolvePoisson(f,now,a);if(m.reason!=='MODELED')continue;const p=predict({id:null,competition:m.competition,home:m.homeId,away:m.awayId,startMs:f.startMs},a.rows,now);if(validProb(p?.p120)&&validProb(p?.elo))both++;}
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,readiness:readiness(s.fixtures,now,a),bothModelsReady:both,newResearch:eloReport(s,now),oldResearch:poissonReport(s,now),actualNewLocks:0};
+          if(before!==JSON.stringify([l,s]))throw Error('STATE_MUTATED');
+          writeFileSync('/tmp/elo-readiness.json',JSON.stringify(out,null,2));console.log('ELO_READINESS '+JSON.stringify(out));
+          NODE
+      - name: Reconcile Wyscout stoppage-time substitutions and replay
+        run: |
+          python3 automation/research/wyscout-acquire.py /tmp/wyscout
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {rolling} from './automation/research/wyscout-rolling-selection.mjs';
+          const m=JSON.parse(readFileSync('/tmp/wyscout/manifest.json')),rows=JSON.parse(readFileSync('/tmp/wyscout/domestic-compact.json')),r=rolling(rows);
+          const out={archiveRows:rows.length,playerMatches:rows.filter(x=>x.players).length,leagueStats:m.leagueStats,rolling:r};
+          writeFileSync('/tmp/wyscout/rolling.json',JSON.stringify(out,null,2));console.log('ELO_CLOCK_REVIEW '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poisson-elo-research-review
+          path: |
+            /tmp/elo-readiness.json
+            /tmp/wyscout/manifest.json
+            /tmp/wyscout/rolling.json
+          retention-days: 7
