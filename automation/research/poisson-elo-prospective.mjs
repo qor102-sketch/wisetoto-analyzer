@@ -38,7 +38,7 @@ export function lockElo(fixtures,markets,records,previous,now,asOf,{archive:prov
   f.poissonEloV1={version:V,asOf,lockedAt:now,market,poisson,elo,hybrid,elo25:modeled?blend(poisson,elo,.25):null,elo75:modeled?blend(poisson,elo,.75):null,mix10:modeled?blend(market,hybrid,.1):null,mix20:modeled?blend(market,hybrid,.2):null,v5:same&&validProb(v.v5)?v.v5:null,reason:modeled?"MODELED":m.reason,archiveHash:base.sourceHash,ledgerHash:createHash("sha256").update(JSON.stringify(history)).digest("hex"),ledgerRows:history.length,dataPolicy:"CC0_PLUS_VERIFIED_LEDGER_V1",officialChanged:false};
   locked++;
  }
- return {activation,locked};
+ return {activation:locked?activation:previous,locked};
 }
 function select(f,a,now){
  const c=f.poissonEloV1;
