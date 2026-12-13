@@ -1,0 +1,43 @@
+name: Rolling draw and tier transfer research
+on:
+  pull_request:
+    branches: [main, research/draw-calibration-audit-v1]
+permissions:
+  contents: read
+concurrency:
+  group: rolling-draw-tier-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/rolling-draw-tier-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Repeated chronological simulation, fixed methods
+        run: |
+          node --input-type=module <<'NODE'
+          import {writeFileSync} from 'node:fs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          import {rollingReplay} from './automation/research/rolling-draw.mjs';
+          import {loadTier2,replayTier} from './automation/research/tier-transfer.mjs';
+          const a=loadCompetitionArchive();if(a.duplicateIds)throw Error('DUPLICATE_ARCHIVE');
+          const b=loadTier2(a.rows),r=rollingReplay(a.rows),t=replayTier(a.rows,b.rows);
+          if(!r.rows.length||!r.folds.length||new Set(r.rows.map(x=>x.id)).size!==r.rows.length)throw Error('REPLAY_EMPTY_OR_DUPLICATE');
+          const out={archiveRows:a.rows.length,archiveHash:a.sourceHash,tierRows:b.rows.length,tierHash:b.sourceHash,tierSources:b.stats,rolling:r,transfer:t};
+          writeFileSync('/tmp/rolling-draw-tier.json',JSON.stringify(out,null,2));
+          const {rows,...rolling}=r,{rows:tr,...transfer}=t;
+          console.log('ROLLING_TIER_REVIEW '+JSON.stringify({...out,rolling,transfer}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rolling-draw-tier-review-only
+          path: /tmp/rolling-draw-tier.json
+          retention-days: 7

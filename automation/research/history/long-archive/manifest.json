@@ -1,0 +1,66 @@
+{
+  "schema": "long-archive-v1",
+  "source": "https://github.com/openfootball/football.json",
+  "license": "CC0-1.0",
+  "licenseBlob": "670154e3538863b2d9891fd5483160fbdfc89164",
+  "knownAt": "2026-12-12T04:20:00Z",
+  "files": [
+    {
+      "file": "2024-25-en.1.json",
+      "path": "2024-25/en.1.json",
+      "blob": "504f2e732fbc3c9caeb98e4382b13b094453b840",
+      "country": "ENG",
+      "competition": "eng.1",
+      "scoreRows": 380
+    },
+    {
+      "file": "2024-25-es.1.json",
+      "path": "2024-25/es.1.json",
+      "blob": "775505b9e30785ecca8a9070345cecaf1bc03660",
+      "country": "ESP",
+      "competition": "esp.1",
+      "scoreRows": 380
+    },
+    {
+      "file": "2024-25-it.1.json",
+      "path": "2024-25/it.1.json",
+      "blob": "5c1cb89a7b676eee1db06d79b65773220b599e96",
+      "country": "ITA",
+      "competition": "ita.1",
+      "scoreRows": 370
+    },
+    {
+      "file": "2024-25-de.1.json",
+      "path": "2024-25/de.1.json",
+      "blob": "9921b1d8485429913ff6d161500beb519d8b0e51",
+      "country": "GER",
+      "competition": "ger.1",
+      "scoreRows": 306
+    },
+    {
+      "file": "2024-25-fr.1.json",
+      "path": "2024-25/fr.1.json",
+      "blob": "8bc6ec90c62fa423386ec60473cfa6236419a636",
+      "country": "FRA",
+      "competition": "fra.1",
+      "scoreRows": 306
+    },
+    {
+      "file": "2024-25-nl.1.json",
+      "path": "2024-25/nl.1.json",
+      "blob": "668124659dac4fe9ab3a956a7b72b8b91b7c7bbb",
+      "country": "NED",
+      "competition": "ned.1",
+      "scoreRows": 306
+    },
+    {
+      "file": "2024-25-pt.1.json",
+      "path": "2024-25/pt.1.json",
+      "blob": "1d210317fba610536c4fad676cbb1a46b36413e3",
+      "country": "POR",
+      "competition": "por.1",
+      "scoreRows": 306
+    }
+  ],
+  "notes": "Newly archived 2024–25 scores. Missing rounds retained as missing; replay uses explicit simulated 48h availability, not historical publication timestamps."
+}
