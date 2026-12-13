@@ -1,0 +1,54 @@
+name: Venue draw and player evidence research
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: venue-draw-player-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/venue-draw-player-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: All regression tests
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore actual immutable state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Prior-selected venue replay and actual player availability
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {loadCompetitionArchive} from './automation/research/competition-cc0.mjs';
+          import {loadLongArchive} from './automation/research/extended-history-replay.mjs';
+          import {venueReplay} from './automation/research/venue-draw-research.mjs';
+          import {auditLive} from './automation/research/venue-player-audit.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),s=JSON.parse(readFileSync('/tmp/research.json')),now=Date.now();
+          if(l.schema!=='wisetoto-collect-first-v1'||s.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const before=JSON.stringify([l,s]),a=loadCompetitionArchive(),b=loadLongArchive(a.rows),r=venueReplay(a.rows,b.rows),live=auditLive(s,l.records,now);
+          if(!r.testN||r.rows.some(x=>r.fitIds.includes(x.id)))throw Error('FOLD');
+          if(before!==JSON.stringify([l,s]))throw Error('STATE_MUTATED');
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,archiveN:b.rows.length,replay:r,live};
+          writeFileSync('/tmp/venue-draw-player.json',JSON.stringify(out,null,2));
+          const {rows,fitIds,...replay}=r;console.log('VENUE_PLAYER_REVIEW '+JSON.stringify({...out,replay}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: venue-draw-player-review-only
+          path: /tmp/venue-draw-player.json
+          retention-days: 7
