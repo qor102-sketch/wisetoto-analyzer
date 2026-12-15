@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-15T10:16:00.732Z",
+  "scannedAt": "2026-12-15T10:25:47.737Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
