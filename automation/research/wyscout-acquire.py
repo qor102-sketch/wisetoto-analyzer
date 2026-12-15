@@ -85,10 +85,10 @@ for country, league in LEAGUES.items():
             roster=starters+[x.get("playerId") for x in bench]
             if len(starters)!=11 or len(set(roster))!=len(roster) or not set(roster)<=player_ids or set(roster)&set(pstats): valid=False;reasons.add("LINEUP_OR_ID");break
             for pid in roster:
-                pstats[pid]={"id":str(pid),"side":side,"starter":pid in starters,"enter":0 if pid in starters else None,"exit":90,"shots":0,"goals":0,"assists":0,"pass":0,"accurate":0,"duelsWon":0,"interceptions":0,"red":False}
+                pstats[pid]={"id":str(pid),"side":side,"starter":pid in starters,"enter":0 if pid in starters else None,"exit":None,"shots":0,"goals":0,"assists":0,"pass":0,"accurate":0,"duelsWon":0,"interceptions":0,"red":False}
             for sub in subs:
                 i,o,minute=sub.get("playerIn"),sub.get("playerOut"),sub.get("minute")
-                if i not in roster or o not in roster or not isinstance(minute,(int,float)) or not 0<=minute<=130 or pstats[i]["enter"] is not None or pstats[o]["enter"] is None: valid=False;reasons.add("SUBSTITUTION_ID_OR_CLOCK");break
+                if i not in roster or o not in roster or not isinstance(minute,(int,float)) or not 0<=minute<=130 or pstats[i]["enter"] is not None or pstats[o]["enter"] is None or pstats[o]["exit"] is not None: valid=False;reasons.add("SUBSTITUTION_ID_OR_CLOCK");break
                 pstats[i]["enter"]=minute;pstats[o]["exit"]=minute
         score=collections.Counter()
         ev=by_match.get(mid,[])
@@ -121,8 +121,11 @@ for country, league in LEAGUES.items():
         ps=[]
         for p in pstats.values():
             enter,exit=p.pop("enter"),p.pop("exit")
-            if enter is not None and exit<enter: valid=False;reasons.add("CLOCK_ORDER")
-            p["minutesProxy"]=None if p.pop("red") or enter is None else max(0,min(90,exit)-min(90,enter))
+            if enter is not None and exit is not None and exit<enter: valid=False;reasons.add("CLOCK_ORDER")
+            if enter is not None and enter>90 and exit is None: counters["stoppageEntryDefaultEnd"]+=1
+            # End of regulation is a proxy, not an observed exit timestamp.
+            end_proxy=90 if exit is None else min(90,exit)
+            p["minutesProxy"]=None if p.pop("red") or enter is None else max(0,end_proxy-min(90,enter))
             p["appeared"]=enter is not None
             if p["appeared"]: ps.append(p)
             elif any(p[k] for k in ("shots","goals","assists","pass","duelsWon","interceptions")): valid=False;reasons.add("EVENT_ON_UNUSED_PLAYER")

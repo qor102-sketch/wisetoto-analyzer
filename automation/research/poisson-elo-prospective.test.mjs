@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {lockElo,evaluateElo,eloReport} from "./poisson-elo-prospective.mjs";
+import {fixtureKey} from "./collect-first.mjs";
+const D=86400000,M=60000,now=Date.parse("2026-12-13T12:00:00Z");
+const market={win:.6,draw:.2,lose:.2},v5={win:.3,draw:.2,lose:.5};
+const f={id:"x",sport:"축구",league:"잉글랜드 프리미어리그",home:"H",away:"A",startMs:now+100*M,firstSeenAt:now-D,poisson120V1:{version:"poisson120-prospective-v1",standard:{asOf:now,lockedAt:now,market,v5}}};
+const rows=Array.from({length:42},(_,i)=>({id:String(i+1),competition:"eng.1",home:i%2?"2":"1",away:i%2?"1":"2",hs:i%3,as:(i+1)%3,startMs:now-(100-i)*D,knownAt:now-D,regulationConfirmed:true}));
+const archive={rows,resolve:n=>({H:"1",A:"2"}[n]),sourceHash:"test",duplicateIds:0},quotes=new Map([["x",{choices:Object.entries(market).map(([side,p])=>({side,p,odds:2}))}]]),done=f.startMs+180*M;
+const result={key:fixtureKey({sport:f.sport,home:f.home,away:f.away,gameDateMs:f.startMs}),sport:f.sport,league:f.league,home:f.home,away:f.away,startMs:f.startMs,verdict:"VERIFIED",verifiedAt:done-1,final:{homeScore:2,awayScore:1},resultSource:"ESPN",finalEvidence:"ESPN_SCOREBOARD_FINAL",finalProviderGameId:"999",independentIdentity:[{provider:"ESPN",id:"999",scope:"축구:eng.1",observedAt:now,evidence:"DIRECT_ESPN_EXACT_IDENTITY"}]};
+const lock=(fs,a,t=now,asOf=t,rs=[])=>lockElo(fs,quotes,rs,a,t,asOf,{archive});
+test("separate immutable prospective lock and matched confidence reports",()=>{
+ const x=structuredClone(f),old=structuredClone(x.poisson120V1),p=lock([x],undefined);
+ assert.equal(p.locked,1);assert.equal(p.activation,now);assert.deepEqual(x.poisson120V1,old);
+ assert.deepEqual(x.poissonEloV1.v5,v5);
+ for(const k of ["win","draw","lose"])assert.ok(Math.abs(x.poissonEloV1.hybrid[k]-(x.poissonEloV1.poisson[k]+x.poissonEloV1.elo[k])/2)<1e-10);
+ const saved=structuredClone(x.poissonEloV1);
+ assert.equal(lock([x],p.activation,now+M).locked,0);assert.deepEqual(x.poissonEloV1,saved);
+ const report=t=>eloReport({fixtures:[x],poissonEloStartedAt:p.activation},t);
+ assert.equal(report(now).graded,0);assert.equal(report(now).allMatched.hybrid.hitRate,null);
+ assert.equal(evaluateElo([x],[result],done),1);assert.equal(report(done).matched,1);assert.equal(report(done).hybridVsMarket.n,1);assert.equal(report(done).triple.n,1);
+ assert.equal(report(done).confidence.market[2].selected.n,1);assert.equal(report(done).confidence.market[2].sameSubsetPoisson.n,1);
+ assert.equal(x.truth,undefined);assert.deepEqual(x.poisson120V1,old);assert.deepEqual(x.poissonEloV1,saved);
+ assert.equal(evaluateElo([x],[result,result],done),1);assert.equal(report(done).graded,0);
+});
+test("reject late, stale, past, duplicate, future activation and wrong sport",()=>{
+ assert.equal(lock([{...f,startMs:now+64*M}],undefined).locked,0);
+ assert.equal(lock([{...f,startMs:now-M}],undefined).locked,0);
+ assert.equal(lock([structuredClone(f)],undefined,now,now-6*M).locked,0);
+ assert.equal(lock([structuredClone(f)],now+M).locked,0);
+ assert.equal(lock([{...f,sport:"야구"}],undefined).locked,0);
+ assert.deepEqual(lock([structuredClone(f),structuredClone(f)],undefined),{activation:undefined,locked:0});
+ assert.equal(lock([structuredClone(f)],now-29*D).locked,0);
+ assert.equal(lock([{...f,firstSeenAt:now}],undefined,now,now-M).locked,0);
+});
+test("never infer previous V5 observation and no retroactive grading",()=>{
+ const x=structuredClone(f);x.poisson120V1.standard.asOf=now-M;
+ assert.equal(lock([x],undefined).locked,1);assert.equal(x.poissonEloV1.v5,null);
+ assert.equal(evaluateElo([x],[result],now),1);assert.equal(x.poissonEloEvaluation.status,"PENDING");
+});
