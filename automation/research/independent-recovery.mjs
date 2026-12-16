@@ -9,12 +9,13 @@ import {finalProof} from "./poisson120-prospective.mjs";
 import {readFileSync,writeFileSync} from "node:fs";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
+import {pathToFileURL} from "node:url";
 const D=86400000,M=60000,F=Number.isFinite;
 const sha=s=>createHash("sha256").update(s).digest("hex");
 const numeric=x=>typeof x==="number"&&Number.isInteger(x)&&x>=0&&x<=30?x:typeof x==="string"&&/^\d{1,2}$/.test(x)&&Number(x)<=30?Number(x):null;
 export function regulationSummary(p,r,identity,now){
  const league=directLeague(r),h=p?.header,c=h?.competitions?.[0];
- if(r.sport!=="축구"||!identity||identity.scope!=="축구:"+league||String(h?.id)!==identity.id||h.competitions.length!==1||!F(Date.parse(c?.date))||Math.abs(Date.parse(c.date)-r.startMs)>120*M||now<r.startMs+150*M||!c.status?.type?.completed||!/PEN|EXTRA|AET|(?:^|_)ET(?:_|$)/i.test(c.status.type.name??""))return null;
+ if(r.sport!=="축구"||!identity||identity.scope!=="축구:"+league||String(h?.id)!==identity.id||h?.competitions?.length!==1||!F(Date.parse(c?.date))||Math.abs(Date.parse(c.date)-r.startMs)>120*M||now<r.startMs+150*M||!c.status?.type?.completed||!/PEN|EXTRA|AET|(?:^|_)ET(?:_|$)/i.test(c.status.type.name??""))return null;
  const cs=c.competitors;
  if(!Array.isArray(cs)||cs.length!==2||new Set(cs.map(x=>x.homeAway)).size!==2||!cs.every(x=>["home","away"].includes(x.homeAway)&&/^\d+$/.test(String(x.team?.id))&&[x.team?.displayName,x.team?.shortDisplayName].some(n=>same(r[x.homeAway],n,league,x.team.id))))return null;
  const sums={};
@@ -29,7 +30,6 @@ export function regulationSummary(p,r,identity,now){
  }
  return {ok:true,finalConfirmed:true,source:"ESPN",gameId:identity.id,sourceEvidence:"ESPN_EXPLICIT_REGULATION_PERIODS_FINAL",result:{homeScore:sums.home,awayScore:sums.away}};
 }
-const totals=(s,t)=>({rows:s.records.length,verified:s.records.filter(r=>r.verdict==="VERIFIED").length,strict:s.records.filter(r=>!identityAudit(s.records,t).blocked.has(r.key)&&finalProof(r,t)).length,missing:identityAudit(s.records,t).summary.withoutSourceId,overdue:s.records.filter(r=>r.verdict!=="VERIFIED"&&r.startMs<=t-D).length,quarantine:identityAudit(s.records,t).blocked.size});
 function counts(s,t){const a=identityAudit(s.records,t);return {rows:s.records.length,verified:s.records.filter(r=>r.verdict==="VERIFIED").length,strict:s.records.filter(r=>!a.blocked.has(r.key)&&finalProof(r,t)).length,missing:a.summary.withoutSourceId,overdue:s.records.filter(r=>r.verdict!=="VERIFIED"&&r.startMs<=t-D).length,quarantine:a.blocked.size};}
 export function safeApply(state,proposals,at){
  const initial=identityAudit(state.records,at),byKey=new Map(state.records.map(r=>[r.key,r])),staged=new Map(),changes=[];
@@ -81,7 +81,7 @@ export async function recover(state,now,{fetchFn=fetch,maxGroups=90}={}){
  if(after.verified<before.verified||after.strict<before.strict||after.missing>before.missing||after.quarantine>before.quarantine)throw Error("REGRESSION");
  return {state:next,report:{at:new Date(now).toISOString(),before,after,changes,attempted:direct.attempted.length,requests:direct.sources.length,errors:direct.errors,reasons:direct.reasons,summaryQueries:queries,summaryReasons,fallback,diagnostics:direct.diagnostics.filter(d=>wanted.has(d.key)).map(d=>({key:d.key,league:d.league,home:d.home,away:d.away,reason:d.reason,oneSide:d.oneSide,bothOutside:d.bothOutside,nearCount:d.nearCount})),officialPredictionsChanged:false,backfilledLocks:0}};
 }
-if(process.argv[2]){
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const raw=readFileSync(process.argv[2]),s=JSON.parse(raw),now=Date.now();
  if(s.schema!=="wisetoto-collect-first-v1"||!Array.isArray(s.records)||new Set(s.records.map(r=>r.key)).size!==s.records.length)throw Error("SCHEMA_OR_DUPLICATE");
  const {state,report}=await recover(s,now),out=process.argv[3];
