@@ -1,0 +1,52 @@
+name: Model lock resilience and actual gap audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: model-lock-resilience-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/model-lock-resilience-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable actual state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Audit immutable missing locks and actual model performance
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {auditModelGaps,refreshModelResultsWithoutFeed} from './automation/research/model-lock-reserve.mjs';
+          import {auditLive} from './automation/research/venue-player-audit.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),s=JSON.parse(readFileSync('/tmp/research.json')),now=Date.now(),before=JSON.stringify([l,s]);
+          if(l.schema!=='wisetoto-collect-first-v1'||s.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const audit=auditModelGaps(s,l.records,now),live=auditLive(s,l.records,now),result=refreshModelResultsWithoutFeed(s,l.records,now);
+          if(audit.missing!==audit.reportedMissing||before!==JSON.stringify([l,s]))throw Error('AUDIT_OR_MUTATION');
+          const lockFields=['poisson120V1','poissonEloV1','modelLongLeadV1','prospectiveV6','reserveV1','unifiedFirstQuote','truth','frozenCandidate'];
+          for(let i=0;i<s.fixtures.length;i++)for(const k of lockFields)if(JSON.stringify(s.fixtures[i][k])!==JSON.stringify(result.state.fixtures[i][k]))throw Error('LOCK_MUTATED '+k);
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,audit,live,noFeedDiagnostic:result.stats,actualNewLocks:0};
+          writeFileSync('/tmp/model-lock-audit.json',JSON.stringify(out,null,2));console.log('MODEL_LOCK_AUDIT '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-lock-gap-audit
+          path: /tmp/model-lock-audit.json
+          retention-days: 7
