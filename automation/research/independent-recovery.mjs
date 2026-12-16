@@ -10,6 +10,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import {pathToFileURL} from "node:url";
+import {recoverCups} from "./official-cup-recovery.mjs";
 const D=86400000,M=60000,F=Number.isFinite;
 const sha=s=>createHash("sha256").update(s).digest("hex");
 const numeric=x=>typeof x==="number"&&Number.isInteger(x)&&x>=0&&x<=30?x:typeof x==="string"&&/^\d{1,2}$/.test(x)&&Number(x)<=30?Number(x):null;
@@ -39,7 +40,7 @@ export function safeApply(state,proposals,at){
   // Verified evidence stays immutable. Identity-only recovery is allowed for exact matches.
   // New competition aliases cannot supply pending identity under the older live code:
   // only stage a verified final for that competition until the new code is approved.
-  if(directLeague(r)==="fifa.intercontinental_cup"&&(!p.final?.ok||r.verdict!=="PENDING"))continue;
+  // The approved production code now recognizes this competition scope.
   const attempt=applyIdentityAndFinalPlan(next,[p],at,mergeProviderFinal),a=identityAudit(attempt.state.records,at);
   if([...a.blocked].some(k=>!initial.blocked.has(k)))continue;
   const old=next.records.find(x=>x.key===p.key),after=attempt.state.records.find(x=>x.key===p.key);
@@ -75,11 +76,12 @@ export async function recover(state,now,{fetchFn=fetch,maxGroups=90}={}){
   if(!finalProof(z,now)||[...a.blocked].some(k=>!initial.blocked.has(k)))continue;
   next=candidate;changes.push({key:r.key,league:r.league,home:r.home,away:r.away,source:p.source,gameId:p.gameId,newIdentity:!retainedIdentity(r,now).length&&!!retainedIdentity(z,now).length,newFinal:true,score:z.final});
  }
+ const cups=await recoverCups(next,now,{fetchFn});next=cups.state;changes.push(...cups.changes);
  const byKey=new Map(state.records.map(r=>[r.key,r]));
  if(next.records.length!==state.records.length||next.records.some(r=>{const p=byKey.get(r.key);if(!p)return true;for(const k of ["fixtureId","startMs","home","away","league","odds","latestOdds","lineup","pregameCapturedAt","firstSeenAt"])if(JSON.stringify(p[k])!==JSON.stringify(r[k]))return true;if(p.verdict==="VERIFIED")for(const k of ["verdict","final","verifiedAt","resultSource","finalProviderGameId","finalEvidence"])if(JSON.stringify(p[k])!==JSON.stringify(r[k]))return true;return false;}))throw Error("IMMUTABILITY");
  const after=counts(next,now);
  if(after.verified<before.verified||after.strict<before.strict||after.missing>before.missing||after.quarantine>before.quarantine)throw Error("REGRESSION");
- return {state:next,report:{at:new Date(now).toISOString(),before,after,changes,attempted:direct.attempted.length,requests:direct.sources.length,errors:direct.errors,reasons:direct.reasons,summaryQueries:queries,summaryReasons,fallback,diagnostics:direct.diagnostics.filter(d=>wanted.has(d.key)).map(d=>({key:d.key,league:d.league,home:d.home,away:d.away,reason:d.reason,oneSide:d.oneSide,bothOutside:d.bothOutside,nearCount:d.nearCount})),officialPredictionsChanged:false,backfilledLocks:0}};
+ return {state:next,report:{at:new Date(now).toISOString(),before,after,changes,attempted:direct.attempted.length,requests:direct.sources.length,errors:direct.errors,reasons:direct.reasons,summaryQueries:queries,summaryReasons,fallback,cupAudit:cups.audit,diagnostics:direct.diagnostics.filter(d=>wanted.has(d.key)).map(d=>({key:d.key,league:d.league,home:d.home,away:d.away,reason:d.reason,oneSide:d.oneSide,bothOutside:d.bothOutside,nearCount:d.nearCount})),officialPredictionsChanged:false,backfilledLocks:0}};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const raw=readFileSync(process.argv[2]),s=JSON.parse(raw),now=Date.now();
