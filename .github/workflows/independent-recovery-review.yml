@@ -1,0 +1,62 @@
+name: Independent result and identity recovery
+on:
+  push:
+    branches: [research/independent-recovery-v1]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: independent-recovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/research/independent-recovery-v1' || github.event_name == 'pull_request' && github.head_ref == 'research/independent-recovery-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable actual ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/recovery
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          printf '%s\n' "$ref" > /tmp/recovery/base-ref.txt
+      - name: Independent source recovery with immutable prior finals
+        run: node automation/research/independent-recovery.mjs /tmp/ledger.json /tmp/recovery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-recovery-candidate
+          path: /tmp/recovery/
+          retention-days: 7
+  stage:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/research/independent-recovery-v1'
+    needs: review
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-recovery-candidate
+          path: /tmp/recovery
+      - name: Stage verified data blobs only, no branch or deployment writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -s /tmp/recovery/collect-first-state.json.gz ]; then echo "RECOVERY_NO_CHANGES"; exit 0; fi
+          ref="$(cat /tmp/recovery/base-ref.txt)"
+          state="$(base64 -w0 /tmp/recovery/collect-first-state.json.gz | jq -Rs '{encoding:"base64",content:.}' | gh api --method POST "/repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq '.sha')"
+          pub="$(base64 -w0 /tmp/recovery/collect-first-public.json | jq -Rs '{encoding:"base64",content:.}' | gh api --method POST "/repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq '.sha')"
+          jq -nc --arg base "$ref" --arg state "$state" --arg public "$pub" '{base:$base,stateBlob:$state,publicBlob:$public}' | sed 's/^/RECOVERY_STAGED /'
