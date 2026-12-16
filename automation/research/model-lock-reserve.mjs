@@ -73,7 +73,14 @@ export function auditModelGaps(state,records,now){
   return {id:f.id,league:f.league,home:f.home,away:f.away,startMs:f.startMs,narrowQuotes:narrow.length,reserveQuotes:reserve.length,unifiedStage:u?.stage??null,unifiedLead:u?(f.startMs-u.c.lockedAt)/M:null,verifiedFinal:!!finalProof(r,now),reason:!unique(f,key(f),x)?"IDENTITY_BLOCKED":f.poisson120V1?"INVALID_OR_OUTSIDE_PRIMARY_LOCK":narrow.length?"NARROW_QUOTE_RETAINED_NO_LOCK":reserve.length?"ONLY_LONG_LEAD_QUOTE_RETAINED":"NO_ELIGIBLE_QUOTE_RETAINED",historicalReserveOpportunity:reserve.length>0,backfilled:false};
  });
  const r=poissonReport(state,now),e=eloReport(state,now);
- return {due:due.length,missing:gaps.length,reportedMissing:r.deadline?.missed??null,gaps,reasonCounts:Object.fromEntries([...new Set(gaps.map(g=>g.reason))].map(k=>[k,gaps.filter(g=>g.reason===k).length])),priorLongLeadOpportunities:gaps.filter(g=>g.historicalReserveOpportunity).length,actualNewLocks:0,elo:e,primary:r.comparisons,officialChanged:false};
+ const scored=fs.flatMap(f=>{
+  const c=f.poisson120V1?.version==="poisson120-prospective-v1"?(primaryValid(f,f.poisson120V1.standard,a,now,65,120)?f.poisson120V1.standard:primaryValid(f,f.poisson120V1.early,a,now,120,180,true)?f.poisson120V1.early:null):null;
+  const record=x.ledger.get(key(f))?.[0],y=finalProof(record,now);
+  return c&&validProb(c.poisson)&&unique(f,key(f),x)&&y&&record.startMs===f.startMs&&record.league===f.league&&f.poisson120Evaluation?.status==="VERIFIED"&&f.poisson120Evaluation.y===y?[{...c,y,league:f.league}]:[];
+ });
+ const confidence=[.5,.55,.6,.65,.7].map(threshold=>{const g=scored.filter(r=>Math.max(...Object.values(r.poisson))>=threshold);return {threshold,coverage:scored.length?g.length/scored.length:null,poisson:metric(g,"poisson"),sameSubsetMarket:metric(g,"market")};});
+ const oldDraws={n:scored.length,draws:scored.filter(r=>r.y==="draw").length,drawCalls:scored.filter(r=>top(r.poisson)==="draw").length,drawHits:scored.filter(r=>r.y==="draw"&&top(r.poisson)==="draw").length};
+ return {due:due.length,missing:gaps.length,reportedMissing:r.deadline?.missed??null,gaps,reasonCounts:Object.fromEntries([...new Set(gaps.map(g=>g.reason))].map(k=>[k,gaps.filter(g=>g.reason===k).length])),priorLongLeadOpportunities:gaps.filter(g=>g.historicalReserveOpportunity).length,actualNewLocks:0,elo:e,oldDraws,confidence,primary:r.comparisons,officialChanged:false};
 }
 
 export function refreshModelResultsWithoutFeed(state,records,now){
