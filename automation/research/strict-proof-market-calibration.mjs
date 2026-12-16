@@ -47,3 +47,31 @@ export function actualReplay(rows){
  const ks=["market","poisson","mix20","draw10","draw25","selected"],summary=rs=>Object.fromEntries(ks.map(k=>[k,report(rs,k)]));
  return {n:g.length,overall:summary(g),fitCount:g.filter(r=>r.choice==="PRIOR_ONLY").length,fallbackCount:g.filter(r=>r.choice!=="PRIOR_ONLY").length,fitSample:summary(g.filter(r=>r.choice==="PRIOR_ONLY")),choices:g.map(r=>({id:r.id,priorN:r.priorN,w:r.w,s:r.s})),byLeague:Object.fromEntries([...new Set(g.map(r=>r.league))].map(l=>[l,summary(g.filter(r=>r.league===l))])),confidence:[.5,.55,.6,.65,.7].map(t=>{const a=g.filter(r=>Math.max(...Object.values(r.selected))>=t);return {threshold:t,coverage:g.length?a.length/g.length:null,...summary(a)};}),retrospectiveOnActualLocks:true,newActualLocks:0,officialChanged:false,autoPromote:false};
 }
+
+ // Corroboration is additive and current-time only. Never replace resultSource,
+ // verifiedAt, finalEvidence or an existing score, nor use it for model history.
+export function corroborationValid(r,now){
+ const p=r?.independentFinalCorroborationV1;
+ return r?.verdict==="VERIFIED"&&p?.version==="independent-final-corroboration-v1"&&p.source==="ESPN"&&p.sourceEvidence==="ESPN_SCOREBOARD_FINAL"&&typeof p.gameId==="string"&&/^\d+$/.test(p.gameId)&&F(p.observedAt)&&p.observedAt>r.startMs&&p.observedAt<=now&&F(p.sourceKickoffAt)&&Math.abs(p.sourceKickoffAt-r.startMs)<=120*M&&sameScore(r.final,p.score)&&retainedIdentity(r,now).some(i=>i.provider==="ESPN"&&i.id===p.gameId&&i.scope===r.sport+":"+directLeague(r));
+}
+export function corroboratedStrictReport(state,now){
+ const a=identityAudit(state.records,now),strict=state.records.filter(r=>!a.blocked.has(r.key)&&finalProof(r,now)).length,additional=state.records.filter(r=>!a.blocked.has(r.key)&&!finalProof(r,now)&&corroborationValid(r,now)).length;
+ return {rows:state.records.length,legacyStrict:strict,additional,strictWithFreshCorroboration:strict+additional,target:Math.ceil(state.records.length*.95),asOf:now,modelTrainingChanged:false};
+}
+export function applyCorroborations(state,proofs,now){
+ let next=state;const oldAudit=identityAudit(state.records,now),changes=[];
+ for(const p of proofs){
+  const r=next.records.find(x=>x.key===p.key);
+  if(!r||r.verdict!=="VERIFIED"||oldAudit.blocked.has(r.key)||finalProof(r,now)||r.independentFinalCorroborationV1||p.observedAt!==now||p.league!==r.league||!directLeague(r))continue;
+  const i={provider:"ESPN",id:p.gameId,scope:r.sport+":"+directLeague(r),observedAt:now,evidence:"DIRECT_ESPN_EXACT_IDENTITY",sourceKickoffAt:p.sourceKickoffAt};
+  const updated={...r,independentIdentity:[...(r.independentIdentity??[]),i],independentFinalCorroborationV1:{version:"independent-final-corroboration-v1",source:p.source,gameId:p.gameId,observedAt:p.observedAt,score:p.score,sourceEvidence:p.sourceEvidence,sourceKickoffAt:p.sourceKickoffAt}};
+  if(!corroborationValid(updated,now))continue;
+  const candidate={...next,records:next.records.map(x=>x.key===r.key?updated:x)},a=identityAudit(candidate.records,now);
+  if([...a.blocked].some(k=>!oldAudit.blocked.has(k)))continue;
+  next=candidate;changes.push({key:r.key,source:p.source,gameId:p.gameId,observedAt:now,score:p.score,newIdentity:!retainedIdentity(r,now).length});
+ }
+ const before=new Map(state.records.map(r=>[r.key,r]));
+ for(const r of next.records){const old=before.get(r.key);for(const k of Object.keys(old))if(k!=="independentIdentity"&&k!=="independentFinalCorroborationV1"&&JSON.stringify(old[k])!==JSON.stringify(r[k]))throw Error("EXISTING_FIELD_MUTATED "+k);}
+ const report=corroboratedStrictReport(next,now);
+ return {state:next,changes,report};
+}
