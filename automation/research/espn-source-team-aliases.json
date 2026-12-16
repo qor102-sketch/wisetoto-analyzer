@@ -555,11 +555,29 @@
       "Riga FC",
       "19246",
       "401915739"
+    ],
+    [
+      "eng.league_cup",
+      "플리트우드 타운",
+      "Fleetwood Town",
+      "3891",
+      "401932186"
+    ],
+    [
+      "eng.league_cup",
+      "브래드퍼드 시티",
+      "Bradford City",
+      "387",
+      "401932185"
     ]
   ],
   "followupReview": {
     "run": "47963380433",
     "artifact": "16124951746",
     "sha256": "55dbf6e73f19d4390756ac8578c8d4de510dedf262260ca4ae838c113cc50cca"
+  },
+  "recoveryReview": {
+    "run": 49722411430,
+    "notes": "Both club names and numeric team IDs directly observed; unique league/time/other side and strict final still required."
   }
 }
