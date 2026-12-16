@@ -21,6 +21,7 @@ test("separate reserve locks only on fresh long-lead quote, immutable",()=>{
  const s={fixtures:[x],modelLongLeadStartedAt:t,poisson120StartedAt:t-D,updatedAt:t,sportFocus:{version:1}};
  assert.equal(modelReserveReport(s,done).graded,1);assert.equal(modelReserveReport(s,done).matched.hybrid.n,1);
  assert.equal(auditModelGaps(s,[final],done).missing,1);
+ assert.deepEqual(modelReserveReport(s,done).combinedCoverage.hybrid,{due:1,primaryModeled:0,reserveOnlyModeled:1,covered:1,missing:0});
  assert.equal(evaluateModelReserve([x],[final,final],done),1);assert.equal(modelReserveReport(s,done).graded,0);
 });
 test("no-feed path grades only already locked reserve, preserves primary windows and source state",()=>{
