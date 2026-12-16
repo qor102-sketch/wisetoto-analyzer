@@ -93,11 +93,11 @@ export function applyIdentityAndFinalPlan(state,proposals,at,mergeFinal){
  }
  return {state:staged,settled,blocked,alreadyVerified,before:before.summary,after:identityAudit(staged.records,at).summary};
 }
-export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=false}={}){
+export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=false,reviewLookbackDays=42}={}){
  const rows=state.records.filter(scope),groups=new Map();
  // Live lane bounded to 4 provider requests; review uses whole league ranges.
  for(const r of rows){
-  if(!directLeague(r)||r.verdict!=="PENDING"||r.startMs<at-42*D||r.startMs>at+3*D)continue;
+  if(!directLeague(r)||r.verdict!=="PENDING"||r.startMs<at-(live?42:Math.min(90,Math.max(42,Number.isFinite(reviewLookbackDays)?reviewLookbackDays:42)))*D||r.startMs>at+3*D)continue;
   if(live&&r.startMs<at&&r.lastIndependentAuditAt&&at-r.lastIndependentAuditAt<6*H)continue;
   if(live&&r.startMs>at&&(r.startMs-at>24*H||retainedIdentity(r,at).length>0||r.lastIndependentAuditAt&&at-r.lastIndependentAuditAt<H))continue;
   const k=directLeague(r),g=groups.get(k)??[];g.push(r);groups.set(k,g);
