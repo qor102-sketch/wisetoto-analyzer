@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {lockModelReserve,evaluateModelReserve,modelReserveReport,auditModelGaps,refreshModelResultsWithoutFeed} from "./model-lock-reserve.mjs";
+import {fixtureKey} from "./collect-first.mjs";
+const M=60000,D=86400000,t=Date.UTC(2026,11,16),market={win:.6,draw:.2,lose:.2};
+const f={id:"x",sport:"축구",league:"잉글랜드 프리미어리그",home:"H",away:"A",startMs:t+240*M,firstSeenAt:t-D};
+const rows=Array.from({length:42},(_,i)=>({id:String(i+1),competition:"eng.1",home:i%2?"2":"1",away:i%2?"1":"2",hs:i%3,as:(i+1)%3,startMs:t-(100-i)*D,knownAt:t-D,regulationConfirmed:true}));
+const archive={rows,resolve:n=>({H:"1",A:"2"}[n]),sourceHash:"test",duplicateIds:0},quotes=new Map([["x",{choices:Object.entries(market).map(([side,p])=>({side,p,odds:2}))}]]),done=f.startMs+180*M;
+const final={key:fixtureKey({sport:f.sport,home:f.home,away:f.away,gameDateMs:f.startMs}),sport:f.sport,league:f.league,home:f.home,away:f.away,startMs:f.startMs,verdict:"VERIFIED",verifiedAt:done-1,final:{homeScore:2,awayScore:1},resultSource:"ESPN",finalEvidence:"ESPN_SCOREBOARD_FINAL",finalProviderGameId:"999",independentIdentity:[{provider:"ESPN",id:"999",scope:"축구:eng.1",observedAt:t,evidence:"DIRECT_ESPN_EXACT_IDENTITY"}]};
+const lock=(fs,a,now=t,asOf=now)=>lockModelReserve(fs,quotes,[],a,now,asOf,{archive});
+test("separate reserve locks only on fresh long-lead quote, immutable",()=>{
+ const x=structuredClone(f),p=lock([x],undefined);
+ assert.equal(p.locked,1);assert.equal(p.activation,t);assert.ok(x.modelLongLeadV1.hybrid);
+ assert.equal(x.poisson120V1,undefined);assert.equal(x.poissonEloV1,undefined);
+ const saved=structuredClone(x);assert.equal(lock([x],t,t+M).locked,0);assert.deepEqual(x,saved);
+ assert.deepEqual(lock([structuredClone(f),structuredClone(f)],undefined),{activation:undefined,locked:0});
+ for(const lead of [64,180,2881])assert.equal(lock([{...f,startMs:t+lead*M}],undefined).locked,0);
+ assert.equal(lock([structuredClone(f)],undefined,t,t-6*M).locked,0);
+ assert.equal(lock([structuredClone(f)],undefined,done).locked,0);
+ assert.equal(evaluateModelReserve([x],[final],done),1);
+ const s={fixtures:[x],modelLongLeadStartedAt:t,poisson120StartedAt:t-D,updatedAt:t,sportFocus:{version:1}};
+ assert.equal(modelReserveReport(s,done).graded,1);assert.equal(modelReserveReport(s,done).matched.hybrid.n,1);
+ assert.equal(auditModelGaps(s,[final],done).missing,1);
+ assert.equal(evaluateModelReserve([x],[final,final],done),1);assert.equal(modelReserveReport(s,done).graded,0);
+});
+test("no-feed path grades only already locked reserve, preserves primary windows and source state",()=>{
+ const x=structuredClone(f);lock([x],undefined);
+ const state={fixtures:[x],modelLongLeadStartedAt:t,poisson120StartedAt:t-D,updatedAt:t,sportFocus:{version:1}},before=structuredClone(state);
+ const result=refreshModelResultsWithoutFeed(state,[final],done);
+ assert.equal(result.changed,true);assert.equal(result.stats.reserve,1);assert.deepEqual(state,before);
+ assert.deepEqual(result.state.fixtures[0].modelLongLeadV1,x.modelLongLeadV1);
+ assert.equal(result.state.poisson120StartedAt,t-D);assert.equal(result.state.poissonEloStartedAt,undefined);
+ assert.equal(result.state.fixtures[0].poisson120V1,undefined);
+ assert.equal(result.state.fixtures[0].poissonEloV1,undefined);
+ assert.equal(refreshModelResultsWithoutFeed(result.state,[final],done).changed,false);
+});
