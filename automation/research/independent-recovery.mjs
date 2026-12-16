@@ -53,7 +53,7 @@ export async function recover(state,now,{fetchFn=fetch,maxGroups=90}={}){
  // Discovery-only shadow. Never changes the actual verdict of a verified row.
  const shadow={...state,records:state.records.map(r=>wanted.has(r.key)?{...r,verdict:"PENDING"}:r)};
  const direct=await auditDirect(shadow,now,{maxGroups,fetchFn}),proposals=direct.proposals.filter(p=>wanted.has(p.key)),summaryReasons={};let queries=0;
- for(const p of proposals.filter(p=>!p.final?.ok&&p.identity).slice(0,12)){
+ for(const p of proposals.filter(p=>!p.final?.ok&&p.identity&&eligible.some(r=>r.key===p.key&&r.verdict==="PENDING"&&now>=r.startMs+150*M)).slice(0,12)){
   const r=eligible.find(x=>x.key===p.key);
   if(r.verdict!=="PENDING"||now<r.startMs+150*M)continue;
   try{queries++;const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+directLeague(r)+"/summary?event="+encodeURIComponent(p.identity.id),res=await fetchFn(url,{signal:AbortSignal.timeout(10000),cache:"no-store"});const q=res.ok?regulationSummary(await res.json(),r,p.identity,now):null;if(q)p.final=q;else summaryReasons[p.key]=res.ok?"REGULATION_PERIODS_UNCONFIRMED":"HTTP_"+res.status;}catch(e){summaryReasons[p.key]="SUMMARY_UNAVAILABLE";}
