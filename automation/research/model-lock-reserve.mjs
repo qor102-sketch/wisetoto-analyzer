@@ -1,7 +1,7 @@
 // Separate long-lead research; primary 180–65 minute cohorts remain unchanged.
 import {loadCompetitionArchive} from "./competition-cc0.mjs";
-import {recentHistory,resolvePoisson,finalProof,poissonReport} from "./poisson120-prospective.mjs";
-import {eloReport} from "./poisson-elo-prospective.mjs";
+import {recentHistory,resolvePoisson,finalProof,poissonReport,evaluatePoisson} from "./poisson120-prospective.mjs";
+import {eloReport,evaluateElo} from "./poisson-elo-prospective.mjs";
 import {predict} from "./goal-distribution-research.mjs";
 import {selectLock} from "./unified-lock.mjs";
 import {fixtureKey} from "./collect-first.mjs";
@@ -74,4 +74,14 @@ export function auditModelGaps(state,records,now){
  });
  const r=poissonReport(state,now),e=eloReport(state,now);
  return {due:due.length,missing:gaps.length,reportedMissing:r.deadline?.missed??null,gaps,reasonCounts:Object.fromEntries([...new Set(gaps.map(g=>g.reason))].map(k=>[k,gaps.filter(g=>g.reason===k).length])),priorLongLeadOpportunities:gaps.filter(g=>g.historicalReserveOpportunity).length,actualNewLocks:0,elo:e,primary:r.comparisons,officialChanged:false};
+}
+
+export function refreshModelResultsWithoutFeed(state,records,now){
+ if(state.sportFocus?.version!==1||!F(now))return {state,changed:false,stats:{}};
+ const fixtures=structuredClone(state.fixtures??[]),next={...state,fixtures};
+ const poisson=evaluatePoisson(fixtures,records,now),elo=evaluateElo(fixtures,records,now),reserve=evaluateModelReserve(fixtures,records,now);
+ const deadlines=(s,t)=>[poissonReport(s,t).deadline??null,eloReport(s,t).deadline??null,modelReserveReport(s,t).deadline??null];
+ const deadlineChanged=JSON.stringify(deadlines(next,now))!==JSON.stringify(deadlines(state,state.updatedAt??now));
+ const changed=!!(poisson||elo||reserve||deadlineChanged);
+ return {state:changed?{...next,updatedAt:now}:state,changed,stats:{poisson,elo,reserve,deadlineChanged}};
 }
