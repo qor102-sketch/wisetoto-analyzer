@@ -45,6 +45,21 @@ jobs:
           path: /tmp/mlb-review.json
           retention-days: 7
           if-no-files-found: error
+      - name: Acquire complete closed MLB seasons for review only
+        if: github.head_ref == 'research/baseball-season-archive-v1'
+        run: |
+          set -euo pipefail
+          node automation/research/baseball-season-archive.mjs /tmp/baseball-season-review
+          test -s /tmp/baseball-season-review/mlb-2025-season-review.json
+          test -s /tmp/baseball-season-review/mlb-2026-season-review.json
+      - name: Retain full MLB season snapshots for review
+        if: github.head_ref == 'research/baseball-season-archive-v1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlb-closed-season-review-only
+          path: /tmp/baseball-season-review/*.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Probe official J.League J2 format (read-only, no result mutations)
         run: node automation/research/probe-jleague-j2.mjs
       - name: Probe official J1/J2 pregame lineup page format (read-only, no PRE mutations)
