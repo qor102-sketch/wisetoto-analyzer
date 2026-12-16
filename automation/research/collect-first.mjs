@@ -1,3 +1,4 @@
+import {corroboratedStrictReport} from "./strict-proof-market-calibration.mjs";
 import {identityAudit} from "./fixture-integrity.mjs";
 // Collection-first ledger: every Betman fixture in the 30min-to-kickoff window.
 // Zero predictions. Results are added ONLY when a provider confirms final.
@@ -235,6 +236,7 @@ export function projection(state,now=Date.now()){
    resultAudit:finalAuditBacklog(state,now),
    qualityAudit:diagnoseDataQuality(state,now),
    sourceIdentity:identityAudit(all,now).summary,
+   strictIndependentCorroborated:corroboratedStrictReport({...state,records:all},now),
    operationalEffect:publicOperationalEffect(state),
    source:{lastFeedAt:state?.lastFeedAt??null,ok:state?.lastFeedOk===true,error:state?.lastFeedError??null,
      lastCaptureSummary:state?.lastCaptureSummary??null},
