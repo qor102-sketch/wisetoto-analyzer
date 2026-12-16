@@ -1,3 +1,4 @@
+import {evaluateMarketDraw,marketDrawReport} from "./market-draw-prospective.mjs";
 // Separate long-lead research; primary 180–65 minute cohorts remain unchanged.
 import {loadCompetitionArchive} from "./competition-cc0.mjs";
 import {recentHistory,resolvePoisson,finalProof,poissonReport,evaluatePoisson} from "./poisson120-prospective.mjs";
@@ -104,9 +105,9 @@ export function auditModelGaps(state,records,now){
 export function refreshModelResultsWithoutFeed(state,records,now){
  if(state.sportFocus?.version!==1||!F(now))return {state,changed:false,stats:{}};
  const fixtures=structuredClone(state.fixtures??[]),next={...state,fixtures};
- const poisson=evaluatePoisson(fixtures,records,now),elo=evaluateElo(fixtures,records,now),reserve=evaluateModelReserve(fixtures,records,now);
- const deadlines=(s,t)=>[poissonReport(s,t).deadline??null,eloReport(s,t).deadline??null,modelReserveReport(s,t).deadline??null];
+ const poisson=evaluatePoisson(fixtures,records,now),elo=evaluateElo(fixtures,records,now),reserve=evaluateModelReserve(fixtures,records,now),draw=evaluateMarketDraw(fixtures,records,now);
+ const deadlines=(s,t)=>[poissonReport(s,t).deadline??null,eloReport(s,t).deadline??null,modelReserveReport(s,t).deadline??null,marketDrawReport(s,t).primary?.deadline??null,marketDrawReport(s,t).reserve?.deadline??null,marketDrawReport(s,t).status];
  const deadlineChanged=JSON.stringify(deadlines(next,now))!==JSON.stringify(deadlines(state,state.updatedAt??now));
- const changed=!!(poisson||elo||reserve||deadlineChanged);
- return {state:changed?{...next,updatedAt:now}:state,changed,stats:{poisson,elo,reserve,deadlineChanged}};
+ const changed=!!(poisson||elo||reserve||draw||deadlineChanged);
+ return {state:changed?{...next,updatedAt:now}:state,changed,stats:{poisson,elo,reserve,draw,deadlineChanged}};
 }
