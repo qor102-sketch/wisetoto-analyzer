@@ -57,7 +57,25 @@ export function modelReserveReport(state,now){
  const g=locks.filter(({f,c})=>f.modelLongLeadEvaluation?.status==="VERIFIED"&&F(f.modelLongLeadEvaluation.verifiedAt)&&f.modelLongLeadEvaluation.verifiedAt>f.startMs&&f.modelLongLeadEvaluation.verifiedAt<=now&&validProb(c.poisson)&&validProb(c.hybrid)).map(({f,c})=>({...c,y:f.modelLongLeadEvaluation.y,league:f.league}));
  const summary=g=>Object.fromEntries(["market","poisson","elo","hybrid"].map(k=>[k,metric(g,k)]));
  const confidence=[.5,.55,.6,.65,.7].map(t=>{const z=g.filter(r=>Math.max(...Object.values(r.hybrid))>=t);return {threshold:t,coverage:g.length?z.length/g.length:null,...summary(z)};});
- return {...base,status:now<a+28*D?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+28*D,locked:locks.length,modeled:locks.filter(({c})=>validProb(c.hybrid)).length,graded:g.length,deadline:{due:due.length,covered:due.filter(f=>select(f,a,now)).length},matched:summary(g),confidence,draws:g.filter(r=>r.y==="draw").length,drawHits:g.filter(r=>r.y==="draw"&&top(r.hybrid)==="draw").length};
+ // Only compare prospective deadlines in the new reserve cohort, never revise old missed counts.
+ const cohort=fs.filter(f=>F(f.firstSeenAt)&&f.firstSeenAt<=f.startMs-180*M&&f.startMs-180*M>=a&&f.startMs-65*M<=now&&f.startMs<a+28*D);
+ const primary=(f,k)=>{
+   if(k==="poisson"){const b=state.poisson120StartedAt,v=f.poisson120V1;
+     if(v?.version!=="poisson120-prospective-v1")return null;
+     return primaryValid(f,v.standard,b,now,65,120)?v.standard:primaryValid(f,v.early,b,now,120,180,true)?v.early:null;}
+   const b=state.poissonEloStartedAt,v=f.poissonEloV1;
+   return v?.version==="poisson-elo-prospective-v1"&&primaryValid(f,v,b,now,65,180)&&v.asOf>=f.firstSeenAt?v:null;
+ };
+ const combinedCoverage=Object.fromEntries(["poisson","hybrid"].map(k=>{
+   let primaryModeled=0,reserveOnlyModeled=0,missing=0;
+   for(const f of cohort){
+     if(validProb(primary(f,k)?.[k]))primaryModeled++;
+     else if(validProb(select(f,a,now)?.[k]))reserveOnlyModeled++;
+     else missing++;
+   }
+   return [k,{due:cohort.length,primaryModeled,reserveOnlyModeled,covered:primaryModeled+reserveOnlyModeled,missing}];
+ }));
+ return {...base,status:now<a+28*D?"COLLECTING":"REVIEW_REQUIRED",startedAt:a,endsAt:a+28*D,locked:locks.length,modeled:locks.filter(({c})=>validProb(c.hybrid)).length,graded:g.length,deadline:{due:due.length,covered:due.filter(f=>select(f,a,now)).length},matched:summary(g),combinedCoverage,confidence,draws:g.filter(r=>r.y==="draw").length,drawHits:g.filter(r=>r.y==="draw"&&top(r.hybrid)==="draw").length};
 }
 // Read-only audit: snapshot absence is not proof that the source was down for that fixture.
 function primaryValid(f,c,a,now,min,max,exclusive=false){
