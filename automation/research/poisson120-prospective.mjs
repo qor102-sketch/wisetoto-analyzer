@@ -53,7 +53,7 @@ const unique=(f,k,x)=>!!k&&x.ids.get(f.id)?.length===1&&x.keys.get(k)?.length===
 export function lockPoisson(fixtures,markets,records,previous,now,asOf,v6Activation,{archive:provided}={}){
  let activation=previous,locked=0;
  if(![now,asOf].every(F)||asOf>now||now-asOf>5*M)return {activation,locked};
- const due=fixtures.filter(f=>comp(f)&&!f.truth&&F(f.startMs)&&F(f.firstSeenAt)&&f.firstSeenAt<=now&&f.startMs-now>=65*M&&f.startMs-now<=180*M&&marketProb(markets.get(f.id)));
+ const due=fixtures.filter(f=>comp(f)&&!f.truth&&F(f.startMs)&&F(f.firstSeenAt)&&f.firstSeenAt<=asOf&&f.startMs-now>=65*M&&f.startMs-now<=180*M&&marketProb(markets.get(f.id)));
  if(!due.length)return {activation,locked};
  const base=provided??getArchive();if(base.duplicateIds)throw Error("POISSON_ARCHIVE_DUPLICATES");
  const history=recentHistory(base,records,asOf),a=history.archive;
@@ -71,7 +71,7 @@ export function lockPoisson(fixtures,markets,records,previous,now,asOf,v6Activat
   f.poisson120V1={...(old??{version:V}),[stage]:{asOf,lockedAt:now,market,poisson:raw,v5:validProb(v5)?v5:null,v5Source:same?"SAME_OBSERVATION_V6":"SAME_OBSERVATION_V5_CODE",mix10:raw?blend(market,raw,.1):null,mix20:raw?blend(market,raw,.2):null,model:{...model,dataPolicy:"CC0_PLUS_VERIFIED_LEDGER_V1",ledgerHistoryRows:history.added.filter(r=>r.competition===comp(f)).length,ledgerHistoryHash:createHash("sha256").update(JSON.stringify(history.added.filter(r=>r.competition===comp(f)).sort((a,b)=>a.id.localeCompare(b.id)))).digest("hex"),ledgerHistoryCutoff:asOf},officialChanged:false}};
   locked++;
  }
- return {activation,locked};
+ return {activation:locked?activation:previous,locked};
 }
 function select(f,a,now){
  if(f.poisson120V1?.version!==V||!F(a))return null;
