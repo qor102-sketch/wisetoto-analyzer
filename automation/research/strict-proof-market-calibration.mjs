@@ -10,15 +10,15 @@ export async function strictAudit(state,now,{fetchFn=fetch}={}){
  const a=identityAudit(state.records,now),strict=state.records.filter(r=>!a.blocked.has(r.key)&&finalProof(r,now)),g=state.records.filter(r=>r.verdict==="VERIFIED"&&!a.blocked.has(r.key)&&!finalProof(r,now)),wanted=new Set(g.map(r=>r.key));
  const reason=r=>!r.finalEvidence?"NO_FINAL_EVIDENCE":!r.finalProviderGameId?"NO_FINAL_ID":!r.resultSource?"NO_SOURCE":r.resultSource==="SPORTSAPI"?"NONINDEPENDENT_SOURCE":!F(r.verifiedAt)||r.verifiedAt<=r.startMs||r.verifiedAt>now?"TIME_INVALID":!["homeScore","awayScore"].every(k=>Number.isInteger(r.final?.[k])&&r.final[k]>=0&&r.final[k]<=30)?"SCORE_INVALID":"SOURCE_ID_UNCONFIRMED";
  const groups=(rs,fn)=>Object.fromEntries([...new Set(rs.map(fn))].map(k=>[k,rs.filter(r=>fn(r)===k).length]));
- const shadow={...state,records:state.records.map(r=>wanted.has(r.key)?{...r,verdict:"PENDING"}:r)};
- const q=await auditDirect(shadow,now,{maxGroups:90,fetchFn}),confirmed=[],conflicts=[];
+ const shadow={...state,records:state.records.filter(r=>wanted.has(r.key)).map(r=>({...r,verdict:"PENDING"}))};
+ const q=await auditDirect(shadow,now,{maxGroups:90,reviewLookbackDays:90,fetchFn}),confirmed=[],conflicts=[];
  for(const p of q.proposals.filter(p=>wanted.has(p.key)&&p.final?.ok&&p.final.finalConfirmed&&p.final.source==="ESPN"&&p.final.gameId===p.identity?.id)){
   const r=g.find(r=>r.key===p.key),identity=p.identity,rows=state.records.map(x=>x.key===r.key?{...x,independentIdentity:[...(x.independentIdentity??[]),identity]}:x),b=identityAudit(rows,now);
   if([...b.blocked].some(k=>!a.blocked.has(k)))continue;
   if(!sameScore(r.final,p.final.result)){conflicts.push({key:r.key,existing:r.final,source:p.final.result});continue;}
   confirmed.push({key:r.key,league:r.league,source:"ESPN",gameId:identity.id,observedAt:now,score:p.final.result,sourceEvidence:p.final.sourceEvidence,sourceKickoffAt:identity.sourceKickoffAt});
  }
- return {rows:state.records.length,strict:strict.length,target:Math.ceil(state.records.length*.95),needed:Math.max(0,Math.ceil(state.records.length*.95)-strict.length),verified:state.records.filter(r=>r.verdict==="VERIFIED").length,quarantined:a.blocked.size,verifiedWithoutStrict:g.length,reasons:groups(g,reason),sources:groups(g,r=>r.resultSource??"UNKNOWN"),leagues:groups(g,r=>r.league),gapRows:g.map(r=>({key:r.key,league:r.league,reason:reason(r),source:r.resultSource,startMs:r.startMs,hasIdentity:retainedIdentity(r,now).length>0,withinDiscovery:!!directLeague(r)&&r.startMs>=now-42*D})),freshCorroborations:confirmed,conflicts,requests:q.sources.length,errors:q.errors,actualRepairs:0,historicalProofUnchanged:true};
+ return {rows:state.records.length,strict:strict.length,target:Math.ceil(state.records.length*.95),needed:Math.max(0,Math.ceil(state.records.length*.95)-strict.length),verified:state.records.filter(r=>r.verdict==="VERIFIED").length,quarantined:a.blocked.size,verifiedWithoutStrict:g.length,reasons:groups(g,reason),sources:groups(g,r=>r.resultSource??"UNKNOWN"),leagues:groups(g,r=>r.league),gapRows:g.map(r=>({key:r.key,league:r.league,reason:reason(r),source:r.resultSource,startMs:r.startMs,hasIdentity:retainedIdentity(r,now).length>0,withinDiscovery:!!directLeague(r)&&r.startMs>=now-90*D})),freshCorroborations:confirmed,conflicts,requests:q.sources.length,errors:q.errors,actualRepairs:0,historicalProofUnchanged:true};
 }
 const key=f=>fixtureKey({sport:f.sport,home:f.home,away:f.away,gameDateMs:f.startMs});
 export function matchedRows(state,records,now){
