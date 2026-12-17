@@ -1,0 +1,50 @@
+name: Soccer regulation historical evidence audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: soccer-regulation-history-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    if: github.head_ref == 'research/soccer-regulation-history-audit-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable actual snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          for f in collect-first research; do
+            gh api "/repos/$GITHUB_REPOSITORY/contents/$f-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > "/tmp/$f.json"
+          done
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Read-only historical score basis audit
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {auditRegulation} from './automation/research/soccer-regulation-history-audit.mjs';
+          const l=JSON.parse(readFileSync('/tmp/collect-first.json')),r=JSON.parse(readFileSync('/tmp/research.json')),before=JSON.stringify([l,r]);
+          if(l.schema!=='wisetoto-collect-first-v1'||r.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const out=await auditRegulation(l,r,Date.now(),{limit:24});
+          if(before!==JSON.stringify([l,r]))throw Error('INPUT_MUTATED');
+          const result={stateRef:process.env.STATE_REF,...out};
+          writeFileSync('/tmp/soccer-regulation-audit.json',JSON.stringify(result,null,2));console.log('SOCCER_REGULATION_AUDIT '+JSON.stringify(result));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soccer-regulation-audit
+          path: /tmp/soccer-regulation-audit.json
+          retention-days: 7
