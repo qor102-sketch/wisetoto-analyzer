@@ -43,7 +43,10 @@ def ids(rows):
     if len(out)!=len(rows): raise ValueError("duplicate or missing reference id")
     return out
 
-player_ids = ids(json.loads((ROOT/"players.json").read_text()))
+player_reference = json.loads((ROOT/"players.json").read_text())
+player_ids = ids(player_reference)
+# Static archive role only; not a verified match-date position or live roster.
+player_roles = {x["wyId"]: (x.get("role") or {}).get("code2") for x in player_reference}
 team_ids = ids(json.loads((ROOT/"teams.json").read_text()))
 rows, stats = [], {}
 seen_global = set()
@@ -85,7 +88,7 @@ for country, league in LEAGUES.items():
             roster=starters+[x.get("playerId") for x in bench]
             if len(starters)!=11 or len(set(roster))!=len(roster) or not set(roster)<=player_ids or set(roster)&set(pstats): valid=False;reasons.add("LINEUP_OR_ID");break
             for pid in roster:
-                pstats[pid]={"id":str(pid),"side":side,"starter":pid in starters,"enter":0 if pid in starters else None,"exit":None,"shots":0,"goals":0,"assists":0,"pass":0,"accurate":0,"duelsWon":0,"interceptions":0,"red":False}
+                pstats[pid]={"id":str(pid),"side":side,"archiveRole":player_roles.get(pid),"starter":pid in starters,"enter":0 if pid in starters else None,"exit":None,"shots":0,"goals":0,"assists":0,"pass":0,"accurate":0,"duelsWon":0,"interceptions":0,"red":False}
             for sub in subs:
                 i,o,minute=sub.get("playerIn"),sub.get("playerOut"),sub.get("minute")
                 if i not in roster or o not in roster or not isinstance(minute,(int,float)) or not 0<=minute<=130 or pstats[i]["enter"] is not None or pstats[o]["enter"] is None or pstats[o]["exit"] is not None: valid=False;reasons.add("SUBSTITUTION_ID_OR_CLOCK");break
