@@ -1,3 +1,4 @@
+import {lockMarketDraw,evaluateMarketDraw,marketDrawReport} from "./market-draw-prospective.mjs";
 import {captureFirstQuote,unifiedEvaluation,unifiedReport} from "./unified-lock.mjs";
 import {lockModelReserve,evaluateModelReserve,modelReserveReport} from "./model-lock-reserve.mjs";
 import {lockElo,evaluateElo,eloReport} from "./poisson-elo-prospective.mjs";
@@ -264,12 +265,16 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
  const modelReserve=state.sportFocus?.version===1?lockModelReserve(fixtures,currentMarkets,collectionRecords,state.modelLongLeadStartedAt,now,observedAt):{activation:state.modelLongLeadStartedAt,locked:0};
  const modelReserveChanged=state.sportFocus?.version===1?evaluateModelReserve(fixtures,collectionRecords,now):0;
  const modelReserveDeadlineChanged=JSON.stringify(modelReserveReport({...state,fixtures,modelLongLeadStartedAt:modelReserve.activation},now).deadline??null)!==JSON.stringify(modelReserveReport(state,state.updatedAt??now).deadline??null);
- const stats={modelReserveLocked:modelReserve.locked,modelReserveChanged,modelReserveDeadlineChanged,eloLocked:elo.locked,eloChanged,eloDeadlineChanged,poissonLocked:poisson.locked,poissonChanged,poissonDeadlineChanged,unifiedLocked:first.locked,unifiedChanged,unifiedDeadlineChanged,competitionEvaluationChanged,compDeadlineChanged,competitionLocked:comp.locked,competitionActivated:comp.activated,reserveDeadlineChanged,reserveLocked:reserve.locked,reserveActivated:reserve.activated,prospectiveLocked:prospective.locked,prospectiveActivated:prospective.activated,prospectiveDeadlineChanged,specificActivated,specificLocked,specificDeadlineChanged,total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
+ const draw=state.sportFocus?.version===1?lockMarketDraw(fixtures,currentMarkets,collectionRecords,state.marketDrawStartedAt,now,observedAt):{activation:state.marketDrawStartedAt,locked:0};
+ const drawChanged=state.sportFocus?.version===1?evaluateMarketDraw(fixtures,collectionRecords,now):0;
+ const deadlines=(s,t)=>{const p=marketDrawReport(s,t);return [p.primary?.deadline??null,p.reserve?.deadline??null,p.status];};
+ const drawDeadlineChanged=JSON.stringify(deadlines({...state,fixtures,marketDrawStartedAt:draw.activation},now))!==JSON.stringify(deadlines(state,state.updatedAt??now));
+ const stats={marketDrawLocked:draw.locked,drawChanged,drawDeadlineChanged,modelReserveLocked:modelReserve.locked,modelReserveChanged,modelReserveDeadlineChanged,eloLocked:elo.locked,eloChanged,eloDeadlineChanged,poissonLocked:poisson.locked,poissonChanged,poissonDeadlineChanged,unifiedLocked:first.locked,unifiedChanged,unifiedDeadlineChanged,competitionEvaluationChanged,compDeadlineChanged,competitionLocked:comp.locked,competitionActivated:comp.activated,reserveDeadlineChanged,reserveLocked:reserve.locked,reserveActivated:reserve.activated,prospectiveLocked:prospective.locked,prospectiveActivated:prospective.activated,prospectiveDeadlineChanged,specificActivated,specificLocked,specificDeadlineChanged,total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
    observed:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.top1).length,
    researchTop1:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.stage==="RESEARCH_TOP1").length,
    verified:fixtures.filter(f=>f.truth&&!f.truth.untrained).length,
    pilotMilestone:startedAt!==null&&(!priorPilot||priorPilot.lastReportedWeek!==milestone)};
- return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt,specificStartedAt,prospectiveV6StartedAt:prospective.activation,reserveV1StartedAt:reserve.activation,competitionV1StartedAt:comp.activation,unifiedStartedAt:first.activation,poisson120StartedAt:poisson.activation,poissonEloStartedAt:elo.activation,modelLongLeadStartedAt:modelReserve.activation},stats};
+ return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt,specificStartedAt,prospectiveV6StartedAt:prospective.activation,reserveV1StartedAt:reserve.activation,competitionV1StartedAt:comp.activation,unifiedStartedAt:first.activation,poisson120StartedAt:poisson.activation,poissonEloStartedAt:elo.activation,modelLongLeadStartedAt:modelReserve.activation,marketDrawStartedAt:draw.activation},stats};
 }
 export function publicEvidence(state,now=Date.now()){
  const upcoming=withoutNba(state?.fixtures).filter(f=>f.startMs>now&&f.startMs<now+7*DAY)
@@ -300,6 +305,7 @@ export function publicEvidence(state,now=Date.now()){
    poisson120Accuracy:poissonReport(state,now),
     poissonEloAccuracy:eloReport(state,now),
     modelLongLeadAccuracy:modelReserveReport(state,now),
+    marketDrawAccuracy:marketDrawReport(state,now),
    counts:{future:upcoming.length,observed:upcoming.filter(r=>r.lastEvidence?.top1).length,
      researchTop1:upcoming.filter(r=>r.lastEvidence?.stage==="RESEARCH_TOP1").length,
      insufficient:upcoming.filter(r=>r.lastEvidence?.stage!=="RESEARCH_TOP1").length},records:rows};
