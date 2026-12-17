@@ -290,6 +290,8 @@ export function espnLeague(fixture){
  // Extra independent ESPN scoreboard competitions remain fail-closed:
  // a league slug alone cannot verify a match without unique ID, both teams,
  // kickoff, final-only status and plausible regulation score.
+ if(/^(이탈리아fa컵|코파이탈리아|coppaitalia)$/.test(l))return "ita.coppa_italia";
+ if(/^(fifa인터컨티넨탈컵|fifaintercontinentalcup|인터컨티넨탈컵)$/.test(l))return "fifa.intercontinental_cup";
  if(/세리에b|serieb|이탈리아2부리그/.test(l))return "ita.2";
  if(/세리에a|세리에아|seriea/.test(l))return "ita.1";
  if(/잉글랜드fa컵|잉글랜드에프에이컵|facup/.test(l))return "eng.fa";
