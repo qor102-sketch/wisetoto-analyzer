@@ -37,7 +37,7 @@ test("retained identity, collision quarantine and no invented check",async()=>{
  assert.equal(state.records[0].verdict,"VERIFIED");assert.deepEqual(state.records[0].final,{homeScore:2,awayScore:1});
 });
 test("overdue unaudited and explicit regulation pending are distinct from waiting for end",()=>{
- assert.equal(finalVerificationStatus(r,start+M),"WAITING_FOR_END");
+ assert.equal(finalVerificationStatus(r,start+60000),"WAITING_FOR_END");
  assert.equal(finalVerificationStatus(r,now),"FINAL_AUDIT_NOT_ATTEMPTED");
  assert.equal(finalVerificationStatus({...r,checkReason:"ESPN_CUP_REGULATION_SCORE_UNCONFIRMED",lastResultCheckAt:now},now),"REGULATION_PROOF_PENDING");
 });
