@@ -49,3 +49,34 @@ export function positiveValueCandidate(pick){
  return Number.isFinite(p)&&p>0&&p<=100&&Number.isFinite(odds)&&odds>1&&
    Number.isFinite(ev)&&ev>0&&p*odds-100>0;
 }
+
+ // Soccer market result is the end of the second half, including both stoppage times.
+ // Match completion alone (AET/PEN/FINAL) cannot prove its score basis.
+ export function soccerRegulationProof(root){
+  const nodes=[root,root?.data,root?.fixture,root?.data?.fixture,root?.match,root?.data?.match,root?.response?.[0],root?.data?.event].map(text);
+  const tokens=nodes.flatMap(n=>["status","matchStatus","statusCode","statusShort","state","gameStatus"].flatMap(k=>{
+   const v=n[k];return v&&typeof v==="object"?[v.short,v.long,v.code,v.status,v.description,v.name,v.detail]:[v];
+  })).map(normal).filter(Boolean);
+  const extra=tokens.some(t=>/PEN|SHOOT.?OUT|EXTRA|AET|(?:^|_)ET(?:_|$)|(?:^|_)PK(?:_|$)/.test(t));
+  if(!finalStatusProof(root).ok||tokens.some(t=>/CANCEL|POSTPON|ABANDON|SUSPEND|FORFEIT|WALKOVER|AWARD/.test(t)))return {ok:false,reason:"SOCCER_FINAL_STATUS_UNCONFIRMED"};
+  const integer=v=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<=30?v:typeof v==="string"&&/^\d{1,2}$/.test(v)&&Number(v)<=30?Number(v):null;
+  const pairs=[];
+  for(const n of nodes){
+   for(const holder of [n,n.score,n.scores,n.result]){
+    if(!holder||typeof holder!=="object")continue;
+    for(const k of ["regulation","regulationTime","regulationScore","regularTime","regularTimeScore","score90","score90Minutes"]){
+     const q=holder[k];if(!q||typeof q!=="object")continue;
+     const home=integer(q.home??q.homeScore),away=integer(q.away??q.awayScore);
+     if(home!==null&&away!==null)pairs.push({homeScore:home,awayScore:away});
+    }
+   }
+  }
+  if(pairs.length){
+   const first=pairs[0];
+   if(pairs.some(x=>x.homeScore!==first.homeScore||x.awayScore!==first.awayScore)||extra&&first.homeScore!==first.awayScore)return {ok:false,reason:"SOCCER_REGULATION_SCORE_CONFLICT"};
+   return {ok:true,score:first,evidence:"EXPLICIT_REGULATION_SCORE"};
+  }
+  if(extra)return {ok:false,reason:"SOCCER_REGULATION_SCORE_UNCONFIRMED"};
+  if(!tokens.some(t=>["FT","FULL_TIME","FULLTIME","STATUS_FULL_TIME"].includes(t)))return {ok:false,reason:"SOCCER_REGULATION_SCORE_UNCONFIRMED"};
+  return {ok:true,score:null,evidence:"EXPLICIT_REGULATION_FT"};
+ }

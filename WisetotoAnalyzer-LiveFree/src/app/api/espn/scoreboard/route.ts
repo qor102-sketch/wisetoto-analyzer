@@ -2,6 +2,7 @@
 // ESPN is independently queried; we never infer a FINAL from a live score.
 const CODES:Record<string,[string,string]>={
  mlb:["baseball","mlb"],
+ "ita.coppa_italia":["soccer","ita.coppa_italia"],"fifa.intercontinental_cup":["soccer","fifa.intercontinental_cup"],
  "ita.1":["soccer","ita.1"],"eng.league_cup":["soccer","eng.league_cup"],
  "eng.1":["soccer","eng.1"],
  "eng.2":["soccer","eng.2"],"aus.1":["soccer","aus.1"],"jpn.1":["soccer","jpn.1"],"esp.1":["soccer","esp.1"],
@@ -42,12 +43,15 @@ export async function GET(request:Request){
    completed:e.status?.type?.completed===true,
    statusName:safe(e.status?.type?.name),
    statusDescription:safe(e.status?.type?.description),
+   statusDetail:safe(e.status?.type?.detail),statusShortDetail:safe(e.status?.type?.shortDetail),
    competitors:(Array.isArray(e.competitions?.[0]?.competitors)?
      e.competitions[0].competitors:[]).slice(0,2).map((c:any)=>({
     homeAway:c.homeAway==="home"?"home":c.homeAway==="away"?"away":null,
     name:safe(c.team?.displayName),teamId:safe(c.team?.id),
     shortName:safe(c.team?.shortDisplayName),
     abbreviation:safe(c.team?.abbreviation),
+    shootoutScore:typeof c.shootoutScore==="number"||typeof c.shootoutScore==="string"?String(c.shootoutScore).slice(0,8):null,
+    linescores:Array.isArray(c.linescores)?c.linescores.slice(0,8).map((p:any)=>({period:typeof p.period==="number"?p.period:null})):[],
     score:typeof c.score==="number"||typeof c.score==="string"?String(c.score).slice(0,8):null
    }))
   }));

@@ -413,10 +413,10 @@ export function parseEspnFinal(payload,fixture,{now=Date.now(),league=espnLeague
  const matched=findEspnFixtureEvent(payload,fixture,{league});
  if(!matched.ok)return matched;
  const {gameId,event}=matched;
- const finalText=String(event.statusName??event.statusDescription??"").toUpperCase();
+ const finalText=[event.statusName,event.statusDescription,event.statusDetail,event.statusShortDetail].filter(Boolean).join(" ").toUpperCase();
  // ESPN cup results can reflect extra time or penalties. Betman 1X2 typically
  // settles regulation time; without its distinct 90-minute score, quarantine.
- if(fixture.sport==="축구"&&/PEN|EXTRA|(?:^|_)ET(?:_|$)|AET/.test(finalText))
+ if(fixture.sport==="축구"&&(/PEN|SHOOT.?OUT|EXTRA|(?:^|[ _])ET(?:[ _]|$)|AET|(?:^|[ _])PK(?:[ _]|$)/.test(finalText)||event.competitors.some(c=>Number(c.shootoutScore)>0||Array.isArray(c.linescores)&&c.linescores.some(p=>Number(p.period)>2))))
   return {ok:false,waitReason:"ESPN_EXTRA_TIME_OR_PENALTIES_REQUIRE_REGULATION_SCORE"};
  if(now<fixture.startMs+2*hours||event.completed!==true||
    !/FINAL|FULL.?TIME|FINISH|COMPLETE/.test(finalText))
