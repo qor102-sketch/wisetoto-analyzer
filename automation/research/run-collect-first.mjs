@@ -8,6 +8,7 @@ import {lookupVolleyballFinal} from "./volleyball-result.mjs";
 import {lookupNaverScheduleFinal} from "./naver-fast-final.mjs";
 import {naverOutageGroup} from "./naver-outage-group.mjs";
 import {espnLeague,lookupEspnFinal} from "./espn-fast-final.mjs";
+import {isRegulationCup,lookupCupFinal} from "./espn-cup-regulation.mjs";
 import {isJleagueJ2,lookupJleagueJ2Final} from "./jleague-j2-final.mjs";
 import {hasAuditedJleagueCupFixture,isJleagueCupExtraTimeUnsettleable,lookupOfficialJleagueCupFinal} from "./jleague-cup-final.mjs";
 import {hasAuditedWkblFixture,lookupWkblDualFinal} from "./wkbl-dual-final.mjs";
@@ -82,7 +83,7 @@ console.log("PREGAME_LINEUP_AUDIT "+JSON.stringify(lineupScan.summary));
   // one NPB detail only when a historical APBC fixture is due for audit.
   const apbcDue=state.records.filter(r=>r.verdict==="PENDING"&&isApbcFixture(r)&&observed-r.startMs>=240*60000&&(!Number.isFinite(r.lastApbcAuditAt)||observed-r.lastApbcAuditAt>=6*3600000));
   const direct=await auditDirect(state,observed,{maxGroups:apbcDue.length?2:4,live:true});
-  const recovered=applyIdentityAndFinalPlan(state,direct.proposals,Date.now(),mergeProviderFinal);
+  const recovered=applyIdentityAndFinalPlan(state,direct.proposals.map(p=>isRegulationCup(state.records.find(r=>r.key===p.key))?{...p,final:null}:p),Date.now(),mergeProviderFinal);
   const attempted=new Set(direct.attempted);
   state={...recovered.state,records:recovered.state.records.map(r=>attempted.has(r.key)?{...r,lastIndependentAuditAt:observed,independentAuditPhase:((Number.isInteger(r.independentAuditPhase)?r.independentAuditPhase:0)+1)%3}:r)};
   console.log("INDEPENDENT_IDENTITY_AUDIT "+JSON.stringify({attempted:attempted.size,newVerified:recovered.settled,alreadyVerified:recovered.alreadyVerified,blocked:recovered.blocked,before:recovered.before,after:recovered.after,errors:direct.errors,reasons:direct.reasons}));
@@ -125,6 +126,19 @@ const finalQueue=selectFinalAuditRows(focused?{...state,records:focusRows(state.
 console.log("FINAL_BACKLOG_BEFORE "+JSON.stringify({...finalAuditBacklog(state,Date.now()),selected:finalQueue.length,
  selectedBySport:Object.fromEntries(["축구","농구","야구","배구"].map(s=>[s,finalQueue.filter(r=>r.sport===s).length]))}));
 for(const r of finalQueue){
+ if(isRegulationCup(r)){
+  const result=await lookupCupFinal(r,state.records,Date.now());
+  if(result.attempted){
+   finalChecked++;
+   state=mergeProviderFinal(state,r.key,result,Date.now());
+   if(state.records.find(x=>x.key===r.key)?.verdict==="VERIFIED"){finalConfirmed++;confirmedBySource.ESPN=(confirmedBySource.ESPN??0)+1;}
+   else {const reason=state.records.find(x=>x.key===r.key)?.checkReason??result.waitReason??"ESPN_CUP_UNCONFIRMED";finalWaitReasons[reason]=(finalWaitReasons[reason]??0)+1;espnFailureReasons[reason]=(espnFailureReasons[reason]??0)+1;}
+  }else{
+   finalDeferred++;finalWaitReasons[result.waitReason]=(finalWaitReasons[result.waitReason]??0)+1;
+   state=deferFinalWithoutProvider(state,r.key,result.waitReason,Date.now());
+  }
+  continue; // Never use a generic AET/penalty final from another provider.
+ }
  let confirmed=null,reasons=[],providerAttempted=false;
  if(isJleagueCupExtraTimeUnsettleable(r)){
   // AET 1-2 is not Betman's regulation 90-minute 1X2 result.

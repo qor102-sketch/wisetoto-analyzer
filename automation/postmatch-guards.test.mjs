@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {finalStatusProof,scorePlausibility,validateFinalResult,positiveValueCandidate} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
+import {finalStatusProof,scorePlausibility,validateFinalResult,positiveValueCandidate,soccerRegulationProof} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
 test("final source must declare actual game completion, not just parse a score",()=>{
  for(const payload of [{data:{score:{home:2,away:2}}},{data:{fixture:{status:"LIVE"}}},{status:"pending",score:{home:2,away:1}}])
   assert.equal(finalStatusProof(payload).ok,false);
@@ -49,4 +49,24 @@ test("real SportsAPI result handler refuses LIVE scores, volleyball 2:2 and acce
   globalThis.fetch=originalFetch;
   if(oldKey===undefined)delete process.env.SPORTSAPI_KEY;else process.env.SPORTSAPI_KEY=oldKey;
  }
+});
+
+test("soccer 90 plus stoppage only; AET and penalties need distinct regulation proof",()=>{
+ for(const status of ["AET","PEN","FINAL"]){
+  assert.equal(soccerRegulationProof({fixture:{status:{short:status},score:{homeScore:5,awayScore:4}}}).ok,false);
+ }
+ assert.deepEqual(soccerRegulationProof({fixture:{status:{short:"PEN"},score:{home:5,away:4,regulation:{home:0,away:0}}}}).score,{homeScore:0,awayScore:0});
+ assert.equal(soccerRegulationProof({fixture:{status:{short:"FT",long:"After Extra Time"}}}).ok,false);
+ assert.equal(soccerRegulationProof({fixture:{status:"AET",regulation:{home:2,away:1}}}).ok,false);
+ assert.equal(soccerRegulationProof({fixture:{status:"FT"}}).ok,true);
+});
+test("real result route uses explicit regulation for penalty shootout, rejects raw totals",async()=>{
+ const {GET}=await import("../WisetotoAnalyzer-LiveFree/src/app/api/fixture/result/route.ts");
+ const oldKey=process.env.SPORTSAPI_KEY,originalFetch=globalThis.fetch;process.env.SPORTSAPI_KEY="ci-fixture-only";
+ try{
+  const call=async fixture=>{globalThis.fetch=async()=>Response.json({fixture});return GET(new Request("http://localhost/api/fixture/result?id=1&sport="+encodeURIComponent("축구")));};
+  let x=await call({status:"PEN",score:{homeScore:5,awayScore:4}});assert.equal(x.status,409);
+  x=await call({status:"PEN",score:{homeScore:5,awayScore:4,regulation:{home:1,away:1}}});
+  assert.equal(x.status,200);const p=await x.json();assert.equal(p.scoreBasis,"REGULATION_90_PLUS_STOPPAGE");assert.equal(p.result.homeScore,1);assert.equal(p.result.awayScore,1);
+ }finally{globalThis.fetch=originalFetch;if(oldKey===undefined)delete process.env.SPORTSAPI_KEY;else process.env.SPORTSAPI_KEY=oldKey;}
 });

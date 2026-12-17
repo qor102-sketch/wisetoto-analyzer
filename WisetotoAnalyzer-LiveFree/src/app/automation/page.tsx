@@ -18,7 +18,7 @@ type CollectionFunnelCount={registered:number;pregameWindow:number;pregameOdds:n
 type CollectionFunnel={status:string;startedAt?:number;endsAt?:number;counts?:CollectionFunnelCount;bySport?:Record<string,CollectionFunnelCount>};
 type ResearchEvidence={generatedAt:string;counts:{future:number;observed:number;researchTop1:number;insufficient:number};records:EvidenceRow[];collectionPipeline?:CollectionFunnel;
  pilot?:PilotReport;pilotTop1?:{id:string;sport:string;league:string;home:string;away:string;startMs:number;side:string;label:string;odds:number;marketProbability:number;shift:number;observedAt:number;grade:string;note:string}|null};
-type CollectedRow={key:string;sport:string;league:string;home:string;away:string;startMs:number;firstSeenAt:number;pregameCapturedAt:number|null;firstOddsAt?:number|null;latestOddsAt?:number|null;seenCount:number;oddsCount:number;resultChecks?:number;resultErrors?:Array<{at:number;reasons:string[]}>;captureIssue?:string|null;verdict:string;final:{homeScore:number;awayScore:number}|null;checkReason:string|null;lineup?:{status:string;source?:string;capturedAt?:number;homeCount?:number;awayCount?:number;homeStarter?:string|null;awayStarter?:string|null;reason?:string;lastAttemptAt?:number;lastError?:string;attempts?:number}};
+type CollectedRow={key:string;sport:string;league:string;home:string;away:string;startMs:number;firstSeenAt:number;pregameCapturedAt:number|null;firstOddsAt?:number|null;latestOddsAt?:number|null;seenCount:number;oddsCount:number;resultChecks?:number;resultErrors?:Array<{at:number;reasons:string[]}>;captureIssue?:string|null;verdict:string;final:{homeScore:number;awayScore:number}|null;checkReason:string|null;finalVerificationStatus?:string;lastResultCheckAt?:number|null;lineup?:{status:string;source?:string;capturedAt?:number;homeCount?:number;awayCount?:number;homeStarter?:string|null;awayStarter?:string|null;reason?:string;lastAttemptAt?:number;lastError?:string;attempts?:number}};
 type EffectTotals={collected:number;pregameCaptured:number;pregameOdds:number;verified:number;
  verifiedWithPregame:number;verifiedWithPregameOdds:number;lineupConfirmed:number;nba5v5Confirmed:number};
 type EffectScan={id:string;at:number;commit:string;sourceFresh:boolean;
@@ -46,6 +46,11 @@ type History={scanHealth?:ScanHealth|null;schema:string;publishedAt:string;lastR
 function date(ms:number|null|undefined){return typeof ms==="number"&&Number.isFinite(ms)?new Date(ms).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}):"—";}
 function num(v:number|null|undefined,d=1){return typeof v==="number"&&Number.isFinite(v)?v.toFixed(d):"—";}
 function stateText(r:Match){if(r.status==="VOID")return "취소 / 무효";if(r.status==="REVIEW_REQUIRED")return "검증 오류 · 재검토";if(r.status==="VERIFIED")return "결과 검증 완료";return Date.now()<r.startMs?"경기 전 PRE 잠금":Date.now()-r.startMs>6*60*60_000?"결과 확인 지연":"종료 결과 검증 대기";}
+function collectedFinalText(r:CollectedRow,at:number){
+ const status=r.finalVerificationStatus??(r.verdict==="VERIFIED"?"VERIFIED":at<r.startMs+150*60_000?"WAITING_FOR_END":!r.lastResultCheckAt?"FINAL_AUDIT_NOT_ATTEMPTED":"FINAL_RETRY_DUE");
+ const labels:Record<string,string>={VERIFIED:"결과 검증 완료",WAITING_FOR_END:"종료 조회 가능 시점 전",FINAL_AUDIT_NOT_ATTEMPTED:"결과 조회 지연 · 최초 조회 대기",REGULATION_PROOF_PENDING:"정규시간 90분 결과 증거 대기",IDENTITY_REVIEW_REQUIRED:"독립 경기 ID 재검토",FINAL_RETRY_COOLDOWN:"독립 결과 미확정 · 재조회 간격 대기",FINAL_RETRY_DUE:"독립 결과 미확정 · 재조회 대상",OUTSIDE_RETRY_HORIZON:"자동 재조회 기간 초과",KICKOFF_UNCONFIRMED:"경기 시작 시각 미확정"};
+ return labels[status]??"독립 결과 검증 대기";
+}
 function pickText(p:Pick|null){if(!p)return "PASS";if(p.resultStatus==="HIT")return "적중";if(p.resultStatus==="MISS")return "미적중";if(p.resultStatus==="VOID")return "무효";return "검증 대기";}
 function statusClass(t:string){return t==="HIT"||t==="VERIFIED"?"good":t==="MISS"||t==="VOID"||t==="REVIEW_REQUIRED"?"bad":"neutral";}
 export default function AutomationDashboard(){
@@ -209,7 +214,7 @@ export default function AutomationDashboard(){
       </div>}
       <div className="auto-game-list">{collection.records.slice(0,20).map(r=><article className="auto-game" key={r.key} style={{padding:12}}>
         <div className="auto-game-identity"><span className="auto-game-meta">{r.sport} · {r.league} · {date(r.startMs)} KST · 관측 {r.seenCount}회 · 배당 항목 {r.oddsCount}개 · 최초 배당 {date(r.firstOddsAt)} KST · 최신 배당 {date(r.latestOddsAt)} KST</span>
-          <strong>{r.home} <em>vs</em> {r.away}</strong><small>{r.verdict==="VERIFIED"?"결과 확인 "+r.final?.homeScore+" : "+r.final?.awayScore:r.pregameCapturedAt===null?"경기 목록 등록 · 30분 전 수집 대기 또는 시간 경과 · "+(r.checkReason||"결과 조회 예정"):"30분 전 수집 완료 · 검증 대기 · "+(r.checkReason||"최종점수 조회 예정")}</small>
+          <strong>{r.home} <em>vs</em> {r.away}</strong><small>{r.verdict==="VERIFIED"?"결과 확인 "+r.final?.homeScore+" : "+r.final?.awayScore:(r.pregameCapturedAt===null?"경기 목록 등록":"30분 전 수집 완료")+" · "+collectedFinalText(r,Date.parse(collection.generatedAt))+(r.checkReason&&r.checkReason!=="WAITING_FOR_END"?" · "+r.checkReason:"")+" · 마지막 결과 조회 "+date(r.lastResultCheckAt)}</small>
           {r.lineup?<small>경기 전 라인업: {r.lineup.status==="CONFIRMED"?"양팀 발표 명단 저장 완료":r.lineup.status==="PARTIAL"?"일부 명단만 사전 확인":r.lineup.status==="UNSUPPORTED"?"현재 확인 가능한 라인업 제공처 없음":"발표 대기 / 경기 식별 또는 조회 실패"} · 홈 {r.lineup.homeCount??0}명 / 원정 {r.lineup.awayCount??0}명 · 선수 명단 수집 {date(r.lineup.capturedAt)} KST · 조회 {r.lineup.attempts??0}회 · 선발투수 {r.lineup.homeStarter||"미확인"} / {r.lineup.awayStarter||"미확인"}{r.lineup.lastError?" · 최근 오류: "+r.lineup.lastError:""}</small>:<small>경기 전 라인업 미수집 · 명단 조회 여부 미확인</small>}
           {r.captureIssue?<small>수집 추적 경고 · {r.captureIssue}</small>:null}
           {r.resultErrors?.length?<small>결과 확인 오류 이력 · 총 조회 {r.resultChecks??0}회 · 최근 {r.resultErrors[r.resultErrors.length-1].reasons.join(" / ")}</small>:null}

@@ -1,0 +1,54 @@
+name: ESPN cup regulation result review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: espn-cup-regulation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'fix/espn-cup-regulation-final-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable collection snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/cup-ledger.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Read-only replay of two real cup fixtures
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          import {lookupCupFinal} from './automation/research/espn-cup-regulation.mjs';
+          import {mergeProviderFinal,finalVerificationStatus} from './automation/research/collect-first.mjs';
+          import {selectFinalAuditRows} from './automation/research/final-scan-plan.mjs';
+          const l=JSON.parse(readFileSync('/tmp/cup-ledger.json')),now=Date.now(),before=JSON.stringify(l);
+          if(l.schema!=='wisetoto-collect-first-v1')throw Error('SCHEMA');
+          const ids=new Set(['401912251','401931554']);
+          const rows=l.records.filter(r=>r.independentIdentity?.some(p=>p.provider==='ESPN'&&ids.has(p.id)));
+          const queue=new Set(selectFinalAuditRows(l,now,24,{naverEnabled:false}).map(r=>r.key));
+          let shadow=l;const results=[];
+          for(const r of rows){
+            const q=r.verdict==='PENDING'?await lookupCupFinal(r,l.records,now):{ok:false,waitReason:'ALREADY_VERIFIED'};
+            if(q.attempted)shadow=mergeProviderFinal(shadow,r.key,q,now);
+            const a=shadow.records.find(x=>x.key===r.key);
+            results.push({key:r.key,home:r.home,away:r.away,prior:r.verdict,queued:queue.has(r.key),status:finalVerificationStatus(a,now),result:q,shadowVerdict:a.verdict,shadowFinal:a.final});
+          }
+          if(before!==JSON.stringify(l))throw Error('INPUT_MUTATED');
+          if(rows.length!==2)throw Error('EXPECTED_TWO_UNIQUE_FIXTURES');
+          console.log('CUP_REAL_REVIEW '+JSON.stringify({stateRef:process.env.STATE_REF,at:new Date(now).toISOString(),results,actualLedgerWrites:0,officialChanged:false,newLocks:0}));
+          NODE

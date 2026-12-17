@@ -1,4 +1,4 @@
-import {finalStatusProof,scorePlausibility} from "../../../../lib/postmatch-guards.mjs";
+import {finalStatusProof,scorePlausibility,soccerRegulationProof} from "../../../../lib/postmatch-guards.mjs";
 // V13.4.1 validation-only result endpoint with object score parser and safe diagnostics. PRE prediction must be locked before this route is called.
 // This route is intentionally separate from the prediction path and is called
 // only after the user explicitly locks the prediction and opens validation.
@@ -281,7 +281,15 @@ export async function GET(req: Request) {
       return Response.json({ok:false,error:"결과 API의 경기 종료 상태 미확인",fixtureId:id,
         waitReason:"FINAL_STATUS_UNCONFIRMED"},{status:409});
     }
-    const score = findFinalScore(payload);
+    const sport=new URL(req.url).searchParams.get("sport")??"";
+    // A missing sport cannot authorize a generic final score.
+    if(!sport)return Response.json({ok:false,waitReason:"SPORT_REQUIRED"},{status:400});
+    const soccer=["축구","soccer","football"].includes(sport.toLowerCase());
+    const regulation=soccer?soccerRegulationProof(payload):null;
+    if(regulation&&!regulation.ok)return Response.json({ok:false,fixtureId:id,waitReason:regulation.reason},{status:409});
+    const score = regulation?.ok&&regulation.score?{...regulation.score,path:"explicit-regulation-score"}:findFinalScore(payload);
+    if(soccer&&score&&/periods-sum|extra.?time|penalt|shootout/i.test(String(score.path)+" "+String(score.pathHint??"")))
+      return Response.json({ok:false,fixtureId:id,waitReason:"SOCCER_REGULATION_SCORE_UNCONFIRMED"},{status:409});
     if (!score) {
       const rootKeys =
         payload && typeof payload === "object"
@@ -307,7 +315,6 @@ export async function GET(req: Request) {
       }, { status: 422 });
     }
 
-    const sport=new URL(req.url).searchParams.get("sport")??"";
     const valid=scorePlausibility(sport,score.homeScore,score.awayScore);
     if(!valid.ok){
       return Response.json({ok:false,error:"종목별 종료 점수 검증 실패",fixtureId:id,
@@ -316,6 +323,7 @@ export async function GET(req: Request) {
     return Response.json({
       ok: true,
       finalConfirmed: true,
+      ...(regulation?.ok?{scoreBasis:"REGULATION_90_PLUS_STOPPAGE",sourceEvidence:regulation.evidence}:{}),
       fixtureId: id,
       result: {
         homeScore: score.homeScore,

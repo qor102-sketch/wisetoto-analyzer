@@ -1,5 +1,6 @@
 import {corroboratedStrictReport} from "./strict-proof-market-calibration.mjs";
 import {identityAudit} from "./fixture-integrity.mjs";
+import {isRegulationCup} from "./espn-cup-regulation.mjs";
 // Collection-first ledger: every Betman fixture in the 30min-to-kickoff window.
 // Zero predictions. Results are added ONLY when a provider confirms final.
 import {sportName} from "../logic.mjs";
@@ -120,7 +121,7 @@ export function settlement(state,tracker=[],now=Date.now()){
    if(r.verdict!=="PENDING"||blocked.has(r.key))continue;
    // Source-observed AET result is not independent 90-minute regulation proof.
    // A generic tracker VERIFIED with a 1-2 AET score cannot rescue this row.
-   if(isJleagueCupExtraTimeUnsettleable(r))continue;
+   if(isJleagueCupExtraTimeUnsettleable(r)||isRegulationCup(r))continue;
    const found=index.get(r.key);
    if(!found)continue;
    if(!scorePlausibility(r.sport,found.result.homeScore,found.result.awayScore).ok)continue;
@@ -227,8 +228,18 @@ export function dueResults(state,now=Date.now(),limit=6){
    .sort((a,b)=>Number(a.lastResultCheckAt??0)-Number(b.lastResultCheckAt??0)||
      a.startMs-b.startMs).slice(0,limit);
 }
+export function finalVerificationStatus(r,now){
+ if(r.verdict==="VERIFIED")return "VERIFIED";
+ if(!Number.isFinite(r.startMs))return "KICKOFF_UNCONFIRMED";
+ if(now<r.startMs+earliestFinalAuditMs(r))return "WAITING_FOR_END";
+ if(now-r.startMs>42*D)return "OUTSIDE_RETRY_HORIZON";
+ if(/REGULATION_SCORE_UNCONFIRMED|EXTRA_TIME_OR_PENALTIES/.test(r.checkReason??""))return "REGULATION_PROOF_PENDING";
+ if(/IDENTITY|EVENT_ID|KICKOFF_MISMATCH/.test(r.checkReason??""))return "IDENTITY_REVIEW_REQUIRED";
+ if(!r.lastResultCheckAt)return "FINAL_AUDIT_NOT_ATTEMPTED";
+ return now-r.lastResultCheckAt<60*M?"FINAL_RETRY_COOLDOWN":"FINAL_RETRY_DUE";
+}
 export function projection(state,now=Date.now()){
- const records=withoutNba(state.records).map(({odds,latestOdds,...r})=>({...r,oddsCount:odds.length}))
+ const records=withoutNba(state.records).map(({odds,latestOdds,...r})=>({...r,oddsCount:odds.length,finalVerificationStatus:finalVerificationStatus(r,now)}))
    .sort((a,b)=>b.startMs-a.startMs).slice(0,150);
  const all=withoutNba(state.records);
  return {schema:"wisetoto-collect-first-public-v1",generatedAt:new Date(now).toISOString(),

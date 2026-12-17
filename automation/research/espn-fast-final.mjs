@@ -290,6 +290,8 @@ export function espnLeague(fixture){
  // Extra independent ESPN scoreboard competitions remain fail-closed:
  // a league slug alone cannot verify a match without unique ID, both teams,
  // kickoff, final-only status and plausible regulation score.
+ if(/^(이탈리아fa컵|코파이탈리아|coppaitalia)$/.test(l))return "ita.coppa_italia";
+ if(/^(fifa인터컨티넨탈컵|fifaintercontinentalcup|인터컨티넨탈컵)$/.test(l))return "fifa.intercontinental_cup";
  if(/세리에b|serieb|이탈리아2부리그/.test(l))return "ita.2";
  if(/세리에a|세리에아|seriea/.test(l))return "ita.1";
  if(/잉글랜드fa컵|잉글랜드에프에이컵|facup/.test(l))return "eng.fa";
@@ -411,10 +413,10 @@ export function parseEspnFinal(payload,fixture,{now=Date.now(),league=espnLeague
  const matched=findEspnFixtureEvent(payload,fixture,{league});
  if(!matched.ok)return matched;
  const {gameId,event}=matched;
- const finalText=String(event.statusName??event.statusDescription??"").toUpperCase();
+ const finalText=[event.statusName,event.statusDescription,event.statusDetail,event.statusShortDetail].filter(Boolean).join(" ").toUpperCase();
  // ESPN cup results can reflect extra time or penalties. Betman 1X2 typically
  // settles regulation time; without its distinct 90-minute score, quarantine.
- if(fixture.sport==="축구"&&/PEN|EXTRA|(?:^|_)ET(?:_|$)|AET/.test(finalText))
+ if(fixture.sport==="축구"&&(/PEN|SHOOT.?OUT|EXTRA|(?:^|[ _])ET(?:[ _]|$)|AET|(?:^|[ _])PK(?:[ _]|$)/.test(finalText)||event.competitors.some(c=>Number(c.shootoutScore)>0||Array.isArray(c.linescores)&&c.linescores.some(p=>Number(p.period)>2))))
   return {ok:false,waitReason:"ESPN_EXTRA_TIME_OR_PENALTIES_REQUIRE_REGULATION_SCORE"};
  if(now<fixture.startMs+2*hours||event.completed!==true||
    !/FINAL|FULL.?TIME|FINISH|COMPLETE/.test(finalText))

@@ -220,3 +220,9 @@ test("observed AFC Elite Pakhtakor–Al Nassr 2026-11-02 exact ESPN ID maps but 
   competitors:[{homeAway:"home",name:"Al Nassr",score:"1"},
    {homeAway:"away",name:"Pakhtakor",score:"2"}]}]},row,{now:startMs+3*3600000}).ok,false);
 });
+
+test("soccer extra time metadata cannot hide behind a generic FINAL name",()=>{
+ for(const extra of [{statusDescription:"After Penalties"},{statusDetail:"After Extra Time"},{competitors:event().competitors.map(c=>({...c,linescores:[{period:1},{period:2},{period:3}]}))}]){
+  assert.equal(parseEspnFinal(payload([event(extra)]),fixture,{now:S+5*H}).ok,false);
+ }
+});
