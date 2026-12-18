@@ -60,6 +60,10 @@ jobs:
           gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' |
             base64 -d | gzip -dc > /tmp/wisetoto-readonly-current-ledger.json
           node automation/research/probe-espn-clock-live.mjs /tmp/wisetoto-readonly-current-ledger.json
+      - name: Replay Dec 18 overnight result verification on original ledger (read-only)
+        if: github.head_ref == 'fix/pregame-final-resilience-20261218'
+        continue-on-error: true
+        run: node automation/research/probe-pregame-final-resilience.mjs /tmp/wisetoto-readonly-current-ledger.json
       - name: Audit unresolved official K League identities in original ledger (read-only)
         run: node automation/research/probe-kleague-backlog.mjs /tmp/wisetoto-readonly-current-ledger.json
       - name: Audit original overdue ESPN one-sided team identities (read-only)
@@ -140,6 +144,7 @@ jobs:
               unzip -oq /tmp/wisetoto-auto-state.zip -d automation-state
             fi
           fi
+          rm -f automation-state/collection-checkpoint-ready
       - name: Restore persistent pregame market evidence
         id: evidence_restore
         # A 28-day research clock must never restart after GitHub 429/5xx.
@@ -211,10 +216,6 @@ jobs:
         id: nba_optout
         if: steps.ledger_restore.outcome == 'success' && steps.evidence_restore.outcome == 'success'
         run: node automation/research/apply-nba-exclusion.mjs
-      - name: Due match and verification preflight
-        id: due
-        if: steps.nba_optout.outcome == 'success'
-        run: node automation/runner.mjs --preflight
       - name: Seed no-deploy config on automation-data branch
         # Vercel reads vercel.json FROM THE DATA BRANCH itself.
         # Existing minimal configs must also be updated, not skipped.
@@ -245,8 +246,18 @@ jobs:
                 -f content="$encoded" >/dev/null
             fi
           done
+      - name: Due match and verification preflight
+        id: due
+        if: steps.nba_optout.outcome == 'success'
+        run: node automation/runner.mjs --preflight
+      - name: Checkpoint genuine research locks before slow final providers
+        # Reuse preflight's still-fresh offer; the later research step grades
+        # independent finals and may add locks only if its feed remains fresh.
+        if: steps.due.outcome == 'success' && steps.evidence_restore.outcome == 'success' && steps.ledger_restore.outcome == 'success'
+        run: node automation/research/run.mjs
       - name: Capture 30-minute fixtures and reconcile verified results without browser
         id: ledger_capture
+        timeout-minutes: 8
         if: always() && steps.ledger_restore.outcome == 'success' && steps.nba_optout.outcome == 'success'
         env:
           WISETOTO_URL: https://wisetoto-analyzer.vercel.app
@@ -257,12 +268,12 @@ jobs:
         run: node automation/research/run-collect-first.mjs
       - name: Archive old fixtures before trimming active ledger
         id: collection_archive
-        if: always() && steps.ledger_restore.outcome == 'success' && steps.ledger_capture.outcome == 'success'
+        if: always() && steps.ledger_restore.outcome == 'success' && (steps.ledger_capture.outcome == 'success' || hashFiles('automation-state/collection-checkpoint-ready') != '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: node automation/research/archive-collection.mjs
       - name: Persist collection-first ledger and public status
-        if: always() && steps.ledger_restore.outcome == 'success' && steps.ledger_capture.outcome == 'success' && steps.collection_archive.outcome == 'success'
+        if: always() && steps.ledger_restore.outcome == 'success' && steps.collection_archive.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -468,3 +479,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node automation/chain.mjs
+
