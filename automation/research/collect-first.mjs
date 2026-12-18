@@ -3,6 +3,7 @@ import {identityAudit} from "./fixture-integrity.mjs";
 import {isRegulationCup} from "./espn-cup-regulation.mjs";
 // Collection-first ledger: every Betman fixture in the 30min-to-kickoff window.
 // Zero predictions. Results are added ONLY when a provider confirms final.
+import {normalizeMoneyline} from "./moneyline.mjs";
 import {sportName} from "../logic.mjs";
 import {isNbaGame,withoutNba} from "../nba-policy.mjs";
 import {focusRows,isFocusSport} from "../sport-focus.mjs";
@@ -37,7 +38,7 @@ export function collect(state,feed,now=Date.now(),observedAt=now){
    ...(state?.sportFocus?{excludedOutOfScope:nonNba.length-eligibleGames.length}:{}),
    window:0,new:0,revisited:0,
    discovered:0,resultOnlyDiscovered:0,pregameCaptured:0,
-   missedWindow:0,missingIdentity:0,noOdds:0,watchlistMissing:0,
+   missedWindow:0,missingIdentity:0,noOdds:0,watchlistMissing:0,earlyMarketLocked:0,
    sinceLastScanMs:sinceLastScan,delayedScan:sinceLastScan!==null&&sinceLastScan>20*M};
  const listedKeys=new Set();
  for(const game of eligibleGames){
@@ -66,6 +67,22 @@ export function collect(state,feed,now=Date.now(),observedAt=now){
      }
      if(row.fixtureId===null)row.fixtureId=sourceId(game);
      summary.revisited++;
+   }
+   // Betman may remove offers at the prior evening's sales close. Preserve
+   // the first genuinely observed soccer W/D/L quote while it is live, even
+   // if kickoff is hours away. Separate evidence lane: never fill strict
+   // PRE, original picks, training fields, or a past kickoff.
+   if(row.sport==="축구"&&row.verdict==="PENDING"&&!row.earlyMarketQuote&&
+      observedAt<=now&&now<t&&observedAt<t){
+     const market=normalizeMoneyline(game);
+     if(market){
+       const ranked=[...market.choices].sort((a,b)=>b.p-a.p);
+       row.earlyMarketQuote={version:"pregame-first-market-v1",source:"FRESH_BETMAN",
+         asOf:observedAt,lockedAt:now,leadMinutes:(t-now)/M,
+         market,side:ranked[0].p>ranked[1].p?ranked[0].side:null,
+         researchOnly:true,officialChanged:false};
+       summary.earlyMarketLocked++;
+     }
    }
    if(!isPregame){
      if(t<=now&&row.pregameCapturedAt===null)summary.missedWindow++;
@@ -248,6 +265,13 @@ export function projection(state,now=Date.now()){
    qualityAudit:diagnoseDataQuality(state,now),
    sourceIdentity:identityAudit(all,now).summary,
    strictIndependentCorroborated:corroboratedStrictReport({...state,records:all},now),
+   earlyMarketQuoteAudit:{
+     policy:"PREKICKOFF_FIRST_QUOTE_ONLY_NOT_OFFICIAL_PRE",
+     activeLocked:all.filter(x=>x.earlyMarketQuote?.version==="pregame-first-market-v1").length,
+     activeVerified:all.filter(x=>x.earlyMarketQuote?.version==="pregame-first-market-v1"&&x.verdict==="VERIFIED").length,
+     activeStrictMissingWithQuote:all.filter(x=>x.earlyMarketQuote?.version==="pregame-first-market-v1"&&
+       x.startMs<=now&&!Number.isFinite(x.pregameCapturedAt)).length
+   },
    operationalEffect:publicOperationalEffect(state),
    source:{lastFeedAt:state?.lastFeedAt??null,ok:state?.lastFeedOk===true,error:state?.lastFeedError??null,
      lastCaptureSummary:state?.lastCaptureSummary??null},
@@ -269,3 +293,4 @@ export function projection(state,now=Date.now()){
        Number.isFinite(x.lineup.capturedAt)&&x.lineup.capturedAt<x.startMs).length+(state.archiveCounts?.verifiedWithLineup??0)},
    records};
 }
+

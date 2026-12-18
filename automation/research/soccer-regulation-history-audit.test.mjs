@@ -18,3 +18,28 @@ test("audit is read-only and excludes identity conflicts from direct query",asyn
  const dup=await auditRegulation({records:[r,{...r,key:"dup"}]},research,now,{fetchFn:()=>{throw Error("no request")}});
  assert.equal(dup.queried,0);
 });
+
+test("canonical join checks research truth and verified evaluations; ambiguity fails closed",async()=>{
+ const f={sport:r.sport,home:r.home,away:r.away,league:r.league,startMs:r.startMs,truth:{winner:"draw"},unifiedEvaluation:{status:"VERIFIED",winner:"win"},marketDrawEvaluation:{status:"PENDING",winner:"draw"}};
+ const q=await auditRegulation({records:[r]},{fixtures:{differentKey:f}},now,{limit:0});
+ assert.deepEqual(q.researchJoin,{MATCHED:1});assert.equal(q.researchEvaluation.truth.mismatch,1);assert.equal(q.researchEvaluation.unifiedEvaluation.mismatch,0);assert.equal(q.researchEvaluation.marketDrawEvaluation,undefined);
+ const d=await auditRegulation({records:[r]},{fixtures:{a:f,b:{...f}}},now,{limit:0});
+ assert.deepEqual(d.researchJoin,{AMBIGUOUS_OR_INVALID:1});assert.equal(d.researchTruthMismatch.length,0);
+});
+test("risk coverage includes league cups, MLS playoffs and explicit Japanese 90-minute markers",async()=>{
+ const rows=[{...r,key:"mls",league:"MLS"},{...r,key:"conference",league:"UEFA 컨퍼런스리그"},{...r,key:"nations",league:"UEFA 네이션스리그"},{...r,key:"jp",league:"일본 리그컵",finalEvidence:"JLEAGUE_CUP_OFFICIAL_90MIN_FINAL"}];
+ const q=await auditRegulation({records:rows},{},now,{limit:0});
+ assert.equal(q.risk.CUP_REGULATION_REVIEW,3);assert.equal(q.risk.EXPLICIT_REGULATION_EVIDENCE,1);
+});
+test("throttle stops new requests, and deadline leaves eligible records unqueried",async()=>{
+ const rows=Array.from({length:6},(_,j)=>({...r,key:"cup"+j,startMs:start+j*60000,independentIdentity:[{...i,id:String(401912251+j),sourceKickoffAt:start+j*60000}],finalProviderGameId:String(401912251+j)}));
+ let calls=0;
+ const q=await auditRegulation({records:rows},{},now,{fetchFn:async()=>{calls++;return {ok:false,status:429}},pauseMs:0});
+ assert.equal(calls,4);assert.equal(q.haltReason,"SOURCE_THROTTLED_OR_DENIED");assert.equal(q.unqueriedEligible,2);
+ const d=await auditRegulation({records:rows},{},now,{fetchFn:async()=>{throw Error("unexpected")},deadlineMs:0});
+ assert.equal(d.queried,0);assert.equal(d.haltReason,"DEADLINE");
+});
+test("completed status alone is insufficient, and invalid stored score is not a mismatch",()=>{
+ assert.equal(inspectSummary(payload("STATUS_COMPLETED"),r,i,now).status,"FINAL_UNCONFIRMED");
+ assert.equal(inspectSummary(payload(),{...r,final:{homeScore:null,awayScore:1}},i,now).status,"STORED_SCORE_INVALID");
+});

@@ -1,5 +1,6 @@
 // Independent ESPN verified-score fallback. NEVER grades raw/live results:
 // league, two teams, kickoff, unique ESPN event, FINAL and score must all match.
+import {readFileSync} from "node:fs";
 import {scorePlausibility} from "../../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
 const norm=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
  .normalize("NFC").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");
@@ -282,6 +283,13 @@ function teamEq(a,b){
 }
 // Read-only name-equivalence predicate for auditing one-sided source gaps.
 export {teamEq as espnTeamEq};
+// The direct-source auditor already reviewed these aliases against exact team IDs.
+const reviewedNorm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");
+const reviewedAliases=JSON.parse(readFileSync(new URL("./espn-source-team-aliases.json",import.meta.url),"utf8")).rows;
+export function espnReviewedTeamEq(a,b,league,teamId){
+ return /^\d+$/.test(String(teamId??""))&&reviewedAliases.some(([l,k,n,t])=>
+  l===league&&reviewedNorm(a)===reviewedNorm(k)&&reviewedNorm(b)===reviewedNorm(n)&&String(teamId)===t);
+}
 export function espnLeague(fixture){
  const l=norm(fixture.league);
  if(fixture.sport==="농구")return /nba|미프로농구|미국프로농구/.test(l)?"nba":null;
@@ -346,13 +354,14 @@ export function diagnoseEspnIdentity(payload,fixture,{league=espnLeague(fixture)
   const c=Array.isArray(e.competitors)?e.competitors:[];
   const home=c.find(x=>x.homeAway==="home");
   const away=c.find(x=>x.homeAway==="away");
-  return {home:[home?.name,home?.shortName],
-    away:[away?.name,away?.shortName]};
+  return {home,away};
  };
- const sideEq=(betman,source)=>source.some(name=>teamEq(betman,name));
+ const sideEq=(betman,source)=>[source?.name,source?.shortName].some(name=>teamEq(betman,name)||espnReviewedTeamEq(betman,name,league,source?.teamId));
  const matched=inTime.filter(e=>{
   const {home,away}=sourceSides(e);
-  return sideEq(fixture.home,home)&&sideEq(fixture.away,away);
+  return Array.isArray(e.competitors)&&e.competitors.length===2&&!!home&&!!away&&
+   (!home.teamId||!away.teamId||String(home.teamId)!==String(away.teamId))&&
+   sideEq(fixture.home,home)&&sideEq(fixture.away,away);
  });
  const numeric=matched.filter(e=>/^\d+$/.test(String(e.id??"")));
  const exact=new Map();
@@ -363,8 +372,14 @@ export function diagnoseEspnIdentity(payload,fixture,{league=espnLeague(fixture)
   exact.set(id,e);
  }
  if(exact.size>1)return {ok:false,waitReason:"ESPN_AMBIGUOUS_FIXTURE"};
- if(exact.size===1)return {ok:true,gameId:[...exact.keys()][0],
-  event:[...exact.values()][0]};
+ if(exact.size===1){
+  const gameId=[...exact.keys()][0];
+  const retained=(fixture.independentIdentity??[]).filter(p=>p?.provider==="ESPN"&&
+   p.scope===fixture.sport+":"+league&&p.evidence==="DIRECT_ESPN_EXACT_IDENTITY"&&
+   /^\d+$/.test(String(p.id??""))).map(p=>String(p.id));
+  if(retained.some(id=>id!==gameId))return {ok:false,waitReason:"ESPN_RETAINED_EVENT_ID_CONFLICT"};
+  return {ok:true,gameId,event:[...exact.values()][0]};
+ }
  if(matched.length)return {ok:false,waitReason:"ESPN_MISSING_NUMERIC_EVENT_ID"};
  if(!payload.events.length)return {ok:false,waitReason:"ESPN_SCOREBOARD_EMPTY"};
  if(valid.some(e=>{
@@ -418,7 +433,8 @@ export function parseEspnFinal(payload,fixture,{now=Date.now(),league=espnLeague
  // settles regulation time; without its distinct 90-minute score, quarantine.
  if(fixture.sport==="축구"&&(/PEN|SHOOT.?OUT|EXTRA|(?:^|[ _])ET(?:[ _]|$)|AET|(?:^|[ _])PK(?:[ _]|$)/.test(finalText)||event.competitors.some(c=>Number(c.shootoutScore)>0||Array.isArray(c.linescores)&&c.linescores.some(p=>Number(p.period)>2))))
   return {ok:false,waitReason:"ESPN_EXTRA_TIME_OR_PENALTIES_REQUIRE_REGULATION_SCORE"};
- if(now<fixture.startMs+2*hours||event.completed!==true||
+ if(/CANCEL|POSTPON|SUSPEND|ABANDON|FORFEIT|AWARD|WALKOVER/.test(finalText)||
+   now<fixture.startMs+2*hours||event.completed!==true||
    !/FINAL|FULL.?TIME|FINISH|COMPLETE/.test(finalText))
   return {ok:false,waitReason:"ESPN_FINAL_STATUS_UNCONFIRMED"};
  const h=score(event.competitors.find(c=>c.homeAway==="home")?.score);
@@ -465,8 +481,9 @@ export async function lookupEspnFinal(fixture,{
   const result=parseEspnFinal(response.payload,fixture,{now,league});
   if(result.ok)return {...result,providerErrors:reasons};
   reasons.push(result.waitReason);
-  if(["ESPN_AMBIGUOUS_FIXTURE","ESPN_INVALID_SPORT_SCORE"].includes(result.waitReason))break;
+  if(["ESPN_AMBIGUOUS_FIXTURE","ESPN_CONFLICTING_EVENT_ID","ESPN_RETAINED_EVENT_ID_CONFLICT","ESPN_INVALID_SPORT_SCORE"].includes(result.waitReason))break;
  }
  return {ok:false,waitReason:reasons.join(" | ").slice(0,180)||"ESPN_NO_CONFIRMED_FINAL",
   providerErrors:reasons,kickoffAudit};
 }
+

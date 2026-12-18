@@ -25,7 +25,9 @@ import {purgeNbaCollectionState} from "../nba-policy.mjs";
 import {auditDirect,applyIdentityAndFinalPlan} from "./fixture-integrity.mjs";
 import {isApbcFixture,reviewApbc} from "./apbc-official-final.mjs";
 const dir="automation-state",file=dir+"/collect-first-state.json";
+const checkpoint=dir+"/collection-checkpoint-ready";
 await fs.mkdir(dir,{recursive:true});
+await fs.rm(checkpoint,{force:true});
 let state;
 try{state=JSON.parse(await fs.readFile(file,"utf8"))}
 catch(e){if(e?.code==="ENOENT")state={schema:SCHEMA,records:[]};else throw e;}
@@ -56,6 +58,18 @@ try{
  state={...state,lastFeedOk:false,lastFeedError:String(e).slice(0,160)};
  console.error("COLLECT_FIRST_SOURCE_WAIT "+String(e));
 }
+// Persist the genuine PRE/quote state BEFORE slow provider calls. The marker
+// is created only after both complete files exist, and never restored as authority.
+async function saveCollection(){
+ const stamp=Date.now(),pub=JSON.stringify(projection(state,stamp))+"\n";
+ await fs.writeFile(file+".tmp",JSON.stringify(state)+"\n");
+ await fs.writeFile(dir+"/collect-first-public.json.tmp",pub);
+ await fs.rm(checkpoint,{force:true});
+ await fs.rename(file+".tmp",file);
+ await fs.rename(dir+"/collect-first-public.json.tmp",dir+"/collect-first-public.json");
+ await fs.writeFile(checkpoint,String(stamp)+"\n");
+}
+await saveCollection();
 let tracker={localStorage:{}};
 try{tracker=JSON.parse(await fs.readFile(STATE_FILE,"utf8"))}catch{}
 let verified=settlement(state,focused?focusRows(getRecords(tracker)):getRecords(tracker),now);state=verified.state;
@@ -367,6 +381,6 @@ console.log("OPERATIONAL_EFFECT "+JSON.stringify({
  delta:state.operationalEffect.delta,regressions:state.operationalEffect.regressions
 }));
 state={...state,apiFootballQuota:apiFootball.quota()};
-await fs.writeFile(file,JSON.stringify(state)+"\n");
-await fs.writeFile(dir+"/collect-first-public.json",JSON.stringify(projection(state,Date.now()))+"\n");
+await saveCollection();
 console.log("COLLECT_FIRST_STORED "+JSON.stringify({fresh,counts:projection(state).counts}));
+

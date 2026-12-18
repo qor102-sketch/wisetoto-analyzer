@@ -1,7 +1,5 @@
 // Independent source identity audit: never replace SportsAPI fixtureId.
-import {espnLeague,espnTeamEq,parseEspnFinal} from "./espn-fast-final.mjs";
-import {readFileSync} from "node:fs";
-const reviewedAliases=JSON.parse(readFileSync(new URL("./espn-source-team-aliases.json",import.meta.url),"utf8")).rows;
+import {espnLeague,espnTeamEq,espnReviewedTeamEq,parseEspnFinal} from "./espn-fast-final.mjs";
 const H=3600000,D=24*H,scope=r=>["축구","야구"].includes(r?.sport);
 const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");
 const id=x=>/^\d+$/.test(String(x??""))&&Number(x)>0?String(x):null;
@@ -15,7 +13,7 @@ const special={"Turkey":["Türkiye","Turkiye"],"Czechia":["Czech Republic"],"Uni
 export function same(a,b,l,teamId){
  if(l==="fifa.intercontinental_cup"){const names={"se파우메이라스":["Palmeiras","SE Palmeiras"],"마멜로디선다운스":["Mamelodi Sundowns","Mamelodi Sundowns FC"],"톨루카fc":["Toluca","Toluca FC","Deportivo Toluca"],"데포르티보톨루카":["Toluca","Toluca FC","Deportivo Toluca"],"파리생제르맹":["Paris Saint-Germain","PSG"]};if((names[norm(a)]??[]).some(n=>norm(n)===norm(b)))return true;}
  if(l==="fifa.friendly.w")return ({"한국여자":["South Korea","Korea Republic"],"벨기에여자":["Belgium"]}[norm(a)]??[]).some(n=>norm(n)===norm(b));
- if(reviewedAliases.some(([league,k,n,t])=>l===league&&norm(a)===norm(k)&&norm(b)===norm(n)&&String(teamId)===t))return true;
+ if(espnReviewedTeamEq(a,b,l,teamId))return true;
  if(espnTeamEq(a,b))return true;
  if(!["uefa.nations","fifa.friendly","concacaf.nations.league"].includes(l))return false;
  const n=nations[norm(a)];return !!n&&[n,...(special[n]??[])].some(x=>norm(x)===norm(b));
@@ -49,7 +47,7 @@ export function normalizeDirect(payload,league){
   if(!id(e.id)||!Number.isFinite(Date.parse(e.date))||!Array.isArray(e.competitions)||e.competitions.length!==1)return null;
   const c=e.competitions[0],st=c.status?.type??e.status?.type;
   if(!Array.isArray(c.competitors)||c.competitors.length!==2||new Set(c.competitors.map(x=>x.homeAway)).size!==2||!c.competitors.every(x=>["home","away"].includes(x.homeAway)&&id(x.team?.id)&&x.team?.displayName)||c.competitors[0].team.id===c.competitors[1].team.id)return null;
-  return {id:String(e.id),date:e.date,statusName:st?.name,completed:st?.completed===true,competitors:c.competitors.map(x=>({homeAway:x.homeAway,name:x.team.displayName,shortName:x.team.shortDisplayName,teamId:String(x.team.id),score:x.score}))};
+  return {id:String(e.id),date:e.date,statusName:st?.name,statusDescription:st?.description,statusDetail:st?.detail,statusShortDetail:st?.shortDetail,completed:st?.completed===true,competitors:c.competitors.map(x=>({homeAway:x.homeAway,name:x.team.displayName,shortName:x.team.shortDisplayName,teamId:String(x.team.id),score:x.score,shootoutScore:x.shootoutScore,linescores:x.linescores}))};
  }).filter(Boolean);
 }
 export function matchDirect(r,events,at){
@@ -147,3 +145,4 @@ export async function auditDirect(state,at,{fetchFn=fetch,maxGroups=60,live=fals
  }
  return {proposals,sources,errors,reasons,attempted:[...attempted],diagnostics};
 }
+
