@@ -45,6 +45,24 @@ function scheduleCandidates(html,r,at){
  }
  return out;
 }
+// Exact official match detail is a diagnostic lane when the daily list no
+// longer contains a previously observed pregame lineup ID. Do not infer a
+// score or settlement from a page heading, title, or unstructured text.
+export function retainedJ2DetailUrl(r,at){
+ if(!isJleagueJ2(r)||!Number.isFinite(r.startMs))return null;
+ const ids=retainedIdentity(r,at).filter(x=>x.provider==="JLEAGUE_DETAIL"&&x.evidence==="EXISTING_PREGAME_LINEUP"&&/^j2\/20\d{2}\/\d{6}$/.test(x.id));
+ if(ids.length!==1)return null;
+ const i=ids[0],day=new Date(r.startMs+9*3600000).toISOString().slice(0,10),season=Number(day.slice(0,4))-(Number(day.slice(5,7))<=6?1:0);
+ if(i.id.slice(3,7)!==String(season)||i.id.slice(8,12)!==day.slice(5,7)+day.slice(8,10))return null;
+ return "https://www.jleague.jp/en/match/"+i.id+"/";
+}
+function detailDiagnostic(html){
+ if(typeof html!=="string"||html.length<200||html.length>2500000)return {status:"DETAIL_DOCUMENT_UNCONFIRMED"};
+ const title=(html.match(/<title[^>]*>([^<]{1,400})<\/title>/i)?.[1]??"").replace(/&amp;/g,"&").trim();
+ const plain=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/\s+/g," ").trim();
+ const ft=plain.search(/\b(?:Full Time|Match Finished|Match Ended|Final Score)\b|試合終了/i),head=ft>=0?plain.slice(Math.max(0,ft-450),ft+500):plain.slice(0,1200);
+ return {status:"DETAIL_READ_REVIEW_REQUIRED",title,headerExcerpt:head,diagnosticOnly:true};
+}
 export async function auditOfficialLeagueHistory(ledger,research,at,{fetchFn=fetch,maxRequests=45,maxPending=10,pauseMs=200,sleepFn=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
  const all=ledger.records.filter(r=>source(r)),verified=all.filter(r=>r.verdict==="VERIFIED"),due=all.filter(r=>r.verdict==="PENDING"&&r.startMs<=at-150*M),identity=identityAudit(ledger.records,at),owners=officialOwners(ledger.records,at),caches={JLEAGUE:new Map(),KLEAGUE:new Map()},requests={JLEAGUE:0,KLEAGUE:0},halt={},samples=[],pending=[],seen=new Map(),byLeague={},summary={};
  const limit=Math.max(0,Math.min(45,Number.isInteger(maxRequests)?maxRequests:0));
@@ -92,6 +110,11 @@ export async function auditOfficialLeagueHistory(ledger,research,at,{fetchFn=fet
     if(p.ok){const other=[...(owners.get(scopeKey(r,p.source,p.gameId))??[])].filter(k=>k!==r.key);item.scheduleStatus=other.length?"SOURCE_ID_COLLISION":"OFFICIAL_SCHEDULE_DIFFERENCE";item.scheduleOtherOwners=other;}
     else item.scheduleStatus="OFFICIAL_FIXTURE_FINAL_UNCONFIRMED";
    }else item.scheduleStatus=item.scheduleCandidates.length?"AMBIGUOUS_OFFICIAL_SCHEDULE":"NO_OFFICIAL_FIXTURE_WITHIN_36H";
+  }
+  const detailUrl=retainedJ2DetailUrl(r,at);
+  if(detailUrl&&q.status==="SOURCE_UNCONFIRMED"){
+   if(halt.JLEAGUE)item.retainedDetail={url:detailUrl,status:"SOURCE_HALTED_"+halt.JLEAGUE};
+   else try{const res=await guarded("JLEAGUE")(detailUrl,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000),headers:{accept:"text/html"}});item.retainedDetail={url:detailUrl,...(res.ok?detailDiagnostic(await res.text()):{status:"HTTP_"+res.status})};}catch(e){item.retainedDetail={url:detailUrl,status:"DETAIL_UNAVAILABLE",reason:String(e?.message??e).slice(0,100)};}
   }
   pending.push(item);
  }

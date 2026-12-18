@@ -50,3 +50,13 @@ test("official parsers reject coercion, invalid source IDs and non-finite fixtur
  assert.equal(parseJleagueJ2Final(html(),j("j",{startMs:NaN}),{now:N}).ok,false);
  assert.equal(parseOfficialKLeagueFinal(payload(),k("k",{startMs:NaN}),{now:N}).ok,false);
 });
+test("only a retained pre-kickoff J2 lineup ID permits an exact detail diagnostic",async()=>{
+ const {retainedJ2DetailUrl}=await import("./official-league-history-audit.mjs");
+ const r=j("pending",{verdict:"PENDING",final:null,finalProviderGameId:null,resultSource:null,verifiedAt:null,lineup:{status:"CONFIRMED",source:"JLEAGUE_OFFICIAL_STARTING_XI",capturedAt:T-30*M,gameId:"j2/2026/110307"}});
+ assert.equal(retainedJ2DetailUrl(r,N),"https://www.jleague.jp/en/match/j2/2026/110307/");
+ assert.equal(retainedJ2DetailUrl({...r,lineup:{...r.lineup,capturedAt:T+1}},N),null);
+ assert.equal(retainedJ2DetailUrl({...r,lineup:{...r.lineup,gameId:"j2/2026/110407"}},N),null);
+ assert.equal(retainedJ2DetailUrl({...r,lineup:{...r.lineup,gameId:"../evil"}},N),null);
+ const q=await auditOfficialLeagueHistory({records:[r]},{fixtures:[]},N,{pauseMs:0,fetchFn:async url=>({ok:true,status:200,text:async()=>url.includes("/match/j2/2026/110307/")?"<html><title>Official test details</title><body>"+("Match information ".repeat(20))+"Full Time 1-0</body></html>":html([])})});
+ assert.equal(q.pending[0].retainedDetail.status,"DETAIL_READ_REVIEW_REQUIRED");assert.equal(q.pending[0].retainedDetail.diagnosticOnly,true);assert.equal(q.pending[0].canAutoSettle,false);
+});
