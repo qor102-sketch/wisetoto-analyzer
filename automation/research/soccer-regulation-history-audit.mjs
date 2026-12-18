@@ -54,9 +54,10 @@ export async function auditRegulation(ledger,research,at,{fetchFn=fetch,limit=45
   else if(matches[0].league!==r.league)count(researchJoin,"LEAGUE_MISMATCH");
   else{
    count(researchJoin,"MATCHED");const f=matches[0],h=valid(r.final?.homeScore),a=valid(r.final?.awayScore);
-   for(const field of evaluationFields){const ev=f[field];if(!ev||field!=="truth"&&ev.status!=="VERIFIED"||!["win","lose","draw"].includes(ev.winner)||h===null||a===null)continue;
+   for(const field of evaluationFields){const ev=f[field];if(!ev||field!=="truth"&&ev.status!=="VERIFIED"||h===null||a===null)continue;
+    const outcome=ev.winner??ev.y;if(!["win","lose","draw"].includes(outcome)||ev.winner!=null&&ev.y!=null&&ev.winner!==ev.y){count(researchJoin,"EVALUATION_OUTCOME_UNCONFIRMED");continue;}
     const actual=side(h,a),record=researchEvaluation[field]??={checked:0,mismatch:0};record.checked++;
-    if(ev.winner!==actual){record.mismatch++;researchTruthMismatch.push({key:r.key,field,truth:ev.winner,ledger:actual});}
+    if(outcome!==actual){record.mismatch++;researchTruthMismatch.push({key:r.key,field,truth:outcome,ledger:actual});}
    }
   }
   if(category==="EXPLICIT_REGULATION_EVIDENCE"){league.explicit++;continue;}

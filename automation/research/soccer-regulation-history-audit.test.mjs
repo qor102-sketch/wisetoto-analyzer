@@ -20,9 +20,9 @@ test("audit is read-only and excludes identity conflicts from direct query",asyn
 });
 
 test("canonical join checks research truth and verified evaluations; ambiguity fails closed",async()=>{
- const f={sport:r.sport,home:r.home,away:r.away,league:r.league,startMs:r.startMs,truth:{winner:"draw"},unifiedEvaluation:{status:"VERIFIED",winner:"win"},marketDrawEvaluation:{status:"PENDING",winner:"draw"}};
+ const f={sport:r.sport,home:r.home,away:r.away,league:r.league,startMs:r.startMs,truth:{winner:"draw"},unifiedEvaluation:{status:"VERIFIED",winner:"win"},marketDrawEvaluation:{status:"PENDING",winner:"draw"},poisson120Evaluation:{status:"VERIFIED",y:"win"}};
  const q=await auditRegulation({records:[r]},{fixtures:{differentKey:f}},now,{limit:0});
- assert.deepEqual(q.researchJoin,{MATCHED:1});assert.equal(q.researchEvaluation.truth.mismatch,1);assert.equal(q.researchEvaluation.unifiedEvaluation.mismatch,0);assert.equal(q.researchEvaluation.marketDrawEvaluation,undefined);
+ assert.deepEqual(q.researchJoin,{MATCHED:1});assert.equal(q.researchEvaluation.truth.mismatch,1);assert.equal(q.researchEvaluation.unifiedEvaluation.mismatch,0);assert.equal(q.researchEvaluation.poisson120Evaluation.checked,1);assert.equal(q.researchEvaluation.marketDrawEvaluation,undefined);
  const d=await auditRegulation({records:[r]},{fixtures:{a:f,b:{...f}}},now,{limit:0});
  assert.deepEqual(d.researchJoin,{AMBIGUOUS_OR_INVALID:1});assert.equal(d.researchTruthMismatch.length,0);
 });
