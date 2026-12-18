@@ -60,3 +60,12 @@ test("only a retained pre-kickoff J2 lineup ID permits an exact detail diagnosti
  const q=await auditOfficialLeagueHistory({records:[r]},{fixtures:[]},N,{pauseMs:0,fetchFn:async url=>({ok:true,status:200,text:async()=>url.includes("/match/j2/2026/110307/")?"<html><title>Official test details</title><body>"+("Match information ".repeat(20))+"Full Time 1-0</body></html>":html([])})});
  assert.equal(q.pending[0].retainedDetail.status,"DETAIL_READ_REVIEW_REQUIRED");assert.equal(q.pending[0].retainedDetail.diagnosticOnly,true);assert.equal(q.pending[0].canAutoSettle,false);
 });
+test("generic loading detail cannot prove a result; Japanese route is bounded to same ID",async()=>{
+ const r=j("pending",{verdict:"PENDING",final:null,finalProviderGameId:null,resultSource:null,verifiedAt:null,lineup:{status:"CONFIRMED",source:"JLEAGUE_OFFICIAL_STARTING_XI",capturedAt:T-30*M,gameId:"j2/2026/110307"}});
+ const seen=[];
+ const q=await auditOfficialLeagueHistory({records:[r]},{fixtures:[]},N,{pauseMs:0,fetchFn:async url=>{seen.push(url);return {ok:true,status:200,text:async()=>url.includes("/en/match/")?"<html><title>Official portal</title><body>"+("Loading ".repeat(50))+"</body></html>":url.includes("/match/j2/2026/110307/")?"<html><title>Official Japan test detail</title><body>"+("fixture ".repeat(30))+"試合終了 1-0</body></html>":html([])};}});
+ assert.equal(q.pending[0].retainedDetail.status,"DETAIL_LOADING_OR_UNCONFIRMED");
+ assert.equal(q.pending[0].retainedDetail.headerExcerpt,undefined);
+ assert.equal(q.pending[0].retainedDetailJapanese.status,"DETAIL_READ_REVIEW_REQUIRED");assert.equal(q.pending[0].canAutoSettle,false);
+ assert.ok(seen.includes("https://www.jleague.jp/match/j2/2026/110307/"));
+});

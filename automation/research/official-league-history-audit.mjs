@@ -60,8 +60,9 @@ function detailDiagnostic(html){
  if(typeof html!=="string"||html.length<200||html.length>2500000)return {status:"DETAIL_DOCUMENT_UNCONFIRMED"};
  const title=(html.match(/<title[^>]*>([^<]{1,400})<\/title>/i)?.[1]??"").replace(/&amp;/g,"&").trim();
  const plain=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/\s+/g," ").trim();
- const ft=plain.search(/\b(?:Full Time|Match Finished|Match Ended|Final Score)\b|試合終了/i),head=ft>=0?plain.slice(Math.max(0,ft-450),ft+500):plain.slice(0,1200);
- return {status:"DETAIL_READ_REVIEW_REQUIRED",title,headerExcerpt:head,diagnosticOnly:true};
+ const ft=plain.search(/\b(?:Full Time|Match Finished|Match Ended|Final Score)\b|試合終了/i);
+ if(ft<0)return {status:/\bLoading\b/i.test(plain)?"DETAIL_LOADING_OR_UNCONFIRMED":"DETAIL_RESULT_UNCONFIRMED",title,diagnosticOnly:true};
+ return {status:"DETAIL_READ_REVIEW_REQUIRED",title,headerExcerpt:plain.slice(Math.max(0,ft-300),ft+300),diagnosticOnly:true};
 }
 export async function auditOfficialLeagueHistory(ledger,research,at,{fetchFn=fetch,maxRequests=45,maxPending=10,pauseMs=200,sleepFn=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
  const all=ledger.records.filter(r=>source(r)),verified=all.filter(r=>r.verdict==="VERIFIED"),due=all.filter(r=>r.verdict==="PENDING"&&r.startMs<=at-150*M),identity=identityAudit(ledger.records,at),owners=officialOwners(ledger.records,at),caches={JLEAGUE:new Map(),KLEAGUE:new Map()},requests={JLEAGUE:0,KLEAGUE:0},halt={},samples=[],pending=[],seen=new Map(),byLeague={},summary={};
@@ -114,7 +115,13 @@ export async function auditOfficialLeagueHistory(ledger,research,at,{fetchFn=fet
   const detailUrl=retainedJ2DetailUrl(r,at);
   if(detailUrl&&q.status==="SOURCE_UNCONFIRMED"){
    if(halt.JLEAGUE)item.retainedDetail={url:detailUrl,status:"SOURCE_HALTED_"+halt.JLEAGUE};
-   else try{const res=await guarded("JLEAGUE")(detailUrl,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000),headers:{accept:"text/html"}});item.retainedDetail={url:detailUrl,...(res.ok?detailDiagnostic(await res.text()):{status:"HTTP_"+res.status})};}catch(e){item.retainedDetail={url:detailUrl,status:"DETAIL_UNAVAILABLE",reason:String(e?.message??e).slice(0,100)};}
+   else{
+    const readDetail=async url=>{try{const res=await guarded("JLEAGUE")(url,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000),headers:{accept:"text/html"}});return {url,...(res.ok?detailDiagnostic(await res.text()):{status:"HTTP_"+res.status})};}catch(e){return {url,status:"DETAIL_UNAVAILABLE",reason:String(e?.message??e).slice(0,100)};}};
+    item.retainedDetail=await readDetail(detailUrl);
+    // The Japanese-language route uses the same independently retained ID.
+    // No fallback to another fixture, domain, or wider identity tolerance.
+    if(item.retainedDetail.status!=="DETAIL_READ_REVIEW_REQUIRED"&&!halt.JLEAGUE)item.retainedDetailJapanese=await readDetail(detailUrl.replace("/en/match/","/match/"));
+   }
   }
   pending.push(item);
  }
