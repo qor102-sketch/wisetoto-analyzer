@@ -6,6 +6,7 @@ const valid=v=>typeof v==="number"&&Number.isInteger(v)&&v>=0&&v<=30?v:typeof v=
 const count=(o,k)=>o[k]=(o[k]??0)+1;
 const cup=r=>/컵|cup|챔피언스|유로파|컨퍼런스|콘퍼런스|conference|네이션스|nations|메이저리그사커|\bmls\b|플레이오프|월드컵|코파|포스트시즌|knockout|pokal|playoff/i.test(r.league??"");
 const explicit=r=>/EXPLICIT_REGULATION|REGULATION_FINAL|EXACT_FT|EXPLICIT_REGULATION_FT|EXPLICIT_REGULATION_SCORE|90MIN_FINAL/.test(r.finalEvidence??"");
+export const regulationRisk=r=>explicit(r)?"EXPLICIT_REGULATION_EVIDENCE":cup(r)?"CUP_REGULATION_REVIEW":"LEGACY_BASIS_UNPROVEN";
 export function inspectSummary(p,r,i,at){
  const league=directLeague(r),h=p?.header,c=h?.competitions?.[0],st=c?.status?.type;
  if(!league||i.provider!=="ESPN"||!/^\d+$/.test(i.id)||!F(i.observedAt)||i.observedAt>at||i.scope!=="축구:"+league||String(h?.id)!==i.id||h?.competitions?.length!==1||String(c.id??h.id)!==i.id||!F(Date.parse(c.date))||Math.abs(Date.parse(c.date)-r.startMs)>120*M||at<r.startMs+150*M||(F(i.sourceKickoffAt)&&Math.abs(i.sourceKickoffAt-Date.parse(c.date))>120*M))return {status:"IDENTITY_UNCONFIRMED"};
@@ -46,7 +47,7 @@ export async function auditRegulation(ledger,research,at,{fetchFn=fetch,limit=45
  for(const r of soccer){const k=canonical(r);if(k)ledgerKeys.set(k,(ledgerKeys.get(k)??0)+1);}
  for(const r of verified){
   count(bySource,r.resultSource??"UNKNOWN");count(byEvidence,r.finalEvidence??"MISSING");
-  const category=explicit(r)?"EXPLICIT_REGULATION_EVIDENCE":cup(r)?"CUP_REGULATION_REVIEW":"LEGACY_BASIS_UNPROVEN";
+  const category=regulationRisk(r);
   count(risk,category);const league=byLeague[r.league]??={verified:0,explicit:0,risk:0,eligible:0,queried:0,status:{}};league.verified++;
   const k=canonical(r),matches=map.get(k)??[];
   if(!k||ledgerKeys.get(k)!==1||matches.length>1)count(researchJoin,"AMBIGUOUS_OR_INVALID");

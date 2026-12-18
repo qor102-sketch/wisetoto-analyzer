@@ -1,0 +1,54 @@
+name: Historical identity and research coverage audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: historical-identity-coverage-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    if: github.head_ref == 'research/historical-identity-coverage-audit-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable actual snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          for f in collect-first research; do
+            gh api "/repos/$GITHUB_REPOSITORY/contents/$f-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > "/tmp/$f.json"
+          done
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Read-only identity discovery, research gap and legacy score audit
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {investigateHistoricalGaps,auditLegacyExternal} from './automation/research/historical-identity-coverage-audit.mjs';
+          const l=JSON.parse(readFileSync('/tmp/collect-first.json')),r=JSON.parse(readFileSync('/tmp/research.json')),before=JSON.stringify([l,r]);
+          if(l.schema!=='wisetoto-collect-first-v1'||r.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const at=Date.now(),gaps=await investigateHistoricalGaps(l,r,at);
+          const legacy=gaps.haltReason?{skipped:gaps.haltReason}:await auditLegacyExternal(l,at);
+          if(before!==JSON.stringify([l,r]))throw Error('INPUT_MUTATED');
+          const result={stateRef:process.env.STATE_REF,gaps,legacy};
+          writeFileSync('/tmp/historical-identity-coverage-audit.json',JSON.stringify(result,null,2));
+          const {coverage,collisions,discovery,...rest}=gaps,{gaps:missing,...coverageCounts}=coverage;
+          const {samples,byLeague,...legacyCounts}=legacy;
+          console.log('HISTORICAL_GAP_AUDIT '+JSON.stringify({stateRef:result.stateRef,...rest,coverage:coverageCounts,collisions,discovery,legacy:{...legacyCounts,changedOutcome:samples?.filter(x=>x.changedOutcome).length,extraTimeConfirmed:samples?.filter(x=>x.extra&&['MATCH','MISMATCH'].includes(x.status)).length,exceptions:samples?.filter(x=>x.status==='MISMATCH').slice(0,20)}}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-identity-coverage-audit
+          path: /tmp/historical-identity-coverage-audit.json
+          retention-days: 7
