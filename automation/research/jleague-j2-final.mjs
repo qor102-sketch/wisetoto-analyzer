@@ -102,10 +102,10 @@ function officialId(v,href,day){
  if(id!==day.replaceAll("-","")+m[2].slice(4))return null;
  return m[1]+"/"+m[2];
 }
-const validScore=x=>Number.isSafeInteger(Number(x))&&
- String(x??"").trim()!==""&&Number(x)>=0;
+const validScore=x=>(typeof x==="number"&&Number.isSafeInteger(x)||typeof x==="string"&&/^\d{1,2}$/.test(x))&&Number(x)>=0;
 export function parseJleagueJ2Final(html,fixture,{now=Date.now()}={}){
  if(!isJleagueJ2(fixture))return {ok:false,waitReason:"JLEAGUE_J2_LEAGUE_UNSUPPORTED"};
+ if(!Number.isFinite(fixture.startMs)||!Number.isFinite(now))return {ok:false,waitReason:"JLEAGUE_J2_INVALID_TIMING"};
  if(now<fixture.startMs+150*MIN)return {ok:false,waitReason:"JLEAGUE_J2_TOO_EARLY"};
  const data=officialJ2Matches(html);
  if(!data.ok)return {ok:false,waitReason:data.reason};
@@ -116,7 +116,7 @@ export function parseJleagueJ2Final(html,fixture,{now=Date.now()}={}){
     !same(fixture.away,r.awayTeam?.fullName??r.awayTeam?.name))continue;
   const id=officialId(r.id,r.detailHref,day);
   if(!id)continue;
-  if(!/^\d{1,2}:\d{2}$/.test(String(r.time??"")))continue;
+  if(!/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(String(r.time??"")))continue;
   const clock=Date.parse(day+"T"+String(r.time).padStart(5,"0")+":00+09:00");
   if(!Number.isFinite(clock)||Math.abs(clock-fixture.startMs)>20*MIN)continue;
   // Duplicated or contradictory official cards must never settle a game.
@@ -154,3 +154,4 @@ export async function lookupJleagueJ2Final(fixture,{fetchFn=fetch,now=Date.now()
  if(!result.ok)return {ok:false,waitReason:result.reason};
  return parseJleagueJ2Final(result.html,fixture,{now});
 }
+

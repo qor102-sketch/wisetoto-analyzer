@@ -59,8 +59,8 @@ export function officialKLeagueRequest(row){
   body:JSON.stringify({year:day.slice(0,4),month:day.slice(5,7),leagueId}),
   key:day.slice(0,7)+"|"+leagueId};
 }
-const isScore=v=>v!==null&&v!==undefined&&
- String(v).trim()!==""&&Number.isSafeInteger(Number(v))&&Number(v)>=0&&Number(v)<=20;
+const isScore=v=>(typeof v==="number"&&Number.isSafeInteger(v)||typeof v==="string"&&/^\d{1,2}$/.test(v))&&Number(v)>=0&&Number(v)<=20;
+const positiveInt=v=>(typeof v==="number"&&Number.isSafeInteger(v)||typeof v==="string"&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v)))&&Number(v)>0;
 function sourceKickoff(row){
  const day=String(row.gameDate??"").replaceAll(".","-");
  const time=String(row.gameTime??"");
@@ -72,21 +72,21 @@ function sourceKickoff(row){
 export function parseOfficialKLeagueFinal(payload,row,{now=Date.now()}={}){
  const league=officialKLeagueId(row);
  if(!league)return {ok:false,waitReason:"KLEAGUE_LEAGUE_UNSUPPORTED"};
+ if(!Number.isFinite(row.startMs)||!Number.isFinite(now))return {ok:false,waitReason:"KLEAGUE_INVALID_TIMING"};
  if(now<row.startMs+150*MIN)return {ok:false,waitReason:"KLEAGUE_TOO_EARLY"};
  const data=payload?.data??payload;
  if(!data||!Array.isArray(data.scheduleList))
   return {ok:false,waitReason:"KLEAGUE_SCHEDULE_SCHEMA_UNCONFIRMED"};
  const matches=[];
  for(const g of data.scheduleList){
-  if(Number(g.leagueId)!==league||Number(g.year)!==
+  if(!positiveInt(g.leagueId)||!positiveInt(g.year)||Number(g.leagueId)!==league||Number(g.year)!==
    Number(kstDay(row.startMs).slice(0,4)))continue;
   if(!sameClub(row.home,g.homeTeamName)||
     !sameClub(row.away,g.awayTeamName))continue;
   const at=sourceKickoff(g);
   if(at===null||kstDay(at)!==kstDay(row.startMs))continue;
   if(Math.abs(at-row.startMs)>20*MIN)continue;
-  if(!Number.isSafeInteger(Number(g.gameId))||Number(g.gameId)<=0||
-    !Number.isSafeInteger(Number(g.meetSeq))||Number(g.meetSeq)<=0)continue;
+  if(!positiveInt(g.gameId)||!positiveInt(g.meetSeq))continue;
   matches.push(g);
  }
  if(matches.length!==1)return {ok:false,
@@ -126,3 +126,4 @@ export async function lookupOfficialKLeagueFinal(row,{
  if(!response.ok)return {ok:false,waitReason:response.reason};
  return parseOfficialKLeagueFinal(response.payload,row,{now});
 }
+
