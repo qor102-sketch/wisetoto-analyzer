@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T20:14:35.532Z",
+  "scannedAt": "2026-12-19T20:24:35.437Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -22,8 +22,8 @@
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
-    "verified": 943,
-    "rawVerified": 946,
+    "verified": 944,
+    "rawVerified": 947,
     "excludedFromSample": 3,
     "required": 40,
     "sampleReady": true,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17328276462,
-        "createdAt": "2026-12-19T20:05:39Z",
-        "workflowRunId": 50533482586,
+        "artifactId": 17327863421,
+        "createdAt": "2026-12-19T20:15:51Z",
+        "workflowRunId": 50534521157,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17328276462,
-            "createdAt": "2026-12-19T20:05:39Z",
+            "artifactId": 17327863421,
+            "createdAt": "2026-12-19T20:15:51Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 62,
             "missing": 0,
@@ -98,21 +98,62 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797711278832,
+    "at": 1797711879965,
     "eligible": 4,
-    "settled": 0,
-    "marketHit": 0,
-    "marketMiss": 0,
+    "settled": 1,
+    "marketHit": 2,
+    "marketMiss": 2,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 4
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 3
     },
-    "matches": []
+    "matches": [
+      {
+        "id": "live:betman:포르튀나시타르트|스파르타로테르담|1797702300000|축구:1797702300000",
+        "home": "포르튀나 시타르트",
+        "away": "스파르타 로테르담",
+        "startMs": 1797702300000,
+        "score": [
+          1,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "401875508",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "패",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "언더",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      }
+    ]
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797711278972,
+    "at": 1797711880180,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,44 +169,44 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797711350537,
+    "at": 1797711899624,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
-      "n": 62,
-      "hit": 32,
+      "n": 63,
+      "hit": 33,
       "miss": 30,
-      "accuracy": 0.5161290322580645,
-      "fixtures": 48,
+      "accuracy": 0.5238095238095238,
+      "fixtures": 49,
       "actualHandicapDraw": 16,
       "missOnHandicapDraw": 16,
-      "oneGoalMargin": 20,
-      "coherentPoisson": 62,
+      "oneGoalMargin": 21,
+      "coherentPoisson": 63,
       "diagnosticOnly": true,
       "scoreOnly": {
         "official": {
-          "n": 62,
-          "hit": 32,
+          "n": 63,
+          "hit": 33,
           "miss": 30,
-          "accuracy": 0.5161290322580645
+          "accuracy": 0.5238095238095238
         },
         "poisson": {
-          "n": 62,
-          "hit": 32,
+          "n": 63,
+          "hit": 33,
           "miss": 30,
-          "accuracy": 0.5161290322580645
+          "accuracy": 0.5238095238095238
         },
         "draw15": {
-          "n": 62,
-          "hit": 32,
+          "n": 63,
+          "hit": 33,
           "miss": 30,
-          "accuracy": 0.5161290322580645
+          "accuracy": 0.5238095238095238
         },
         "draw30": {
-          "n": 62,
-          "hit": 32,
+          "n": 63,
+          "hit": 33,
           "miss": 30,
-          "accuracy": 0.5161290322580645
+          "accuracy": 0.5238095238095238
         }
       },
       "byLine": {
@@ -182,10 +223,10 @@
           "accuracy": 1
         },
         "-1": {
-          "n": 39,
-          "hit": 18,
+          "n": 40,
+          "hit": 19,
           "miss": 21,
-          "accuracy": 0.46153846153846156
+          "accuracy": 0.475
         },
         "-2": {
           "n": 13,
@@ -197,39 +238,39 @@
     },
     "prospective": {
       "locks": 11,
-      "pending": 5,
-      "verifiedMarkets": 6,
-      "verifiedFixtures": 4,
+      "pending": 4,
+      "verifiedMarkets": 7,
+      "verifiedFixtures": 5,
       "spanDays": 0,
       "base": {
-        "n": 4,
-        "hit": 1,
+        "n": 5,
+        "hit": 2,
         "miss": 3,
-        "accuracy": 0.25
+        "accuracy": 0.4
       },
       "poisson": {
-        "n": 4,
-        "hit": 1,
+        "n": 5,
+        "hit": 2,
         "miss": 3,
-        "accuracy": 0.25,
-        "brier": 0.8822398243268217,
-        "logLoss": 1.4034008719693811
+        "accuracy": 0.4,
+        "brier": 0.7613477197348795,
+        "logLoss": 1.2352473328007094
       },
       "calibrated": {
-        "n": 4,
-        "hit": 1,
+        "n": 5,
+        "hit": 2,
         "miss": 3,
-        "accuracy": 0.25,
-        "brier": 0.8217905037746758,
-        "logLoss": 1.3159317695457624
+        "accuracy": 0.4,
+        "brier": 0.709404722979969,
+        "logLoss": 1.160392430578701
       },
       "draw15": {
-        "n": 4,
-        "hit": 1,
+        "n": 5,
+        "hit": 2,
         "miss": 3,
-        "accuracy": 0.25,
-        "brier": 0.8128889781337887,
-        "logLoss": 1.3130377463437448
+        "accuracy": 0.4,
+        "brier": 0.7068877413979097,
+        "logLoss": 1.1642298999451106
       },
       "changedSelection": 0,
       "requiredFixtures": 80,
