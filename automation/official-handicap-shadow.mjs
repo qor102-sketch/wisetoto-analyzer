@@ -5,6 +5,7 @@ import {pathToFileURL} from "node:url";
 import {getRecords,sportName} from "./logic.mjs";
 import {fixtureKey,SCHEMA} from "./research/collect-first.mjs";
 import {identityAudit,retainedIdentity,directLeague} from "./research/fixture-integrity.mjs";
+import {validReviewedOfficialFinal} from "./reviewed-official-final.mjs";
 import {gradeOfficialSoccerPick} from "../WisetotoAnalyzer-LiveFree/src/lib/official-soccer-settlement.mjs";
 const V="official-handicap-three-way-v1",F=Number.isFinite,M=60000,D=86400000,S=["승","무","패"];
 const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
@@ -59,8 +60,9 @@ export function lockHandicapShadows(previous,accepted,feed,observedAt,now){
   if(![observedAt,now,r.capturedAt,r.startMs].every(F)||observedAt>r.capturedAt||now<r.capturedAt||now>=r.startMs||r.capturedAt-observedAt>15*M||r.verificationStatus!=="PENDING"||r.result!=null){reject("NOT_PREKICKOFF_OBSERVED");continue;}
   const found=(feed?.games??[]).filter(g=>exact(g)===exact(r)&&key(g)===key(r));
   if(found.length!==1){reject("FIXTURE_NOT_UNIQUE_EXACT");continue;}
-  const markets=r.marketResults??[];
-  for(const p of markets.filter(x=>lineOf(x)!==null)){
+  const markets=r.marketResults??[],eligibleMarkets=markets.filter(x=>lineOf(x)!==null);
+  if(!eligibleMarkets.length){reject("NO_INTEGER_HANDICAP_MARKET");continue;}
+  for(const p of eligibleMarkets){
    const id=JSON.stringify([r.id,p.key]);if(ids.has(id))continue;
    if(!validMarket(p)||markets.filter(x=>x.key===p.key).length!==1||!/^seq:\d+$/.test(p.key)){reject("FROZEN_MARKET_INVALID");continue;}
    const lm=lineOf(p),ms=found[0].markets.filter(m=>marketKey(m)===p.key),g=gridFor(r,p),q=ms.length===1?quote(ms[0],lm):null;
@@ -96,6 +98,8 @@ function independentResults(rows,ledger,now){
    const id=retainedIdentity(x,now).find(y=>y.provider===x.resultSource&&y.id===String(x.finalProviderGameId));
    if(!id||owner.get(id.provider+"|"+id.scope+"|"+id.id)?.size!==1)continue;
    claims.set(r.id,{h,a,verifiedAt:Math.max(x.verifiedAt,r.verifiedAt)});
+  }else if(l.length===0&&p?.origin==="HISTORICAL_RESULT_ONLY"&&p.ledgerKey===key(r)&&p.verifiedAt<=r.verifiedAt&&validReviewedOfficialFinal(r,p.source,p.providerGameId,p.evidence,r.result,p.verifiedAt,now)&&owner.get(p.source+"|축구:"+norm(r.league)+"|"+p.providerGameId)?.size===1){
+   claims.set(r.id,{h,a,verifiedAt:r.verifiedAt});
   }else if(l.length===0&&p?.origin==="HISTORICAL_RESULT_ONLY"&&p.source==="ESPN"&&p.evidence==="ESPN_SCOREBOARD_FINAL"&&p.ledgerKey===key(r)&&directLeague(r)&&/^\d+$/.test(String(p.providerGameId))&&F(p.verifiedAt)&&p.verifiedAt>r.startMs&&p.verifiedAt<=r.verifiedAt&&owner.get("ESPN|축구:"+directLeague(r)+"|"+p.providerGameId)?.size===1){
    claims.set(r.id,{h,a,verifiedAt:r.verifiedAt});
   }
