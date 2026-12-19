@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T05:49:08.257Z",
+  "scannedAt": "2026-12-19T05:59:04.889Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 6,
+  "eligibleForPregame": 3,
   "eligibleBySport": {
-    "축구": 6,
+    "축구": 3,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -39,7 +39,7 @@
     },
     "gateStatus": "TRACKER_RESTORE_UNCONFIRMED",
     "status": "TRACKER_RESTORE_UNCONFIRMED",
-    "preflightDue": 6,
+    "preflightDue": 3,
     "runnerDue": null,
     "selected": 0,
     "saved": 0,
