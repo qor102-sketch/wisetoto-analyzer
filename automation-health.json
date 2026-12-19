@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T10:49:42.734Z",
+  "scannedAt": "2026-12-19T10:59:42.162Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -18,7 +18,7 @@
     "배구": 0
   },
   "awaitingPostmatch": 5,
-  "feedOrigin": "fresh-fetch-attempt-2",
+  "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17305422200,
-        "createdAt": "2026-12-19T10:41:15Z",
-        "workflowRunId": 50477308275,
+        "artifactId": 17305044334,
+        "createdAt": "2026-12-19T10:51:04Z",
+        "workflowRunId": 50478218770,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17305422200,
-            "createdAt": "2026-12-19T10:41:15Z",
+            "artifactId": 17305044334,
+            "createdAt": "2026-12-19T10:51:04Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 38,
             "missing": 0,
