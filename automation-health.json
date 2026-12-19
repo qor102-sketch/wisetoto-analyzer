@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T10:19:29.417Z",
+  "scannedAt": "2026-12-19T10:29:35.313Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17304099087,
-        "createdAt": "2026-12-19T10:11:42Z",
-        "workflowRunId": 50474556014,
+        "artifactId": 17304891912,
+        "createdAt": "2026-12-19T10:20:57Z",
+        "workflowRunId": 50475491692,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17304099087,
-            "createdAt": "2026-12-19T10:11:42Z",
+            "artifactId": 17304891912,
+            "createdAt": "2026-12-19T10:20:57Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 38,
             "missing": 0,
