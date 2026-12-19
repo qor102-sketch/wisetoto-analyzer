@@ -51,3 +51,33 @@ test("unsupported original market holds whole PRE without guessing",async()=>{
  assert.equal(out.report.settled,0);assert.equal(out.report.reasons.UNSUPPORTED_OR_CONFLICTING_FROZEN_MARKET,1);
  assert.deepEqual(rows(input),rows(out.state));
 });
+
+const mlsStart=1792976400000,mlsNow=Date.parse("2026-12-19T13:15:00Z");
+const mls={...row,id:"reviewed",league:"미국 메이저리그사커",home:"LAFC",away:"LA 갤럭시",startMs:mlsStart,capturedAt:mlsStart-3600000,decision:"PASS",picks:[]};
+const mlsSource=events=>async()=>({ok:true,json:async()=>({leagues:[{slug:"usa.1"}],events})});
+test("exact independently reviewed official MLS result resolves legacy PRE after ESPN misses both date buckets",async()=>{
+ const input=state([mls]);input.meta.historicalRecoveryAttempt={at:mlsNow-3600000,ids:[mls.id]};
+ const prior=publishProjection(input),out=await recoverOfficialBacklog(input,ledger(),prior,{now:mlsNow,fetchFn:mlsSource([])});
+ assert.equal(out.report.requests,2);assert.equal(out.report.settled,1);
+ const r=rows(out.state)[0];assert.equal(r.independentFinal.source,"MLS_OFFICIAL");assert.equal(r.independentFinal.providerGameId,"lafcvsla-10-25-2026");assert.deepEqual([r.result.homeScore,r.result.awayScore],[2,2]);
+ assert.equal(r.independentFinal.reviewedEvidence.urls.length,5);assert.equal(r.marketResults[0].resultStatus,"MISS");
+ assert.equal(r.capturedAt,mls.capturedAt);assert.deepEqual(r.footballPre,mls.footballPre);
+ const rerun=await recoverOfficialBacklog(out.state,ledger(),publishProjection(out.state),{now:mlsNow+1000,fetchFn:mlsSource([])});assert.equal(rerun.report.settled,0);
+});
+test("reviewed fallback cannot settle swapped team, changed date, earlier time or a conflicting exact ESPN result",async()=>{
+ for(const r of [{...mls,home:mls.away,away:mls.home},{...mls,startMs:mlsStart+60000}]){
+  const input=state([r]);assert.equal((await recoverOfficialBacklog(input,ledger(),publishProjection(input),{now:mlsNow,fetchFn:mlsSource([])})).report.settled,0);
+ }
+ const input=state([mls]),prior=publishProjection(input);
+ assert.equal((await recoverOfficialBacklog(input,ledger(),prior,{now:Date.parse("2026-12-18"),fetchFn:mlsSource([])})).report.settled,0);
+ const different={id:"77889",date:new Date(mlsStart).toISOString(),competitions:[{status:{type:{name:"STATUS_FULL_TIME",description:"Full Time",completed:true}},competitors:[c("home","LAFC","1",3),c("away","LA Galaxy","2",1)]}]};
+ const conflict=await recoverOfficialBacklog(input,ledger(),prior,{now:mlsNow,fetchFn:mlsSource([different])});
+ assert.equal(conflict.report.settled,0);assert.equal(conflict.report.reasons.OFFICIAL_SOURCE_SCORE_CONFLICT,1);
+});
+test("preceding local-day scoreboard still demands exact MLS kickoff and full time",async()=>{
+ const r={...mls,id:"another",startMs:mlsStart-7*D,capturedAt:mlsStart-7*D-3600000};
+ const exactEvent={id:"77890",date:new Date(r.startMs).toISOString(),competitions:[{status:{type:{name:"STATUS_FULL_TIME",description:"Full Time",completed:true}},competitors:[c("home","LAFC","1",2),c("away","LA Galaxy","2",0)]}]};
+ const input=state([r]),p=publishProjection(input),dates=[];
+ const out=await recoverOfficialBacklog(input,ledger(),p,{now:mlsNow,fetchFn:async url=>{dates.push(new URL(url).searchParams.get("dates"));return {ok:true,json:async()=>({leagues:[{slug:"usa.1"}],events:dates.length===1?[]:[exactEvent]})};}});
+ assert.equal(out.report.settled,1);assert.equal(dates.length,2);assert.equal(rows(out.state)[0].independentFinal.source,"ESPN");
+});
