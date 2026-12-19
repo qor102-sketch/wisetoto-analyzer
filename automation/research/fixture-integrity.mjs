@@ -1,5 +1,6 @@
 // Independent source identity audit: never replace SportsAPI fixtureId.
 import {espnLeague,espnTeamEq,espnReviewedTeamEq,parseEspnFinal} from "./espn-fast-final.mjs";
+import {validReviewedOfficialFinal} from "../reviewed-official-final.mjs";
 const H=3600000,D=24*H,scope=r=>["축구","야구"].includes(r?.sport);
 const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");
 const id=x=>/^\d+$/.test(String(x??""))&&Number(x)>0?String(x):null;
@@ -29,6 +30,9 @@ export function retainedIdentity(r,at=Infinity){
  };
  if(r.fixtureId!=null)add("SPORTSAPI",r.fixtureId,r.firstSeenAt,"ORIGINAL_FIXTURE_ID");
  if(r.verdict==="VERIFIED"&&r.finalEvidence)add(proofSources[r.resultSource],r.finalProviderGameId,r.verifiedAt,"EXISTING_VERIFIED_FINAL");
+ // Not a general training/collection provider: exact reviewed historical
+ // official-result-only row; never infer this source from a string label.
+ if(r.verdict==="VERIFIED"&&r.historicalRecovery===true&&validReviewedOfficialFinal(r,r.resultSource,r.finalProviderGameId,r.finalEvidence,r.final,r.verifiedAt,at))add("MLS_OFFICIAL",r.finalProviderGameId,r.verifiedAt,"REVIEWED_OFFICIAL_FINAL");
  if(r.lineup?.status==="CONFIRMED"&&r.lineup.capturedAt<r.startMs)add(lineupSources[r.lineup.source],r.lineup.gameId,r.lineup.capturedAt,"EXISTING_PREGAME_LINEUP");
  for(const p of r.independentIdentity??[])if(p?.evidence==="DIRECT_ESPN_EXACT_IDENTITY"&&p.provider==="ESPN"&&p.scope===r.sport+":"+directLeague(r))add(p.provider,p.id,p.observedAt,p.evidence);
  return [...new Map(out.map(p=>[p.provider+":"+p.scope+":"+p.id,p])).values()];
