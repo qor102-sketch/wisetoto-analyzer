@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T04:28:57.203Z",
+  "scannedAt": "2026-12-19T04:38:55.542Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -22,8 +22,8 @@
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
-    "verified": 902,
-    "rawVerified": 905,
+    "verified": 903,
+    "rawVerified": 906,
     "excludedFromSample": 3,
     "required": 40,
     "sampleReady": true,
