@@ -2,6 +2,7 @@
 // Never publish browser localStorage or rewrite original frozen records.
 import fs from "node:fs/promises";
 import {getRecords,STATE_FILE} from "./logic.mjs";
+import {shadowCommitments} from "./official-shadow-commitments.mjs";
 import {scorePlausibility,positiveValueCandidate} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
 export const firstNumeric=(...values)=>{
   for(const v of values) if(typeof v==="number"&&Number.isFinite(v))return v;
@@ -121,6 +122,7 @@ export function publishProjection(state){
   schema:"wisetoto-public-history-v1",
   publishedAt:new Date().toISOString(),
   lastRunAt:state?.meta?.lastRunAt??null,
+  officialHandicapCommitments:shadowCommitments(state),
   source:"GitHub Actions 자동 LIVE TRACKER (수동 분석 기록과 별개)",
   policy:{nbaExcluded:true,reason:"USER_DIRECTED_NO_NBA_COLLECTION_2026_11_07",
     nonNbaFrozenPregamePreserved:true},
