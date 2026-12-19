@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T16:51:16.876Z",
+  "scannedAt": "2026-12-19T17:01:24.879Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,20 +10,20 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 1,
+  "eligibleForPregame": 2,
   "eligibleBySport": {
-    "축구": 1,
+    "축구": 2,
     "농구": 0,
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 4,
+  "awaitingPostmatch": 13,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
-    "verified": 924,
-    "rawVerified": 927,
+    "verified": 928,
+    "rawVerified": 931,
     "excludedFromSample": 3,
     "required": 40,
     "sampleReady": true,
@@ -33,50 +33,50 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 59,
-      "restoredCount": 59,
+      "publishedCount": 60,
+      "restoredCount": 60,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 7,
-        "restored": 7,
+        "previous": 8,
+        "restored": 8,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 59,
-        "restoredCount": 59,
+        "publishedCount": 60,
+        "restoredCount": 60,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 7,
-          "restored": 7,
+          "previous": 8,
+          "restored": 8,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17318974872,
-        "createdAt": "2026-12-19T16:42:19Z",
-        "workflowRunId": 50512456172,
+        "artifactId": 17319773154,
+        "createdAt": "2026-12-19T16:54:43Z",
+        "workflowRunId": 50513471840,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17318974872,
-            "createdAt": "2026-12-19T16:42:19Z",
+            "artifactId": 17319773154,
+            "createdAt": "2026-12-19T16:54:43Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 59,
+            "restoredCount": 60,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 7,
-              "restored": 7,
+              "previous": 8,
+              "restored": 8,
               "missing": 0,
               "mismatch": 0
             }
@@ -86,13 +86,13 @@
     },
     "gateStatus": "READY",
     "status": "PRE_SAVED",
-    "preflightDue": 1,
-    "runnerDue": 1,
-    "selected": 1,
-    "saved": 1,
-    "published": 1,
+    "preflightDue": 2,
+    "runnerDue": 2,
+    "selected": 2,
+    "saved": 2,
+    "published": 2,
     "rejected": 0,
-    "analysisCompleted": 1,
+    "analysisCompleted": 2,
     "analysisFailed": 0,
     "excludeRetrospective": true,
     "deferred": 0,
@@ -100,18 +100,30 @@
     "publicationCoveragePct": 100,
     "independentForm": {
       "version": "official-espn-form-v1",
-      "requested": 1,
-      "eligible": 1,
-      "ready": 1,
+      "requested": 2,
+      "eligible": 2,
+      "ready": 2,
       "diagnosticOnly": false,
       "results": [
         {
-          "key": "축구|1797709500000|as로마|유벤투스",
-          "home": "AS로마",
-          "away": "유벤투스",
-          "league": "이탈리아 세리에A",
+          "key": "축구|1797710400000|바르셀로나|레알소시에다드",
+          "home": "바르셀로나",
+          "away": "레알 소시에다드",
+          "league": "스페인 라리가",
+          "homeCount": 5,
+          "awayCount": 5,
+          "reason": "FORM_READY",
+          "historyDaysAttempted": 24,
+          "extraHistoryDaysAttempted": 0,
+          "expansionStatus": "NOT_REQUIRED"
+        },
+        {
+          "key": "축구|1797710400000|위트레흐트|sc헤이렌베인",
+          "home": "위트레흐트",
+          "away": "SC헤이렌베인",
+          "league": "네덜란드 에레디비시",
           "homeCount": 9,
-          "awayCount": 10,
+          "awayCount": 8,
           "reason": "FORM_READY",
           "historyDaysAttempted": 60,
           "extraHistoryDaysAttempted": 36,
@@ -120,21 +132,26 @@
       ]
     },
     "handicapCapture": {
-      "attemptedFixtures": 1,
-      "newLocks": 1,
+      "attemptedFixtures": 2,
+      "newLocks": 3,
       "reasons": {}
     },
     "watchdog": {
       "reason": "BATCH_FINISHED",
-      "elapsedMs": 118866,
-      "idleMs": 3576,
+      "elapsedMs": 118995,
+      "idleMs": 3564,
       "budgetMs": 480000,
       "idleLimitMs": 180000,
       "events": [
         {
-          "atMs": 115290,
+          "atMs": 89256,
           "processed": 0,
           "saved": 1
+        },
+        {
+          "atMs": 115431,
+          "processed": 1,
+          "saved": 2
         }
       ]
     },
@@ -144,21 +161,206 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797699083511,
-    "eligible": 15,
-    "settled": 0,
-    "marketHit": 0,
-    "marketMiss": 0,
+    "at": 1797699691013,
+    "eligible": 16,
+    "settled": 4,
+    "marketHit": 10,
+    "marketMiss": 10,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 15
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 12
     },
-    "matches": []
+    "matches": [
+      {
+        "id": "live:betman:엘버스베르크|함부르크|1797690600000|축구:1797690600000",
+        "home": "엘버스베르크",
+        "away": "함부르크",
+        "startMs": 1797690600000,
+        "score": [
+          1,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401884692",
+        "hits": 4,
+        "misses": 1,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "H -2",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "언더",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:fsv마인츠05|쾰른|1797690600000|축구:1797690600000",
+        "home": "FSV마인츠05",
+        "away": "쾰른",
+        "startMs": 1797690600000,
+        "score": [
+          2,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "401884695",
+        "hits": 3,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "H -2",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "오버",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:아우크스부르크|파더보른07|1797690600000|축구:1797690600000",
+        "home": "아우크스부르크",
+        "away": "파더보른07",
+        "startMs": 1797690600000,
+        "score": [
+          3,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "401884696",
+        "hits": 2,
+        "misses": 3,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -2",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "오버",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:바이어04레버쿠젠|프랑크푸르트|1797690600000|축구:1797690600000",
+        "home": "바이어04 레버쿠젠",
+        "away": "프랑크푸르트",
+        "startMs": 1797690600000,
+        "score": [
+          4,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401884698",
+        "hits": 1,
+        "misses": 4,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "승",
+            "status": "MISS"
+          },
+          {
+            "market": "H -2",
+            "pick": "패",
+            "actual": "승",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "오버",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      }
+    ]
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797699083662,
+    "at": 1797699691191,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -174,44 +376,44 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797699281471,
+    "at": 1797699883445,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
-      "n": 33,
-      "hit": 17,
-      "miss": 16,
-      "accuracy": 0.5151515151515151,
-      "fixtures": 29,
-      "actualHandicapDraw": 9,
-      "missOnHandicapDraw": 9,
-      "oneGoalMargin": 10,
-      "coherentPoisson": 33,
+      "n": 41,
+      "hit": 22,
+      "miss": 19,
+      "accuracy": 0.5365853658536586,
+      "fixtures": 33,
+      "actualHandicapDraw": 10,
+      "missOnHandicapDraw": 10,
+      "oneGoalMargin": 12,
+      "coherentPoisson": 41,
       "diagnosticOnly": true,
       "scoreOnly": {
         "official": {
-          "n": 33,
-          "hit": 17,
-          "miss": 16,
-          "accuracy": 0.5151515151515151
+          "n": 41,
+          "hit": 22,
+          "miss": 19,
+          "accuracy": 0.5365853658536586
         },
         "poisson": {
-          "n": 33,
-          "hit": 17,
-          "miss": 16,
-          "accuracy": 0.5151515151515151
+          "n": 41,
+          "hit": 22,
+          "miss": 19,
+          "accuracy": 0.5365853658536586
         },
         "draw15": {
-          "n": 33,
-          "hit": 17,
-          "miss": 16,
-          "accuracy": 0.5151515151515151
+          "n": 41,
+          "hit": 22,
+          "miss": 19,
+          "accuracy": 0.5365853658536586
         },
         "draw30": {
-          "n": 33,
-          "hit": 17,
-          "miss": 16,
-          "accuracy": 0.5151515151515151
+          "n": 41,
+          "hit": 22,
+          "miss": 19,
+          "accuracy": 0.5365853658536586
         }
       },
       "byLine": {
@@ -228,22 +430,22 @@
           "accuracy": 1
         },
         "-1": {
-          "n": 23,
-          "hit": 11,
-          "miss": 12,
-          "accuracy": 0.4782608695652174
+          "n": 27,
+          "hit": 13,
+          "miss": 14,
+          "accuracy": 0.48148148148148145
         },
         "-2": {
-          "n": 3,
-          "hit": 3,
-          "miss": 0,
-          "accuracy": 1
+          "n": 7,
+          "hit": 6,
+          "miss": 1,
+          "accuracy": 0.8571428571428571
         }
       }
     },
     "prospective": {
-      "locks": 8,
-      "pending": 8,
+      "locks": 11,
+      "pending": 11,
       "verifiedMarkets": 0,
       "verifiedFixtures": 0,
       "spanDays": 0,
@@ -287,8 +489,8 @@
   },
   "officialHandicapCapture": {
     "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 1,
-    "newLocks": 1,
+    "attemptedFixtures": 2,
+    "newLocks": 3,
     "reasons": {}
   }
 }
