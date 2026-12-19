@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T11:51:13.563Z",
+  "scannedAt": "2026-12-19T12:01:18.584Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 9,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 9,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -29,7 +29,7 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": false,
+    "browserNeeded": true,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
@@ -64,20 +64,86 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_PARTIAL_DEFERRED",
+    "preflightDue": 9,
+    "runnerDue": 9,
+    "selected": 3,
+    "saved": 3,
+    "published": 3,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 3,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 6,
+    "analysisCoveragePct": 33.33,
+    "publicationCoveragePct": 33.33,
+    "independentForm": {
+      "version": "official-espn-form-v1",
+      "requested": 3,
+      "eligible": 3,
+      "ready": 3,
+      "diagnosticOnly": false,
+      "results": [
+        {
+          "key": "축구|1797692400000|번리|스토크시티",
+          "home": "번리",
+          "away": "스토크 시티",
+          "league": "잉글랜드 챔피언십",
+          "homeCount": 6,
+          "awayCount": 6,
+          "reason": "FORM_READY"
+        },
+        {
+          "key": "축구|1797692400000|더비카운티|링컨시티",
+          "home": "더비 카운티",
+          "away": "링컨 시티",
+          "league": "잉글랜드 챔피언십",
+          "homeCount": 6,
+          "awayCount": 6,
+          "reason": "FORM_READY"
+        },
+        {
+          "key": "축구|1797692400000|미들즈브러|포츠머스",
+          "home": "미들즈브러",
+          "away": "포츠머스",
+          "league": "잉글랜드 챔피언십",
+          "homeCount": 6,
+          "awayCount": 6,
+          "reason": "FORM_READY"
+        }
+      ]
+    },
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 91068,
+      "idleMs": 3601,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 37183,
+          "processed": 0,
+          "saved": 1
+        },
+        {
+          "atMs": 63315,
+          "processed": 1,
+          "saved": 2
+        },
+        {
+          "atMs": 87467,
+          "processed": 2,
+          "saved": 3
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797681078629,
+    "at": 1797681685222,
     "eligible": 16,
     "settled": 0,
     "marketHit": 0,
