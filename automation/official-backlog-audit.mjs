@@ -24,7 +24,18 @@ export async function auditOfficialBacklog(history,ledger,now,{fetchFn=fetch}={}
     if(halt||calls>=16)throw Error("SOURCE_REQUEST_BUDGET");
     calls++;cache.set(ck,await fetchDirectRange(league,utcDay,utcDay,{fetchFn}));
    }
-   const p=matchDirect(r,cache.get(ck).events,now);
+   let p=matchDirect(r,cache.get(ck).events,now);
+   // North American fixtures shortly after midnight UTC may appear in the
+   // source's preceding LOCAL day. Still require the exact original kickoff.
+   // Never do a date retry to resolve conflicting or ambiguous identities.
+   if(league==="usa.1"&&r.startMs-utcDay<10*3600000&&p.reason==="NO_EXACT_MATCH"){
+    const prev=utcDay-D,pc=league+"|"+prev;
+    if(!cache.has(pc)){
+     if(halt||calls>=16)throw Error("SOURCE_REQUEST_BUDGET");
+     calls++;cache.set(pc,await fetchDirectRange(league,prev,prev,{fetchFn}));
+    }
+    p=matchDirect(r,[...cache.get(ck).events,...cache.get(pc).events],now);
+   }
    if(!p.identity||p.identity.sourceKickoffAt!==r.startMs){results.push({...out,status:p.identity?"SOURCE_KICKOFF_NOT_EXACT":p.reason});continue;}
    const id=p.identity.scope+"|"+p.identity.id;
    if((owner.get(id)?.size??0)>0&&(!owner.get(id).has(exact(r))||owner.get(id).size>1)){results.push({...out,status:"PROVIDER_ID_ALREADY_ASSIGNED"});continue;}

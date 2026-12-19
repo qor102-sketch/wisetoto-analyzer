@@ -76,6 +76,27 @@ jobs:
           set -euo pipefail
           gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > /tmp/wisetoto-official-history.json
           node automation/official-backlog-audit.mjs /tmp/wisetoto-official-history.json /tmp/wisetoto-readonly-current-ledger.json
+      - name: Revalidate actual last overdue MLS official PRE and frozen shadow integrity (read-only)
+        if: github.head_ref == 'fix/official-mls-final-shadow-durability-20261219'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/settle-official-backlog.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/replay.log"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const line=fs.readFileSync(process.env.WISETOTO_STATE_ROOT+"/replay.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_HISTORICAL_RECOVERY "));
+            const r=JSON.parse(line.slice("OFFICIAL_HISTORICAL_RECOVERY ".length));
+            const m=r.matches.find(x=>x.home==="LAFC"&&x.away==="LA 갤럭시"&&x.startMs===1792976400000);
+            if(!m||m.score[0]!==2||m.score[1]!==2||m.hits!==3||m.misses!==2)throw Error("LAST_MLS_EXACT_REPLAY_INCOMPLETE");
+            console.log("REAL_MLS_FINAL_REPLAY_CONFIRMED",JSON.stringify(m));
+          '
       - name: Audit real handicap misses and exact pregame shadow safeguards (read-only)
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         env:

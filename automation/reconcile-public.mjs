@@ -7,6 +7,7 @@ import {pathToFileURL} from "node:url";
 import {scorePlausibility} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
 import {verifiedMarketCounts,soccerFormAudit} from "./publish.mjs";
 import {isNbaGame} from "./nba-policy.mjs";
+import {preservePublishedShadowCommitments} from "./official-shadow-commitments.mjs";
 const statuses=["HIT","MISS","VOID"];
 const validVerified=r=>r?.status==="VERIFIED"&&r.result&&
  Number.isFinite(r.verifiedAt)&&r.verifiedAt>r.startMs&&
@@ -24,6 +25,7 @@ export function reconcilePublishedHistory(old,next){
  if(old?.schema!=="wisetoto-public-history-v1"||next?.schema!==old.schema
    ||!Array.isArray(old.records)||!Array.isArray(next.records))
    throw Error("PUBLIC_SCHEMA_MISMATCH");
+ if(!preservePublishedShadowCommitments(old,next))throw Error("PUBLIC_SHADOW_COMMITMENT_REGRESSION");
  const exclusion=next.policy?.nbaExcluded===true;
  if(exclusion&&next.records.some(isNbaGame))
   throw Error("PUBLIC_NBA_POLICY_VIOLATION");
