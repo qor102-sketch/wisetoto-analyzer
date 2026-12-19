@@ -5,17 +5,33 @@ import {scorePlausibility} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-
 import {isFocusSport} from "./sport-focus.mjs";
 import {sportName,TRACKER_KEY} from "./logic.mjs";
 import {withoutNba} from "./nba-policy.mjs";
+import {summarizeRecord} from "./publish.mjs";
 const F=Number.isFinite, REQUIRED=40;
+const fields=(o,keys)=>keys.map(k=>o?.[k]??null);
+const pickLock=p=>p==null?null:fields(p,["key","market","pick","probability","odds","marketProbability","expectedValue","edge","grade","score"]);
+const modelLock=p=>p==null?null:fields(p,["expectedHome","expectedAway","homeRecentSample","awayRecentSample","homeVenueSample","awayVenueSample"]);
+const frozenProjection=r=>JSON.stringify([
+ fields(r,["id","sport","league","home","away","startMs","capturedAt","decision"]),
+ modelLock(r.pre),modelLock(r.courtPre),r.lineup==null?null:fields(r.lineup,["stage","capturedAt"]),
+ pickLock(r.top1),Array.isArray(r.markets)?r.markets.map(pickLock):null]);
 export function assessTrackerRestore(raw,published){
- if(published?.schema!=="wisetoto-public-history-v1"||!Array.isArray(published.records))return {ok:false,status:"PUBLIC_HISTORY_UNAVAILABLE",publishedCount:null,restoredCount:null,missing:null};
+ if(published?.schema!=="wisetoto-public-history-v1"||!Array.isArray(published.records)||published.records.some(r=>!r||typeof r!=="object"))return {ok:false,status:"PUBLIC_HISTORY_UNAVAILABLE",publishedCount:null,restoredCount:null,missing:null};
  const prior=withoutNba(published.records),publishedIds=new Set(prior.map(r=>String(r.id)));
  let rows=[];
  try{
-  if(raw!=null){const v=JSON.parse(raw.localStorage?.[TRACKER_KEY]);rows=Array.isArray(v)?v:v?.records;if(!Array.isArray(rows))throw Error("TRACKER_FORMAT");}
+  if(raw!=null){const v=JSON.parse(raw.localStorage?.[TRACKER_KEY]);rows=Array.isArray(v)?v:v?.records;if(!Array.isArray(rows)||rows.some(r=>!r||typeof r!=="object"))throw Error("TRACKER_FORMAT");}
  }catch{return {ok:false,status:"TRACKER_RESTORE_INVALID",publishedCount:prior.length,restoredCount:null,missing:null};}
- const restored=withoutNba(rows),restoredIds=new Set(restored.map(r=>String(r.id))),missing=[...publishedIds].filter(id=>!restoredIds.has(id)).length;
- const ok=missing===0&&restoredIds.size===restored.length&&publishedIds.size===prior.length;
- return {ok,status:ok?"TRACKER_RESTORE_CONFIRMED":"TRACKER_RESTORE_UNCONFIRMED",publishedCount:prior.length,restoredCount:restored.length,missing};
+ const restored=withoutNba(rows),restoredById=new Map(restored.map(r=>[String(r.id),r])),missing=[...publishedIds].filter(id=>!restoredById.has(id)).length;
+ let frozenMismatch=0,finalConflict=0;
+ for(const p of prior){
+  const r=restoredById.get(String(p.id));if(!r)continue;
+  const projected=summarizeRecord(r);
+  if(frozenProjection(projected)!==frozenProjection(p))frozenMismatch++;
+  if(p.status==="VERIFIED"&&projected.status==="VERIFIED"&&(!p.result||!projected.result||p.result.homeScore!==projected.result.homeScore||p.result.awayScore!==projected.result.awayScore))finalConflict++;
+ }
+ const validIds=[...prior,...restored].every(r=>typeof r?.id==="string"&&r.id.trim().length>0);
+ const ok=missing===0&&frozenMismatch===0&&finalConflict===0&&validIds&&restoredById.size===restored.length&&publishedIds.size===prior.length;
+ return {ok,status:ok?"TRACKER_RESTORE_CONFIRMED":"TRACKER_RESTORE_UNCONFIRMED",publishedCount:prior.length,restoredCount:restored.length,missing,frozenMismatch,finalConflict};
 }
 export function officialPreGate(ledger,health,now,{restartApproved=false,verifyDue=false,trackerIntegrity=null}={}){
  const validLedger=ledger?.schema==="wisetoto-collect-first-v1"&&Array.isArray(ledger.records);

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {officialPreGate as rawGate,auditSelectedLocks,finishOfficialPre,assessTrackerRestore} from "./official-pre-audit.mjs";
 import {preserveFrozenRecords,TRACKER_KEY} from "./logic.mjs";
+import {summarizeRecord} from "./publish.mjs";
 const M=60000,now=Date.parse("2026-12-19T01:49:00Z"),start=now+50*M,health={sourceOk:true,eligibleForPregame:4};
 const rows=Array.from({length:45},(_,j)=>({key:"k"+j,sport:"축구",league:"잉글랜드 프리미어리그",home:"H"+j,away:"A"+j,startMs:now-4*60*M,firstSeenAt:now-7*60*M,pregameCapturedAt:now-5*60*M,verifiedAt:now-60*M,verdict:"VERIFIED",final:{homeScore:2,awayScore:1},resultSource:"ESPN",finalEvidence:"ESPN_SCOREBOARD_FINAL",finalProviderGameId:String(1000+j)}));
 const officialPreGate=(l,h,t,o={})=>rawGate(l,h,t,{trackerIntegrity:{ok:true,status:"TRACKER_RESTORE_CONFIRMED"},...o});
@@ -57,8 +58,9 @@ test("timeout classification remains incomplete and reports unresolved retry eli
  assert.equal(final.nearKickoffAtFinish,1);assert.equal(final.kickoffPassedAtFinish,0);assert.equal(final.deferred,2);
 });
 test("lost or malformed raw archive prevents new PRE even when sample and approval pass",()=>{
- const publicHistory={schema:"wisetoto-public-history-v1",records:[{id:"old",sport:"축구"}]};
- const ok=assessTrackerRestore({localStorage:{[TRACKER_KEY]:JSON.stringify([{id:"old",sport:"축구"}])}},publicHistory);
+ const old={...r,id:"old"};
+ const publicHistory={schema:"wisetoto-public-history-v1",records:[summarizeRecord(old)]};
+ const ok=assessTrackerRestore({localStorage:{[TRACKER_KEY]:JSON.stringify([old])}},publicHistory);
  assert.equal(ok.ok,true);
  const lost=assessTrackerRestore(null,publicHistory);
  assert.equal(lost.ok,false);assert.equal(lost.missing,1);
@@ -66,6 +68,9 @@ test("lost or malformed raw archive prevents new PRE even when sample and approv
  assert.equal(officialPreGate(ledger,health,now,{restartApproved:true,verifyDue:true,trackerIntegrity:lost}).browserNeeded,false);
  assert.equal(assessTrackerRestore({localStorage:{[TRACKER_KEY]:"invalid"}},publicHistory).status,"TRACKER_RESTORE_INVALID");
  assert.equal(assessTrackerRestore(null,null).status,"PUBLIC_HISTORY_UNAVAILABLE");
+ const changed={...old,marketResults:[{...old.marketResults[0],odds:2.1}]};
+ const mismatch=assessTrackerRestore({localStorage:{[TRACKER_KEY]:JSON.stringify([changed])}},publicHistory);
+ assert.equal(mismatch.ok,false);assert.equal(mismatch.missing,0);assert.equal(mismatch.frozenMismatch,1);
 });
 test("durable frozen tracker no longer drops history at browser 300-row cap",()=>{
  const past=Array.from({length:320},(_,i)=>({...r,id:"old"+i,capturedAt:now-1000-i}));

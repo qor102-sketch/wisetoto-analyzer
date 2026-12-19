@@ -6,7 +6,10 @@ const atomic=async(name,value)=>{const p=dir+"/"+name;await fs.writeFile(p+".tmp
 let health=await read("scan-health.json");
 if(process.argv.includes("--tracker-integrity")){
  const tracker=await read("state.json"),pub=await read("prior-public-history.json");
- const result=assessTrackerRestore(tracker,pub);await atomic("official-tracker-integrity.json",result);
+ const restore=await read("tracker-restore-diagnostics.json"),checked=assessTrackerRestore(tracker,pub);
+ const result=restore?.ok===true?{...checked,restore}:{...checked,ok:false,status:"TRACKER_RESTORE_UNCONFIRMED",restore:restore??{ok:false,status:"RESTORE_DIAGNOSTICS_MISSING"}};
+ await atomic("official-tracker-integrity.json",result);
+ if(process.env.GITHUB_OUTPUT)await fs.appendFile(process.env.GITHUB_OUTPUT,"tracker_ok="+result.ok+"\n");
  console.log("OFFICIAL_TRACKER_INTEGRITY "+JSON.stringify(result));
 }else if(process.argv.includes("--gate")){
  const ledger=await read("collect-first-state.json");
