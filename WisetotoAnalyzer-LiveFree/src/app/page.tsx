@@ -25813,6 +25813,7 @@ export default function Home() {
     };
     const bridge = {
       snapshot: () => ({
+        preAuditVersion: 1,
         feedReady: Boolean(betmanDiagnostics) || betmanGames.length > 0,
         feedCount: betmanGames.length,
         dueCount: automationDueGames().length,
@@ -25844,7 +25845,14 @@ export default function Home() {
         setStatus("자동 경기 전 분석 시작 · " + keys.length + "경기 · 기존 PRE 불변");
         return { started: true, count: keys.length, dueTotal: due.length,
           remainingAfterBatch: due.length - keys.length,
+          selectedFixtures: selected.map(game => ({betmanIdentity: actualGameIdentity(game), startMs: gameTimeMs(game), sport: koreanSport(String((game as any)?.sport ?? ""))})),
           sports: Array.from(new Set(selected.map(g => koreanSport(String((g as any)?.sport ?? ""))))) };
+      },
+      // Read-only checkpoint of the exact automated selection. The runner independently
+      // verifies the pre-kickoff timestamp and immutable markets before saving.
+      checkpoint: (selected: Array<{betmanIdentity:string;startMs:number;sport:string}>) => {
+        if (!Array.isArray(selected) || selected.length > 3) return [];
+        return liveTrackerRecords.filter(r => selected.some(s => s.betmanIdentity === r.betmanIdentity && s.startMs === r.startMs && s.sport === r.sport));
       },
       verify: () => {
         if (validationLoading || loading || liveBatchAnalysis.running || !pending.length) {

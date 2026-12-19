@@ -83,7 +83,7 @@ export function preserveFrozenRecords(before, after) {
     previous.delete(String(next.id));
   }
   // Fail-safe: append previous rows if the UI didn't restore them.
-  return [...combined, ...previous.values()].slice(0, 300);
+  return [...combined, ...previous.values()]; // Durable runner history is NOT the bounded browser list.
 }
 export function auditChanges(before, after, now = Date.now()) {
   before=withoutNba(before);after=withoutNba(after);
@@ -111,3 +111,4 @@ export function auditChanges(before, after, now = Date.now()) {
   }));
   return { generatedAt: new Date(now).toISOString(), created: created.length, verified: rows, missed, suspicious, note: "OOS only; original PRE/λ/Poisson/TOP1 remain frozen. Result-based auto tuning and main merge disabled." };
 }
+

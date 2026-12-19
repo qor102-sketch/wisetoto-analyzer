@@ -144,7 +144,7 @@ jobs:
               unzip -oq /tmp/wisetoto-auto-state.zip -d automation-state
             fi
           fi
-          rm -f automation-state/collection-checkpoint-ready
+          rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json
       - name: Restore persistent pregame market evidence
         id: evidence_restore
         # A 28-day research clock must never restart after GitHub 429/5xx.
@@ -246,6 +246,17 @@ jobs:
                 -f content="$encoded" >/dev/null
             fi
           done
+      - name: Check restored official PRE archive against published record IDs
+        if: always() && steps.nba_optout.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > automation-state/prior-public-history.json; then
+            :
+          else
+            rm -f automation-state/prior-public-history.json
+          fi
+          node automation/official-pre-health.mjs --tracker-integrity
       - name: Due match and verification preflight
         id: due
         if: steps.nba_optout.outcome == 'success'
@@ -309,26 +320,7 @@ jobs:
           PREGAME_DUE: ${{ steps.due.outputs.pregame_due }}
           VERIFY_DUE: ${{ steps.due.outputs.verify_due }}
           PREDICTION_RESTART_APPROVED: ${{ vars.WISETOTO_PREDICTION_RESTART_APPROVED == 'true' }}
-        run: |
-          node --input-type=module -e '
-            import fs from "node:fs";
-            let rows=[];
-            try{rows=JSON.parse(fs.readFileSync("automation-state/collect-first-state.json","utf8")).records??[]}catch{}
-            const verified=rows.filter(x=>["축구","야구"].includes(x.sport) && x.verdict==="VERIFIED" &&
-              Number.isFinite(x.pregameCapturedAt) && x.pregameCapturedAt<x.startMs).length;
-            // The 40-sample floor is not approval of predictive validity.
-            // Only opt back in after a separate time-ordered research review.
-            const sampleReady=verified>=40;
-            const restartApproved=process.env.PREDICTION_RESTART_APPROVED==="true";
-            const ready=sampleReady&&restartApproved;
-            const browserNeeded=process.env.VERIFY_DUE==="true" ||
-              (ready&&process.env.PREGAME_DUE==="true");
-            fs.appendFileSync(process.env.GITHUB_OUTPUT,
-              "prediction_ready="+ready+"\n"+"browser_needed="+browserNeeded+"\n");
-            console.log("COLLECT_FIRST_STAGE",JSON.stringify({verified,required:40,sampleReady,restartApproved,
-              stage:ready?"PREDICT_AND_VALIDATE":"COLLECT_AND_VERIFY_ONLY",
-              excludeRetrospective:true}));
-          '
+        run: node automation/official-pre-health.mjs --gate
       - name: Collect longitudinal prekickoff evidence without Chromium
         # Independent of the browser but never start from failed archive restore.
         if: always() && steps.evidence_restore.outcome == 'success' && steps.ledger_restore.outcome == 'success' && steps.nba_optout.outcome == 'success'
@@ -371,29 +363,13 @@ jobs:
           else
             echo "PILOT_REVIEW_ALREADY_CREATED #$existing — preserve manual review history"
           fi
-      - name: Publish transparent scan health even if Betman is down
-        if: always() && steps.nba_optout.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ ! -s automation-state/scan-health.json ]; then exit 0; fi
-          encoded="$(base64 -w 0 automation-state/scan-health.json)"
-          current="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-health.json?ref=automation-data" --jq .sha 2>/dev/null || true)"
-          if [ -n "$current" ]; then
-            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
-              -f branch="automation-data" -f message="Scan health heartbeat" \
-              -f sha="$current" -f content="$encoded" >/dev/null
-          else
-            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
-              -f branch="automation-data" -f message="Initialize scan health heartbeat" \
-              -f content="$encoded" >/dev/null
-          fi
       - name: Install browser only when work is due
         if: always() && steps.sample_gate.outputs.browser_needed == 'true'
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.56.1
           npx playwright install chromium
       - name: Run exact production model and verify results
+        id: official_pre
         # Cold-start mode: collect genuine pregame fixtures and settle them
         # before applying the expensive legacy predictor to new matches.
         if: steps.due.outputs.pregame_due == 'true' && steps.sample_gate.outputs.prediction_ready == 'true'
@@ -401,7 +377,7 @@ jobs:
           WISETOTO_URL: https://wisetoto-analyzer.vercel.app
         run: node automation/runner.mjs
       - name: Reconcile ended games independently of PRE batch outcome
-        if: always() && steps.due.outputs.verify_due == 'true'
+        if: always() && steps.due.outputs.verify_due == 'true' && steps.sample_gate.outputs.browser_needed == 'true'
         env:
           WISETOTO_URL: https://wisetoto-analyzer.vercel.app
         run: |
@@ -413,6 +389,7 @@ jobs:
         run: |
           if [ -s automation-state/state.json ]; then node automation/publish.mjs; fi
       - name: Publish site-readable history (no browser secrets)
+        id: public_history
         if: always() && steps.nba_optout.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -434,6 +411,29 @@ jobs:
           '
           gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-history.json" \
             --input /tmp/public-history-put.json >/dev/null
+      - name: Finalize official PRE execution and publication status
+        if: always() && steps.sample_gate.outcome == 'success'
+        env:
+          PRE_OUTCOME: ${{ steps.official_pre.outcome }}
+          PUBLIC_OUTCOME: ${{ steps.public_history.outcome }}
+        run: node automation/official-pre-health.mjs --finalize
+      - name: Publish transparent scan health even if Betman is down
+        if: always() && steps.nba_optout.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s automation-state/scan-health.json ]; then exit 0; fi
+          encoded="$(base64 -w 0 automation-state/scan-health.json)"
+          current="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-health.json?ref=automation-data" --jq .sha 2>/dev/null || true)"
+          if [ -n "$current" ]; then
+            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
+              -f branch="automation-data" -f message="Scan health heartbeat" \
+              -f sha="$current" -f content="$encoded" >/dev/null
+          else
+            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
+              -f branch="automation-data" -f message="Initialize scan health heartbeat" \
+              -f content="$encoded" >/dev/null
+          fi
       - name: Summarize OOS report
         if: steps.sample_gate.outputs.browser_needed == 'true'
         run: if [ -s automation-state/report.md ]; then cat automation-state/report.md >> "$GITHUB_STEP_SUMMARY"; fi

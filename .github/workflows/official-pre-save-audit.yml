@@ -1,0 +1,63 @@
+name: Official PRE lock and archive restore audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: official-pre-save-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    if: github.head_ref == 'research/official-pre-save-integrity-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable published ledger and original private artifact (read only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="522804869ef0ed221c7e1fa0180c8b9f28c1e846"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/official-collect.json
+          for f in automation-health automation-history; do
+            gh api "/repos/$GITHUB_REPOSITORY/contents/$f.json?ref=$ref" --jq '.content' | base64 -d > "/tmp/$f.json"
+          done
+          mkdir -p /tmp/official-tracker
+          id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts?name=wisetoto-auto-state&per_page=15" --jq '.artifacts | map(select(.expired == false)) | .[0].id // empty')"
+          if [ -n "$id" ]; then
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o /tmp/official-tracker.zip
+            unzip -oq /tmp/official-tracker.zip -d /tmp/official-tracker
+          fi
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Audit real permission and prospective checkpoint readiness without running model
+        env:
+          RESTART_APPROVED: ${{ vars.WISETOTO_PREDICTION_RESTART_APPROVED == 'true' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {officialPreGate,assessTrackerRestore} from './automation/official-pre-audit.mjs';
+          const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+          const ledger=read('/tmp/official-collect.json'),health=read('/tmp/automation-health.json'),history=read('/tmp/automation-history.json');
+          let raw=null;try{raw=read('/tmp/official-tracker/state.json')}catch(e){if(e.code!=='ENOENT')throw e;}
+          const before=JSON.stringify([ledger,health,history,raw]),trackerIntegrity=assessTrackerRestore(raw,history);
+          const now=Date.now(),actual=officialPreGate(ledger,health,now,{restartApproved:process.env.RESTART_APPROVED==='true',trackerIntegrity}),hypothetical=officialPreGate(ledger,health,now,{restartApproved:true,trackerIntegrity});
+          if(before!==JSON.stringify([ledger,health,history,raw]))throw Error('INPUT_MUTATED');
+          const r={stateRef:process.env.STATE_REF,actual,hypotheticalApproved:{predictionReady:hypothetical.predictionReady,status:hypothetical.status},trackerIntegrity,actualLedgerWrites:0,officialPredictionExecuted:false,modelPromoted:false};
+          console.log('OFFICIAL_PRE_READINESS '+JSON.stringify(r));
+          fs.writeFileSync('/tmp/official-pre-readiness.json',JSON.stringify(r,null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-pre-readiness
+          path: /tmp/official-pre-readiness.json
+          retention-days: 7
