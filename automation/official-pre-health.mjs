@@ -21,6 +21,8 @@ if(process.argv.includes("--tracker-integrity")){
  if(!health?.officialPre)throw Error("OFFICIAL_PRE_GATE_NOT_RECORDED");
  const run=await read("official-pre-run.json"),pub=await read("public-history.json");
  const next=finishOfficialPre(health.officialPre,run,process.env.PRE_OUTCOME,process.env.PUBLIC_OUTCOME,pub);
- await atomic("scan-health.json",{...health,officialPre:next,officialHandicapReview:await read("official-handicap-review.json")});
+ const handicapReview=await read("official-handicap-review.json"),capture=run?.handicapCapture??null;
+ const handicapCapture={status:next.status==="NO_DUE_GAMES"?"NO_DUE_GAMES":!capture?"NO_CAPTURE_REPORT":capture.newLocks>0?"SHADOW_LOCKED":capture.attemptedFixtures>0?"NO_SHADOW_LOCK":"NO_NEW_SOCCER_PRE",attemptedFixtures:capture?.attemptedFixtures??0,newLocks:capture?.newLocks??0,reasons:capture?.reasons??{}};
+ await atomic("scan-health.json",{...health,officialPre:next,officialHandicapReview:handicapReview,officialHandicapCapture:handicapCapture});
  console.log("OFFICIAL_PRE_HEALTH "+JSON.stringify(next));
 }
