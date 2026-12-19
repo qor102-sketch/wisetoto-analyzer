@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T16:21:10.207Z",
+  "scannedAt": "2026-12-19T16:31:21.011Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,13 +17,13 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 1,
+  "awaitingPostmatch": 5,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
-    "verified": 923,
-    "rawVerified": 926,
+    "verified": 924,
+    "rawVerified": 927,
     "excludedFromSample": 3,
     "required": 40,
     "sampleReady": true,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17318920108,
-        "createdAt": "2026-12-19T16:12:23Z",
-        "workflowRunId": 50509338264,
+        "artifactId": 17318717328,
+        "createdAt": "2026-12-19T16:22:01Z",
+        "workflowRunId": 50510389842,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17318920108,
-            "createdAt": "2026-12-19T16:12:23Z",
+            "artifactId": 17318717328,
+            "createdAt": "2026-12-19T16:22:01Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 59,
             "missing": 0,
@@ -98,21 +98,62 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797697276256,
+    "at": 1797697889360,
     "eligible": 16,
-    "settled": 0,
-    "marketHit": 0,
-    "marketMiss": 0,
+    "settled": 1,
+    "marketHit": 2,
+    "marketMiss": 2,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 16
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 15
     },
-    "matches": []
+    "matches": [
+      {
+        "id": "live:betman:us사수올로|파르마|1797688800000|축구:1797688800000",
+        "home": "US사수올로",
+        "away": "파르마",
+        "startMs": 1797688800000,
+        "score": [
+          4,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401874973",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "승",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      }
+    ]
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797697276417,
+    "at": 1797697889531,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,44 +169,44 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797697319530,
+    "at": 1797697964692,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
-      "n": 32,
+      "n": 33,
       "hit": 17,
-      "miss": 15,
-      "accuracy": 0.53125,
-      "fixtures": 28,
+      "miss": 16,
+      "accuracy": 0.5151515151515151,
+      "fixtures": 29,
       "actualHandicapDraw": 9,
       "missOnHandicapDraw": 9,
       "oneGoalMargin": 10,
-      "coherentPoisson": 32,
+      "coherentPoisson": 33,
       "diagnosticOnly": true,
       "scoreOnly": {
         "official": {
-          "n": 32,
+          "n": 33,
           "hit": 17,
-          "miss": 15,
-          "accuracy": 0.53125
+          "miss": 16,
+          "accuracy": 0.5151515151515151
         },
         "poisson": {
-          "n": 32,
+          "n": 33,
           "hit": 17,
-          "miss": 15,
-          "accuracy": 0.53125
+          "miss": 16,
+          "accuracy": 0.5151515151515151
         },
         "draw15": {
-          "n": 32,
+          "n": 33,
           "hit": 17,
-          "miss": 15,
-          "accuracy": 0.53125
+          "miss": 16,
+          "accuracy": 0.5151515151515151
         },
         "draw30": {
-          "n": 32,
+          "n": 33,
           "hit": 17,
-          "miss": 15,
-          "accuracy": 0.53125
+          "miss": 16,
+          "accuracy": 0.5151515151515151
         }
       },
       "byLine": {
@@ -182,10 +223,10 @@
           "accuracy": 1
         },
         "-1": {
-          "n": 22,
+          "n": 23,
           "hit": 11,
-          "miss": 11,
-          "accuracy": 0.5
+          "miss": 12,
+          "accuracy": 0.4782608695652174
         },
         "-2": {
           "n": 3,
