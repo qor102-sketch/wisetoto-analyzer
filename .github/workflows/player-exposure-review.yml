@@ -1,0 +1,65 @@
+name: Player exposure strength and current source review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: player-exposure-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.head_ref == 'research/player-exposure-strength-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Acquire reviewed historical archive
+        run: python3 automation/research/wyscout-acquire.py /tmp/wyscout
+      - name: Matched monthly player strength replay
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {replay} from './automation/research/player-exposure-strength.mjs';
+          const rows=JSON.parse(readFileSync('/tmp/wyscout/domestic-compact.json')),r=replay(rows);
+          const out={archiveRows:rows.length,playerMatches:rows.filter(x=>x.players).length,replay:r};
+          writeFileSync('/tmp/player-exposure.json',JSON.stringify(out,null,2));console.log('PLAYER_EXPOSURE_REVIEW '+JSON.stringify(out));
+          NODE
+      - name: Restore immutable actual state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" --jq '.object.sha')"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/ledger.json
+          gh api "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > /tmp/research.json
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Bounded current player coverage and actual frozen model audit
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {probe} from './automation/research/player-identity-minutes.mjs';
+          import {auditLive} from './automation/research/venue-player-audit.mjs';
+          import {projection} from './automation/research/collect-first.mjs';
+          import {publicEvidence} from './automation/research/evidence.mjs';
+          const l=JSON.parse(readFileSync('/tmp/ledger.json')),s=JSON.parse(readFileSync('/tmp/research.json')),now=Date.now(),before=JSON.stringify([l,s]);
+          if(l.schema!=='wisetoto-collect-first-v1'||s.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const p=projection(l,now),r=publicEvidence(s,now);
+          const out={at:new Date(now).toISOString(),stateRef:process.env.STATE_REF,live:auditLive(s,l.records,now),source:await probe(l.records,now,{limit:48}),strict:p.strictIndependentCorroborated,counts:p.counts,identity:p.sourceIdentity,draw:r.marketDrawAccuracy,elo:r.poissonEloAccuracy,reserve:r.modelLongLeadAccuracy,unified:r.unifiedAccuracy.bySport,actualNewLocks:0};
+          if(before!==JSON.stringify([l,s]))throw Error('STATE_MUTATED');
+          writeFileSync('/tmp/current-player-exposure.json',JSON.stringify(out,null,2));console.log('CURRENT_EXPOSURE_AUDIT '+JSON.stringify(out));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-exposure-aggregate-review
+          path: |
+            /tmp/player-exposure.json
+            /tmp/current-player-exposure.json
+          retention-days: 7
