@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T13:50:55.411Z",
+  "scannedAt": "2026-12-19T14:00:50.032Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -29,7 +29,7 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": false,
+    "browserNeeded": true,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17312361825,
-        "createdAt": "2026-12-19T13:41:16Z",
-        "workflowRunId": 50494291634,
+        "artifactId": 17312378738,
+        "createdAt": "2026-12-19T13:51:17Z",
+        "workflowRunId": 50495237908,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17312361825,
-            "createdAt": "2026-12-19T13:41:16Z",
+            "artifactId": 17312378738,
+            "createdAt": "2026-12-19T13:51:17Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 54,
             "missing": 0,
@@ -85,34 +85,80 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_SAVED",
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 0,
+    "analysisCoveragePct": 100,
+    "publicationCoveragePct": 100,
+    "independentForm": {
+      "version": "official-espn-form-v1",
+      "requested": 1,
+      "eligible": 1,
+      "ready": 1,
+      "diagnosticOnly": false,
+      "results": [
+        {
+          "key": "축구|1797699600000|ac밀란|코모1907",
+          "home": "AC밀란",
+          "away": "코모1907",
+          "league": "이탈리아 세리에A",
+          "homeCount": 10,
+          "awayCount": 9,
+          "reason": "FORM_READY",
+          "historyDaysAttempted": 60,
+          "extraHistoryDaysAttempted": 36,
+          "expansionStatus": "EXPANDED"
+        }
+      ]
+    },
+    "handicapCapture": {
+      "attemptedFixtures": 1,
+      "newLocks": 1,
+      "reasons": {}
+    },
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 41012,
+      "idleMs": 3597,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 37415,
+          "processed": 0,
+          "saved": 1
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797688262843,
-    "eligible": 7,
+    "at": 1797688855911,
+    "eligible": 8,
     "settled": 0,
     "marketHit": 0,
     "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 7
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 8
     },
     "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797688263050,
+    "at": 1797688856084,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +174,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797688275876,
+    "at": 1797688919154,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
@@ -196,8 +242,8 @@
       }
     },
     "prospective": {
-      "locks": 0,
-      "pending": 0,
+      "locks": 1,
+      "pending": 1,
       "verifiedMarkets": 0,
       "verifiedFixtures": 0,
       "spanDays": 0,
@@ -240,9 +286,9 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "NO_DUE_GAMES",
-    "attemptedFixtures": 0,
-    "newLocks": 0,
+    "status": "SHADOW_LOCKED",
+    "attemptedFixtures": 1,
+    "newLocks": 1,
     "reasons": {}
   }
 }
