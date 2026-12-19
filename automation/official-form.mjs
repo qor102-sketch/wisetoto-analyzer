@@ -1,7 +1,7 @@
 // PRE-only source enrichment. No prediction or result is written here.
 // Observe exact competition, kickoff and oriented teams; then use provider
 // team IDs to collect the five previous regulation finals (not the target).
-import {directLeague,normalizeDirect,same,identityAudit,retainedIdentity} from "./research/fixture-integrity.mjs";
+import {directLeague,normalizeDirect,same,identityAudit,retainedIdentity,fetchDirectRange} from "./research/fixture-integrity.mjs";
 import {fixtureKey} from "./research/collect-first.mjs";
 import {parseEspnFinal} from "./research/espn-fast-final.mjs";
 import {sportName} from "./logic.mjs";
@@ -75,14 +75,42 @@ export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagn
   recentSummary:{home:h.team,away:a.team}}:null;
  return {key,home:r.home,away:r.away,league:r.league,homeCount:h.count,awayCount:a.count,reason:ok?"FORM_READY":"TEAM_SAMPLE_LT5",entry:diagnosticOnly?null:entry};
 }
-export async function fetchFormScoreboard(league,from,to,{fetchFn=fetch}={}){
+// The direct provider accepts individual competition dates reliably. Try the
+// compact range first without a nonstandard limit parameter, then a bounded
+// day-bucket plan; never pretend unqueried dates were exhaustive.
+export function formDatePlan(from,to,knownDates=[],maxDays=24){
+ const low=Math.floor(from/D)*D,high=Math.floor(to/D)*D;
+ const valid=t=>Number.isFinite(t)&&t>=low&&t<=high;
+ const known=[...new Set(knownDates.map(t=>Math.floor(t/D)*D).filter(valid))].sort((a,b)=>b-a);
+ const recent=[];
+ for(let t=high;t>=low;t-=D){const d=new Date(t).getUTCDay();if([0,1,5,6].includes(d))recent.push(t);}
+ const mandatory=[high,high-D,high-2*D].filter(valid);
+ // Mix locally observed competition days with the usual weekend match days.
+ const days=[...new Set([...mandatory,...[...new Set([...known,...recent])].sort((a,b)=>b-a)])];
+ return days.slice(0,maxDays);
+}
+export async function fetchFormScoreboard(league,from,to,{fetchFn=fetch,knownDates=[],maxDays=24}={}){
  if(!supported.has(league)||!Number.isFinite(from)||!Number.isFinite(to)||to<from||to-from>95*D)throw Error("FORM_RANGE_OR_SCOPE");
- const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:day(from)+"-"+day(to),limit:"1000"});
- const response=await fetchFn(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Error("FORM_HTTP_"+response.status);
- const raw=await response.json();
- if(!Array.isArray(raw.events)||raw.events.length>=1000)throw Error("FORM_SCOREBOARD_TRUNCATED");
- return normalizeDirect(raw,league);
+ const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:day(from)+"-"+day(to)});
+ const response=await fetchFn(url,{cache:"no-store",signal:AbortSignal.timeout(6000)});
+ if(response.ok){
+  const raw=await response.json();
+  if(!Array.isArray(raw.events)||raw.events.length>=1000)throw Error("FORM_SCOREBOARD_TRUNCATED");
+  return normalizeDirect(raw,league);
+ }
+ if(![400,404,422].includes(response.status))throw Error("FORM_HTTP_"+response.status);
+ const days=formDatePlan(from,to,knownDates,maxDays),events=[];
+ let successes=0,halt=false;
+ const guarded=(url,options)=>fetchFn(url,{...options,signal:AbortSignal.timeout(3000)});
+ for(let i=0;i<days.length&&!halt;i+=6){
+  const batch=await Promise.all(days.slice(i,i+6).map(async t=>{
+   try{return await fetchDirectRange(league,t,t,{fetchFn:guarded});}catch(e){if(/HTTP_(403|429)/.test(String(e.message)))halt=true;return null;}
+  }));
+  for(const b of batch)if(b){successes++;events.push(...b.events);}
+  if(halt)throw Error("FORM_SOURCE_THROTTLED");
+ }
+ if(!successes)throw Error("FORM_DAILY_SOURCE_UNAVAILABLE");
+ return events;
 }
 export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(),fetchFn=fetch,diagnosticOnly=false}={}){
  const started=now(),selected=games.slice(0,3).map(g=>({...g,sport:sportName(g.sport),startMs:Number(g.startMs??g.gameDateMs??Date.parse(g.gameDate))})).filter(g=>g.sport==="축구"&&supported.has(directLeague(g))&&(diagnosticOnly||g.startMs-started>=10*M));
@@ -91,7 +119,8 @@ export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(
  const results=(await Promise.all([...leagues].map(async ([league,rows])=>{
   try{
    const cutoff=Math.min(...rows.map(g=>diagnosticOnly?g.startMs-10*M:started)),to=Math.max(...rows.map(g=>g.startMs));
-   const events=await fetchFormScoreboard(league,cutoff-90*D,to+D,{fetchFn});
+   const knownDates=ledgerRows.filter(r=>r.sport==="축구"&&directLeague(r)===league&&r.startMs<=cutoff).map(r=>r.startMs);
+   const events=await fetchFormScoreboard(league,cutoff-90*D,to+D,{fetchFn,knownDates});
    const observedAt=now();
    return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,cutoff:diagnosticOnly?g.startMs-10*M:observedAt}));
   }catch(e){return rows.map(g=>({key:exactKey(g),home:g.home,away:g.away,league:g.league,reason:String(e.message).slice(0,120),entry:null}));}

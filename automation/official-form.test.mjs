@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildIndependentForm,prepareOfficialForm,fetchFormScoreboard} from "./official-form.mjs";
+import {buildIndependentForm,prepareOfficialForm,fetchFormScoreboard,formDatePlan} from "./official-form.mjs";
 const M=60000,D=86400000,now=Date.parse("2026-12-19T04:00:00Z"),start=now+30*M;
 const game={sport:"축구",league:"호주 A리그",home:"멜버른 시티",away:"멜버른 빅토리",startMs:start};
 const comp=(homeAway,name,teamId,score)=>({homeAway,name,shortName:name,teamId:String(teamId),score,linescores:[]});
@@ -29,4 +29,15 @@ test("fetch validates exact league identity and rejects source truncation",async
  await assert.rejects(()=>fetchFormScoreboard("jpn.1",now-D,now,{fetchFn:f}),/DIRECT_LEAGUE_UNCONFIRMED/);
  await assert.rejects(()=>fetchFormScoreboard("aus.1",now-100*D,now,{fetchFn:f}),/FORM_RANGE_OR_SCOPE/);
  const r=await prepareOfficialForm([game],[],{now:()=>now,fetchFn:async()=>({ok:false,status:503})});assert.equal(r.entries.length,0);assert.equal(r.report.results[0].reason,"FORM_HTTP_503");
+});
+
+test("provider 400 range fallback is bounded, uses exact dates and never invents a result",async()=>{
+ const urls=[];
+ const raw={leagues:[{slug:"aus.1"}],events:[]};
+ const f=async url=>{urls.push(url);const date=new URL(url).searchParams.get("dates");return date.includes("-")?{ok:false,status:400}:{ok:true,json:async()=>raw};};
+ const e=await fetchFormScoreboard("aus.1",now-90*D,now,{fetchFn:f,maxDays:8,knownDates:[now-2*D]});
+ assert.deepEqual(e,[]);assert.equal(urls.length,9);
+ assert.ok(urls.slice(1).every(u=>/^\d{8}$/.test(new URL(u).searchParams.get("dates"))));
+ assert.equal(formDatePlan(now-90*D,now,[],8).length,8);
+ await assert.rejects(()=>fetchFormScoreboard("aus.1",now-D,now,{fetchFn:async url=>({ok:false,status:new URL(url).searchParams.get("dates").includes("-")?400:429})}),/FORM_SOURCE_THROTTLED/);
 });
