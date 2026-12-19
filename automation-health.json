@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T10:59:42.162Z",
+  "scannedAt": "2026-12-19T11:09:40.033Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17305044334,
-        "createdAt": "2026-12-19T10:51:04Z",
-        "workflowRunId": 50478218770,
+        "artifactId": 17306287260,
+        "createdAt": "2026-12-19T11:01:06Z",
+        "workflowRunId": 50479098845,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17305044334,
-            "createdAt": "2026-12-19T10:51:04Z",
+            "artifactId": 17306287260,
+            "createdAt": "2026-12-19T11:01:06Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 38,
             "missing": 0,
@@ -64,15 +64,33 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_SAVED",
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 0,
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 28780,
+      "idleMs": 3579,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 25201,
+          "processed": 0,
+          "saved": 1
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   }
 }
