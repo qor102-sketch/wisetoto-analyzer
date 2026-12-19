@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T12:08:50.468Z",
+  "scannedAt": "2026-12-19T12:18:57.845Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 6,
+  "eligibleForPregame": 4,
   "eligibleBySport": {
-    "축구": 6,
+    "축구": 4,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -33,29 +33,29 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 46,
-      "restoredCount": 46,
+      "publishedCount": 49,
+      "restoredCount": 49,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 46,
-        "restoredCount": 46,
+        "publishedCount": 49,
+        "restoredCount": 49,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17307964533,
-        "createdAt": "2026-12-19T12:03:24Z",
-        "workflowRunId": 50484536279,
+        "artifactId": 17309170858,
+        "createdAt": "2026-12-19T12:11:46Z",
+        "workflowRunId": 50485491406,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17307964533,
-            "createdAt": "2026-12-19T12:03:24Z",
+            "artifactId": 17309170858,
+            "createdAt": "2026-12-19T12:11:46Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 46,
+            "restoredCount": 49,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0
@@ -65,8 +65,8 @@
     },
     "gateStatus": "READY",
     "status": "PRE_PARTIAL_DEFERRED",
-    "preflightDue": 6,
-    "runnerDue": 6,
+    "preflightDue": 4,
+    "runnerDue": 4,
     "selected": 3,
     "saved": 3,
     "published": 3,
@@ -74,9 +74,9 @@
     "analysisCompleted": 3,
     "analysisFailed": 0,
     "excludeRetrospective": true,
-    "deferred": 3,
-    "analysisCoveragePct": 50,
-    "publicationCoveragePct": 50,
+    "deferred": 1,
+    "analysisCoveragePct": 75,
+    "publicationCoveragePct": 75,
     "independentForm": {
       "version": "official-espn-form-v1",
       "requested": 3,
@@ -85,53 +85,53 @@
       "diagnosticOnly": false,
       "results": [
         {
-          "key": "축구|1797692400000|노리치시티|울버햄튼원더러스",
-          "home": "노리치 시티",
-          "away": "울버햄튼 원더러스",
-          "league": "잉글랜드 챔피언십",
-          "homeCount": 6,
-          "awayCount": 6,
+          "key": "축구|1797692400000|afc본머스|코번트리시티",
+          "home": "AFC본머스",
+          "away": "코번트리 시티",
+          "league": "잉글랜드 프리미어리그",
+          "homeCount": 5,
+          "awayCount": 5,
           "reason": "FORM_READY"
         },
         {
-          "key": "축구|1797692400000|사우샘프턴|블랙번로버스",
-          "home": "사우샘프턴",
-          "away": "블랙번 로버스",
-          "league": "잉글랜드 챔피언십",
-          "homeCount": 6,
-          "awayCount": 6,
+          "key": "축구|1797692400000|리즈유나이티드|풀럼",
+          "home": "리즈 유나이티드",
+          "away": "풀럼",
+          "league": "잉글랜드 프리미어리그",
+          "homeCount": 5,
+          "awayCount": 5,
           "reason": "FORM_READY"
         },
         {
-          "key": "축구|1797692400000|렉섬|퀸즈파크레인저스",
-          "home": "렉섬",
-          "away": "퀸즈파크 레인저스",
-          "league": "잉글랜드 챔피언십",
-          "homeCount": 6,
-          "awayCount": 6,
+          "key": "축구|1797692400000|맨체스터시티|헐시티",
+          "home": "맨체스터 시티",
+          "away": "헐 시티",
+          "league": "잉글랜드 프리미어리그",
+          "homeCount": 5,
+          "awayCount": 5,
           "reason": "FORM_READY"
         }
       ]
     },
     "watchdog": {
       "reason": "BATCH_FINISHED",
-      "elapsedMs": 149121,
-      "idleMs": 3602,
+      "elapsedMs": 187370,
+      "idleMs": 3590,
       "budgetMs": 480000,
       "idleLimitMs": 180000,
       "events": [
         {
-          "atMs": 63170,
+          "atMs": 63216,
           "processed": 0,
           "saved": 1
         },
         {
-          "atMs": 81264,
+          "atMs": 127440,
           "processed": 1,
           "saved": 2
         },
         {
-          "atMs": 145519,
+          "atMs": 183780,
           "processed": 2,
           "saved": 3
         }
@@ -143,7 +143,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797682135389,
+    "at": 1797682743800,
     "eligible": 16,
     "settled": 0,
     "marketHit": 0,
