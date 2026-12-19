@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T12:53:27.784Z",
+  "scannedAt": "2026-12-19T13:03:18.852Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -18,7 +18,7 @@
     "배구": 0
   },
   "awaitingPostmatch": 0,
-  "feedOrigin": "fresh-fetch-attempt-1",
+  "feedOrigin": "fresh-fetch-attempt-2",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17309484414,
-        "createdAt": "2026-12-19T12:52:48Z",
-        "workflowRunId": 50488735362,
+        "artifactId": 17310019588,
+        "createdAt": "2026-12-19T12:53:45Z",
+        "workflowRunId": 50489729530,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17309484414,
-            "createdAt": "2026-12-19T12:52:48Z",
+            "artifactId": 17310019588,
+            "createdAt": "2026-12-19T12:53:45Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 54,
             "missing": 0,
@@ -77,22 +77,22 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797684812086,
-    "eligible": 7,
+    "at": 1797685408886,
+    "eligible": 8,
     "settled": 0,
     "marketHit": 0,
     "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 6,
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 7,
       "NO_EXACT_LEDGER_IDENTITY": 1
     },
     "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797684812230,
+    "at": 1797685409081,
     "eligible": 1,
     "exactCandidates": 0,
     "settled": 0,
@@ -109,7 +109,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797684823035,
+    "at": 1797685420306,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
