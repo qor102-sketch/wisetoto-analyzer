@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T11:39:40.491Z",
+  "scannedAt": "2026-12-19T11:49:39.354Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 4,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 4,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -33,29 +33,29 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 39,
-      "restoredCount": 39,
+      "publishedCount": 42,
+      "restoredCount": 42,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 39,
-        "restoredCount": 39,
+        "publishedCount": 42,
+        "restoredCount": 42,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17307461583,
-        "createdAt": "2026-12-19T11:31:13Z",
-        "workflowRunId": 50481888105,
+        "artifactId": 17307942157,
+        "createdAt": "2026-12-19T11:43:56Z",
+        "workflowRunId": 50482814704,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17307461583,
-            "createdAt": "2026-12-19T11:31:13Z",
+            "artifactId": 17307942157,
+            "createdAt": "2026-12-19T11:43:56Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 39,
+            "restoredCount": 42,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0
@@ -65,42 +65,247 @@
     },
     "gateStatus": "READY",
     "status": "PRE_SAVED",
-    "preflightDue": 4,
-    "runnerDue": 4,
-    "selected": 3,
-    "saved": 3,
-    "published": 3,
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 3,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
     "excludeRetrospective": true,
-    "deferred": 1,
+    "deferred": 0,
     "watchdog": {
       "reason": "BATCH_FINISHED",
-      "elapsedMs": 163506,
-      "idleMs": 3609,
+      "elapsedMs": 28755,
+      "idleMs": 3576,
       "budgetMs": 480000,
       "idleLimitMs": 180000,
       "events": [
         {
-          "atMs": 117407,
-          "processed": 1,
+          "atMs": 25179,
+          "processed": 0,
           "saved": 1
-        },
-        {
-          "atMs": 141706,
-          "processed": 1,
-          "saved": 2
-        },
-        {
-          "atMs": 159897,
-          "processed": 2,
-          "saved": 3
         }
       ]
     },
     "retryEligibleAtFinish": 0,
     "nearKickoffAtFinish": 0,
     "kickoffPassedAtFinish": 0
+  },
+  "officialPostmatch": {
+    "version": 1,
+    "at": 1797680984671,
+    "eligible": 21,
+    "settled": 5,
+    "marketHit": 11,
+    "marketMiss": 9,
+    "top1Hit": 0,
+    "top1Miss": 0,
+    "reasons": {
+      "NO_EXACT_LEDGER_IDENTITY": 16
+    },
+    "matches": [
+      {
+        "id": "live:betman:멜버른시티|멜버른빅토리|1797669600000|축구:1797669600000",
+        "home": "멜버른 시티",
+        "away": "멜버른 빅토리",
+        "startMs": 1797669600000,
+        "score": [
+          0,
+          0
+        ],
+        "source": "ESPN",
+        "providerGameId": "401892119",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "언더",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:미토홀리호크|도쿄|1797656400000|축구:1797656400000",
+        "home": "미토 홀리호크",
+        "away": "FC도쿄",
+        "startMs": 1797656400000,
+        "score": [
+          0,
+          0
+        ],
+        "source": "ESPN",
+        "providerGameId": "401877502",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H +1",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "언더",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:교토상가|파지아노오카야마|1797652800000|축구:1797652800000",
+        "home": "교토 상가FC",
+        "away": "파지아노 오카야마",
+        "startMs": 1797652800000,
+        "score": [
+          5,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401877498",
+        "hits": 3,
+        "misses": 1,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "승",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:제프유나이티드|세레소오사카|1797652800000|축구:1797652800000",
+        "home": "제프 유나이티드",
+        "away": "세레소 오사카",
+        "startMs": 1797652800000,
+        "score": [
+          1,
+          0
+        ],
+        "source": "ESPN",
+        "providerGameId": "401877501",
+        "hits": 1,
+        "misses": 3,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "언더",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:웰링턴피닉스|오클랜드|1797652800000|축구:1797652800000",
+        "home": "웰링턴 피닉스",
+        "away": "오클랜드FC",
+        "startMs": 1797652800000,
+        "score": [
+          1,
+          3
+        ],
+        "source": "ESPN",
+        "providerGameId": "401892121",
+        "hits": 3,
+        "misses": 1,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "패",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      }
+    ]
   }
 }
