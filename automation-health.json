@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T13:03:18.852Z",
+  "scannedAt": "2026-12-19T13:13:21.821Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -18,7 +18,7 @@
     "배구": 0
   },
   "awaitingPostmatch": 0,
-  "feedOrigin": "fresh-fetch-attempt-2",
+  "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17310019588,
-        "createdAt": "2026-12-19T12:53:45Z",
-        "workflowRunId": 50489729530,
+        "artifactId": 17310961084,
+        "createdAt": "2026-12-19T13:03:41Z",
+        "workflowRunId": 50490676605,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17310019588,
-            "createdAt": "2026-12-19T12:53:45Z",
+            "artifactId": 17310961084,
+            "createdAt": "2026-12-19T13:03:41Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 54,
             "missing": 0,
@@ -77,7 +77,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797685408886,
+    "at": 1797686007030,
     "eligible": 8,
     "settled": 0,
     "marketHit": 0,
@@ -92,7 +92,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797685409081,
+    "at": 1797686007201,
     "eligible": 1,
     "exactCandidates": 0,
     "settled": 0,
@@ -109,7 +109,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797685420306,
+    "at": 1797686018352,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
