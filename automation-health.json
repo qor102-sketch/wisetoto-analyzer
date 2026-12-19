@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T22:30:25.017Z",
+  "scannedAt": "2026-12-19T22:40:28.239Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,7 +17,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 2,
+  "awaitingPostmatch": 0,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -29,7 +29,7 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": true,
+    "browserNeeded": false,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17333532312,
-        "createdAt": "2026-12-19T22:21:24Z",
-        "workflowRunId": 50547109439,
+        "artifactId": 17333851746,
+        "createdAt": "2026-12-19T22:30:51Z",
+        "workflowRunId": 50548104631,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17333532312,
-            "createdAt": "2026-12-19T22:21:24Z",
+            "artifactId": 17333851746,
+            "createdAt": "2026-12-19T22:30:51Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 62,
             "missing": 0,
@@ -98,112 +98,19 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797719430026,
-    "eligible": 2,
-    "settled": 2,
-    "marketHit": 6,
-    "marketMiss": 4,
-    "top1Hit": 1,
+    "at": 1797720032978,
+    "eligible": 0,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
+    "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {},
-    "matches": [
-      {
-        "id": "live:betman:위트레흐트|헤이렌베인|1797710400000|축구:1797710400000",
-        "home": "위트레흐트",
-        "away": "SC헤이렌베인",
-        "startMs": 1797710400000,
-        "score": [
-          0,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401875510",
-        "hits": 3,
-        "misses": 1,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H +1",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:바르셀로나|레알소시에다드|1797710400000|축구:1797710400000",
-        "home": "바르셀로나",
-        "away": "레알 소시에다드",
-        "startMs": 1797710400000,
-        "score": [
-          3,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401882762",
-        "hits": 3,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -3.5",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 4.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797719430235,
+    "at": 1797720033191,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -219,7 +126,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797719450169,
+    "at": 1797720045530,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
