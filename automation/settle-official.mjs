@@ -6,6 +6,7 @@ import {TRACKER_KEY,sportName} from "./logic.mjs";
 import {fixtureKey,SCHEMA} from "./research/collect-first.mjs";
 import {identityAudit,retainedIdentity} from "./research/fixture-integrity.mjs";
 import {scorePlausibility} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
+import {validReviewedOfficialFinal,reviewedOfficialFinal} from "./reviewed-official-final.mjs";
 import {gradeOfficialSoccerPick} from "../WisetotoAnalyzer-LiveFree/src/lib/official-soccer-settlement.mjs";
 
 const proofs={
@@ -57,7 +58,7 @@ export function settleOfficial(state,ledger,{now=Date.now(),prior=null,allowedRe
   if(typeof l.key!=="string"||l.key!==fixtureKey({...r,gameDateMs:r.startMs})||blocked.has(l.key)||l.identityQuarantine){reject("IDENTITY_QUARANTINED");return r;}
   if(r.fixtureId!=null&&l.fixtureId!=null&&String(r.fixtureId)!==String(l.fixtureId)){reject("SPORTSAPI_ID_CONFLICT");return r;}
   if(l.verdict!=="VERIFIED"||!finite(l.verifiedAt)||l.verifiedAt<=r.startMs||l.verifiedAt>now||
-    !proofs[l.resultSource]?.includes(l.finalEvidence)||
+    !(proofs[l.resultSource]?.includes(l.finalEvidence)||(l.historicalRecovery===true&&validReviewedOfficialFinal(l,l.resultSource,l.finalProviderGameId,l.finalEvidence,l.final,l.verifiedAt,now)))||
     // retainedIdentity deduplicates provider/scope/id; a pregame lineup or exact
     // identity proof can replace the evidence label. The raw immutable verified
     // final proof and time are checked above, independently of that label.
@@ -93,7 +94,7 @@ export function settleOfficial(state,ledger,{now=Date.now(),prior=null,allowedRe
   report.matches.push({id:r.id,home:r.home,away:r.away,startMs:r.startMs,score:[h,a],source:l.resultSource,providerGameId:l.finalProviderGameId,hits,misses,markets:marketResults.map(x=>({market:x.market,pick:x.pick,actual:x.actualLabel,status:x.resultStatus}))});
   return {...r,...metrics(r,h,a),picks,marketResults,result:truth,verificationStatus:"VERIFIED",verifiedAt:now,
     verifyWaitReason:null,verifyLastCheckedAt:now,verifyMatchMethod:"TEAM_TIME_EXACT",verifyMatchAudit:l.historicalRecovery?"독립 과거 결과 · 종목/리그/킥오프/홈·원정 정확 일치":"독립 장부 · 종목/리그/킥오프/홈·원정 정확 일치",
-    verifyResultSource:l.resultSource,independentFinal:{ledgerKey:l.key,source:l.resultSource,providerGameId:l.finalProviderGameId,evidence:l.finalEvidence,verifiedAt:l.verifiedAt,...(l.historicalRecovery?{origin:"HISTORICAL_RESULT_ONLY"}:{})}};
+    verifyResultSource:l.resultSource,independentFinal:{ledgerKey:l.key,source:l.resultSource,providerGameId:l.finalProviderGameId,evidence:l.finalEvidence,verifiedAt:l.verifiedAt,...(l.resultSource==="MLS_OFFICIAL"?{reviewedEvidence:reviewedOfficialFinal(l,now)}:{}),...(l.historicalRecovery?{origin:"HISTORICAL_RESULT_ONLY"}:{})}};
  });
  const updated=report.settled?{...state,localStorage:{...state.localStorage,[TRACKER_KEY]:JSON.stringify(Array.isArray(storage)?next:{...storage,records:next})}}:state;
  return {state:updated,report};
