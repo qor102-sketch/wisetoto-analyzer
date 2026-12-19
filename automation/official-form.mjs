@@ -7,6 +7,7 @@ import {parseEspnFinal} from "./research/espn-fast-final.mjs";
 import {sportName} from "./logic.mjs";
 
 const D=86400000,M=60000,VERSION="official-espn-form-v1";
+const sparseLeagues=new Set(["jpn.1","aus.1","esp.1","ita.1","ger.1","ned.1"]);
 const supported=new Set(["jpn.1","jpn.2","aus.1","kor.1","kor.2","eng.1","eng.2","eng.3","esp.1","esp.2","ita.1","ita.2","ger.1","ger.2","fra.1","fra.2","ned.1","por.1","sco.1","bel.1","tur.1","bra.1","arg.1","usa.1","chn.1"]);
 const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 const time=e=>Date.parse(e.date), side=(e,s)=>e.competitors.find(c=>c.homeAway===s);
@@ -89,10 +90,10 @@ export function formDatePlan(from,to,knownDates=[],maxDays=24){
  const days=[...new Set([...mandatory,...[...new Set([...known,...recent])].sort((a,b)=>b-a)])];
  return days.slice(0,maxDays);
 }
-// Additional bounded dates only for the two observed sparse leagues. Cover
+// Additional bounded dates only for the observed sparse leagues. Cover
 // older match weeks and omitted midweek rounds, never repeat a queried day.
 export function expandedFormDatePlan(league,from,to,visited=[],knownDates=[],maxDays=36){
- if(!["jpn.1","aus.1"].includes(league))return [];
+ if(!sparseLeagues.has(league))return [];
  const low=Math.floor(from/D)*D,high=Math.floor(to/D)*D,seen=new Set(visited);
  const eligible=t=>Number.isFinite(t)&&t>=low&&t<=high&&!seen.has(t);
  const known=[...new Set(knownDates.map(t=>Math.floor(t/D)*D))].filter(eligible).sort((a,b)=>b-a);
@@ -145,7 +146,7 @@ export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(
    const events=await fetchFormScoreboard(league,from,end,{fetchFn,knownDates,metadata});
    const evaluate=()=>{const observedAt=now();return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,cutoff:diagnosticOnly?g.startMs-10*M:observedAt}));};
    let results=evaluate(),extraDays=0,expansionStatus="NOT_REQUIRED";
-   if(["jpn.1","aus.1"].includes(league)&&results.some(r=>r.reason==="TEAM_SAMPLE_LT5")){
+   if(sparseLeagues.has(league)&&results.some(r=>r.reason==="TEAM_SAMPLE_LT5")){
     const plan=expandedFormDatePlan(league,from,end,metadata.visited,knownDates),before=metadata.visited.length;
     try{
      events.push(...await fetchFormDays(league,plan,{fetchFn,metadata}));
