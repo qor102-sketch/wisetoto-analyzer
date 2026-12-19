@@ -65,6 +65,18 @@ jobs:
           gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' |
             base64 -d | gzip -dc > /tmp/wisetoto-readonly-current-ledger.json
           node automation/research/probe-espn-clock-live.mjs /tmp/wisetoto-readonly-current-ledger.json
+      - name: Replay exact independent finals against genuine frozen tracker (read-only)
+        if: github.head_ref == 'fix/official-independent-final-link-20261219'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          test -s "$WISETOTO_STATE_ROOT/state.json"
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          node automation/settle-official.mjs --audit-only
       - name: Replay Dec 18 overnight result verification on original ledger (read-only)
         if: github.head_ref == 'fix/pregame-final-resilience-20261218'
         continue-on-error: true
@@ -278,6 +290,10 @@ jobs:
           # Zero Naver fixture/lineup calls from the automated collector.
           NAVER_PROVIDER_MODE: disabled
         run: node automation/research/run-collect-first.mjs
+      - name: Settle exact independent regulation finals into frozen official PRE
+        id: independent_settle
+        if: always() && steps.tracker_validate.outputs.tracker_ok == 'true' && steps.ledger_restore.outcome == 'success' && steps.nba_optout.outcome == 'success'
+        run: node automation/settle-official.mjs
       - name: Archive old fixtures before trimming active ledger
         id: collection_archive
         if: always() && steps.ledger_restore.outcome == 'success' && (steps.ledger_capture.outcome == 'success' || hashFiles('automation-state/collection-checkpoint-ready') != '')
@@ -452,7 +468,7 @@ jobs:
             fi
           fi
       - name: Archive frozen tracker and OOS report
-        if: always() && steps.sample_gate.outputs.browser_needed == 'true'
+        if: always() && (steps.sample_gate.outputs.browser_needed == 'true' || steps.independent_settle.outputs.changed == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: wisetoto-auto-state
@@ -461,6 +477,7 @@ jobs:
             automation-state/audit.json
             automation-state/report.md
             automation-state/public-history.json
+            automation-state/official-postmatch.json
           retention-days: 90
           if-no-files-found: error
 

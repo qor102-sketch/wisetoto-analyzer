@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import {pathToFileURL} from "node:url";
 import {scorePlausibility} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
+import {verifiedMarketCounts} from "./publish.mjs";
 import {isNbaGame} from "./nba-policy.mjs";
 const statuses=["HIT","MISS","VOID"];
 const validVerified=r=>r?.status==="VERIFIED"&&r.result&&
@@ -62,14 +63,14 @@ export function reconcilePublishedHistory(old,next){
    top1:carryStatus(row.top1,prior.top1),
    markets:(row.markets??[]).map(p=>carryStatus(p,prevMarket.get(String(p.key))))};
  });
- const result={...next,records,counts:{...next.counts,
+ const result={...next,records,counts:{...next.counts,...verifiedMarketCounts(records),
   total:records.length,
   pending:records.filter(x=>x.status==="PENDING").length,
   verified:records.filter(x=>x.status==="VERIFIED").length,
   review:records.filter(x=>x.status==="REVIEW_REQUIRED").length,
   void:records.filter(x=>x.status==="VOID").length,
-  hit:records.filter(x=>x.top1?.resultStatus==="HIT").length,
-  miss:records.filter(x=>x.top1?.resultStatus==="MISS").length,
+  hit:records.filter(x=>x.status==="VERIFIED"&&x.top1?.resultStatus==="HIT").length,
+  miss:records.filter(x=>x.status==="VERIFIED"&&x.top1?.resultStatus==="MISS").length,
   warnings:records.filter(x=>(x.warnings??[]).length>0).length}};
  if(result.counts.verified<oldValidVerified)
    throw Error("PUBLIC_VALID_VERIFIED_COUNT_REGRESSION");
@@ -84,3 +85,4 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
    current:output.data.records.length,priorVerified:old.counts.verified,
    currentVerified:output.data.counts.verified,carriedPreviouslyVerified:output.repaired,invalidPriorToReview:output.invalidPrior}));
 }
+

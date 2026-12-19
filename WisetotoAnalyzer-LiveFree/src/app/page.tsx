@@ -34,6 +34,7 @@
 // DEPLOY_MARKER_V13_8_34_NAVER_RECENT_BATTING_V1_20260903
 
 import { useEffect, useMemo, useState, useRef } from "react";
+import {gradeOfficialSoccerPick} from "../lib/official-soccer-settlement.mjs";
 import {positiveValueCandidate,scorePlausibility} from "../lib/postmatch-guards.mjs";
 
 type Sport =
@@ -960,7 +961,7 @@ type LiveTrackerRecord = {
   verifyLastCheckedAt?: number | null;
   verifyMatchMethod?: "IDENTITY_EXACT" | "MARKET_ID" | "TEAM_TIME_EXACT" | "TEAM_TIME_FUZZY" | null;
   verifyMatchAudit?: string | null;
-  verifyResultSource?: "BETMAN" | "NAVER" | "SPORTSAPI" | null;
+  verifyResultSource?: "BETMAN" | "NAVER" | "SPORTSAPI" | "ESPN" | "JLEAGUE" | "KLEAGUE" | "API_FOOTBALL" | null;
   verifyNaverAudit?: string | null;
 };
 
@@ -21223,7 +21224,13 @@ export default function Home() {
             continue;
           }
 
-          const settleTrackerRows = (rows: LiveTrackerPick[]) => rows.map((pick) => {
+          const settleTrackerRows = (rows: LiveTrackerPick[]) => rows.map((pick): LiveTrackerPick => {
+            // Share exact home-oriented Korean labels with the independent
+            // POSTMATCH bridge. A missing line or ambiguous pick is not a miss.
+            if (koreanSport(record.sport) === "축구" && /^(승무패|SUM|H\s*[+-]?\d|U\/O\s*\d)/i.test(pick.market)) {
+              const grade = gradeOfficialSoccerPick(pick, truth!);
+              return grade ? { ...pick, ...grade } : { ...pick, resultStatus: "PENDING", actualLabel: null, resultNote: "정확한 동결 시장 정산 기준 미확인" };
+            }
             const validation = validateBacktestMarket(
               pick.marketSnapshot,
               pick.modelSnapshot as MarketPick,
@@ -21242,6 +21249,13 @@ export default function Home() {
            * 기존 VERIFY는 picks만 정산해 관망/약추천 TOP1이 영원히 PENDING으로 남았다.
            */
           const settledMarketResults = settleTrackerRows(record.marketResults ?? []);
+          if (koreanSport(record.sport) === "축구" && [...settledPicks,...settledMarketResults].some(p => p.resultStatus === "PENDING")) {
+            next = next.map(candidate => candidate.id === record.id
+              ? { ...candidate, verifyLastCheckedAt: Date.now(), verifyWaitReason: "RESULT_NOT_FOUND", verifyMatchAudit: "최종 점수 확인 · 동결 시장 정산 기준 재검토 필요" }
+              : candidate);
+            unavailable += 1;
+            continue;
+          }
 
           const shadow = record.venueShadow;
           const shadowResult: VenueShadowValidationResult | null = shadow

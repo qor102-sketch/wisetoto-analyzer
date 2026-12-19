@@ -54,7 +54,7 @@ export function summarizeRecord(r){
    verifiedAt:firstNumeric(r.verifiedAt),
    verifyWaitReason:r.verificationStatus==="PENDING" && r.verifyWaitReason ? String(r.verifyWaitReason).slice(0,64) : null,
    verifyLastCheckedAt:firstNumeric(r.verifyLastCheckedAt),
-   result:result?{homeScore:firstNumeric(result.homeScore),awayScore:firstNumeric(result.awayScore),source:String(result.source??"")} :null,
+   result:result?{homeScore:firstNumeric(result.homeScore),awayScore:firstNumeric(result.awayScore),source:String(result.source??result.sourceLabel??"")} :null,
    pre:pre?{
      expectedHome:firstNumeric(pre.expectedHome),expectedAway:firstNumeric(pre.expectedAway),
      homeRecentSample:firstNumeric(pre.homeRecentSample),awayRecentSample:firstNumeric(pre.awayRecentSample),
@@ -71,6 +71,28 @@ export function summarizeRecord(r){
    }:null,
    top1:best,markets,warnings
  };
+}
+// Separate official selected TOP1 from all stored market directions (including
+// PASS). Only genuine PRE and verified grades contribute to the denominator.
+export function verifiedMarketCounts(records){
+ const eligible=records.filter(r=>r.status==="VERIFIED"&&Number.isFinite(r.startMs)&&Number.isFinite(r.capturedAt)&&r.capturedAt<r.startMs&&r.result&&scorePlausibility(r.sport,r.result.homeScore,r.result.awayScore).ok);
+ let marketHit=0,marketMiss=0,marketVoid=0,marketPending=0;
+ for(const r of eligible){
+  const unique=new Map();
+  for(const p of (r.markets?.length?r.markets:r.top1?[r.top1]:[])){
+   if(!p.key)continue;
+   const old=unique.get(p.key);
+   unique.set(p.key,old&&old!==p.resultStatus?"PENDING":p.resultStatus);
+  }
+  for(const status of unique.values()){
+   if(status==="HIT")marketHit++;
+   else if(status==="MISS")marketMiss++;
+   else if(status==="VOID")marketVoid++;
+   else marketPending++;
+  }
+ }
+ const n=marketHit+marketMiss;
+ return {marketHit,marketMiss,marketVoid,marketPending,marketAccuracy:n?Math.round(10000*marketHit/n)/100:null};
 }
 export function publishProjection(state){
  const raw=getRecords(state);
@@ -93,12 +115,13 @@ export function publishProjection(state){
   policy:{nbaExcluded:true,reason:"USER_DIRECTED_NO_NBA_COLLECTION_2026_11_07",
     nonNbaFrozenPregamePreserved:true},
   counts:{
+    ...verifiedMarketCounts(records),
     total:records.length,pending:records.filter(r=>r.status==="PENDING").length,
     verified:records.filter(r=>r.status==="VERIFIED").length,
     review:records.filter(r=>r.status==="REVIEW_REQUIRED").length,
     void:records.filter(r=>r.status==="VOID").length,
-    hit:records.filter(r=>r.top1?.resultStatus==="HIT").length,
-    miss:records.filter(r=>r.top1?.resultStatus==="MISS").length,
+    hit:records.filter(r=>r.status==="VERIFIED"&&r.top1?.resultStatus==="HIT").length,
+    miss:records.filter(r=>r.status==="VERIFIED"&&r.top1?.resultStatus==="MISS").length,
     warnings:records.filter(r=>r.warnings.length).length,
     overdue:records.filter(r=>r.status==="PENDING" && r.startMs!==null && r.startMs<Date.now()-6*60*60_000).length
   },
@@ -111,3 +134,4 @@ if(process.argv[1]?.endsWith("/publish.mjs")){
   await fs.writeFile("automation-state/public-history.json",JSON.stringify(result,null,2)+"\n","utf8");
   console.log("Public dashboard projection",result.counts);
 }
+
