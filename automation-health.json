@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T02:34:58.035Z",
+  "scannedAt": "2026-12-19T02:45:01.708Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,15 +10,15 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 5,
+  "eligibleForPregame": 4,
   "eligibleBySport": {
-    "축구": 5,
+    "축구": 4,
     "농구": 0,
     "야구": 0,
     "배구": 0
   },
   "awaitingPostmatch": 0,
-  "feedOrigin": "fresh-fetch-attempt-1",
+  "feedOrigin": "fresh-fetch-attempt-2",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -33,14 +33,14 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 28,
-      "restoredCount": 28,
+      "publishedCount": 29,
+      "restoredCount": 29,
       "missing": 0
     },
     "gateStatus": "READY",
     "status": "PRE_INCOMPLETE",
-    "preflightDue": 5,
-    "runnerDue": 5,
+    "preflightDue": 4,
+    "runnerDue": 4,
     "selected": 3,
     "saved": 1,
     "published": 1,
@@ -48,6 +48,6 @@
     "analysisCompleted": 1,
     "analysisFailed": 0,
     "excludeRetrospective": true,
-    "deferred": 2
+    "deferred": 1
   }
 }
