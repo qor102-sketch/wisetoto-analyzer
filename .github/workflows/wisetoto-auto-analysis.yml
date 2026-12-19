@@ -76,7 +76,16 @@ jobs:
           test -s "$WISETOTO_STATE_ROOT/state.json"
           cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
           gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
-          node automation/settle-official.mjs --audit-only
+          node automation/settle-official.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/replay.log"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const line=fs.readFileSync(process.env.WISETOTO_STATE_ROOT+"/replay.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_INDEPENDENT_SETTLEMENT "));
+            const r=JSON.parse(line.slice("OFFICIAL_INDEPENDENT_SETTLEMENT ".length));
+            const known=new Set(["교토 상가FC","웰링턴 피닉스","제프 유나이티드","미토 홀리호크","멜버른 시티"]);
+            const rows=r.matches.filter(x=>x.startMs>=1797652800000&&x.startMs<=1797669600000&&known.has(x.home));
+            if(rows.length!==5||rows.reduce((n,x)=>n+x.hits,0)!==11||rows.reduce((n,x)=>n+x.misses,0)!==9)throw Error("REAL_DAYTIME_REPLAY_DID_NOT_MATCH_5_GAMES_11_HIT_9_MISS");
+            console.log("REAL_DAYTIME_REPLAY_CONFIRMED",rows.length,11,9);
+          '
       - name: Replay Dec 18 overnight result verification on original ledger (read-only)
         if: github.head_ref == 'fix/pregame-final-resilience-20261218'
         continue-on-error: true

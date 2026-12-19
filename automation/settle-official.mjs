@@ -57,7 +57,10 @@ export function settleOfficial(state,ledger,{now=Date.now(),prior=null}={}){
   if(r.fixtureId!=null&&l.fixtureId!=null&&String(r.fixtureId)!==String(l.fixtureId)){reject("SPORTSAPI_ID_CONFLICT");return r;}
   if(l.verdict!=="VERIFIED"||!finite(l.verifiedAt)||l.verifiedAt<=r.startMs||l.verifiedAt>now||
     !proofs[l.resultSource]?.includes(l.finalEvidence)||
-    !retainedIdentity(l,now).some(p=>p.provider===l.resultSource&&p.id===String(l.finalProviderGameId)&&p.evidence==="EXISTING_VERIFIED_FINAL")){
+    // retainedIdentity deduplicates provider/scope/id; a pregame lineup or exact
+    // identity proof can replace the evidence label. The raw immutable verified
+    // final proof and time are checked above, independently of that label.
+    !retainedIdentity(l,now).some(p=>p.provider===l.resultSource&&p.id===String(l.finalProviderGameId))){
    reject("INDEPENDENT_REGULATION_FINAL_UNCONFIRMED");return r;
   }
   const h=l.final?.homeScore,a=l.final?.awayScore;

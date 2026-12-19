@@ -45,3 +45,12 @@ test("late PRE, already verified record, unsupported markets and conflicting pub
  }
  const input=state();assert.equal(settleOfficial(input,ledger(),{now,prior:{records:[{id:r.id,status:"VERIFIED",result:{homeScore:2,awayScore:0}}]}}).state,input);
 });
+
+test("deduplicated exact ESPN identity or pregame lineup does not hide a separately retained final proof",()=>{
+ const direct={provider:"ESPN",id:l.finalProviderGameId,scope:"축구:jpn.1",observedAt:start-1000,evidence:"DIRECT_ESPN_EXACT_IDENTITY",sourceKickoffAt:start};
+ const row={...l,league:"일본 J1리그",independentIdentity:[direct],lineup:{status:"CONFIRMED",source:"ESPN_MATCH_SUMMARY",gameId:l.finalProviderGameId,capturedAt:start-1000}};
+ const input=state([{...r,league:"일본 J1리그"}]);
+ assert.equal(settleOfficial(input,ledger([row]),{now}).report.settled,1);
+ assert.equal(settleOfficial(input,ledger([{...row,finalEvidence:null}]),{now}).report.settled,0);
+ assert.equal(settleOfficial(input,ledger([{...row,finalProviderGameId:"999"}]),{now}).report.settled,0);
+});
