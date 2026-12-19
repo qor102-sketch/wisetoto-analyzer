@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T16:41:13.512Z",
+  "scannedAt": "2026-12-19T16:51:16.876Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17318573283,
-        "createdAt": "2026-12-19T16:32:47Z",
-        "workflowRunId": 50511421725,
+        "artifactId": 17318974872,
+        "createdAt": "2026-12-19T16:42:19Z",
+        "workflowRunId": 50512456172,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17318573283,
-            "createdAt": "2026-12-19T16:32:47Z",
+            "artifactId": 17318974872,
+            "createdAt": "2026-12-19T16:42:19Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 59,
             "missing": 0,
@@ -85,20 +85,66 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_SAVED",
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 0,
+    "analysisCoveragePct": 100,
+    "publicationCoveragePct": 100,
+    "independentForm": {
+      "version": "official-espn-form-v1",
+      "requested": 1,
+      "eligible": 1,
+      "ready": 1,
+      "diagnosticOnly": false,
+      "results": [
+        {
+          "key": "축구|1797709500000|as로마|유벤투스",
+          "home": "AS로마",
+          "away": "유벤투스",
+          "league": "이탈리아 세리에A",
+          "homeCount": 9,
+          "awayCount": 10,
+          "reason": "FORM_READY",
+          "historyDaysAttempted": 60,
+          "extraHistoryDaysAttempted": 36,
+          "expansionStatus": "EXPANDED"
+        }
+      ]
+    },
+    "handicapCapture": {
+      "attemptedFixtures": 1,
+      "newLocks": 1,
+      "reasons": {}
+    },
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 118866,
+      "idleMs": 3576,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 115290,
+          "processed": 0,
+          "saved": 1
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797698477794,
+    "at": 1797699083511,
     "eligible": 15,
     "settled": 0,
     "marketHit": 0,
@@ -112,7 +158,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797698477968,
+    "at": 1797699083662,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +174,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797698537034,
+    "at": 1797699281471,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
@@ -196,8 +242,8 @@
       }
     },
     "prospective": {
-      "locks": 7,
-      "pending": 7,
+      "locks": 8,
+      "pending": 8,
       "verifiedMarkets": 0,
       "verifiedFixtures": 0,
       "spanDays": 0,
@@ -240,9 +286,9 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "NO_DUE_GAMES",
-    "attemptedFixtures": 0,
-    "newLocks": 0,
+    "status": "SHADOW_LOCKED",
+    "attemptedFixtures": 1,
+    "newLocks": 1,
     "reasons": {}
   }
 }
