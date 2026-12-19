@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T12:18:57.845Z",
+  "scannedAt": "2026-12-19T12:28:50.069Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 4,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 4,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -33,29 +33,29 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 49,
-      "restoredCount": 49,
+      "publishedCount": 52,
+      "restoredCount": 52,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 49,
-        "restoredCount": 49,
+        "publishedCount": 52,
+        "restoredCount": 52,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17309170858,
-        "createdAt": "2026-12-19T12:11:46Z",
-        "workflowRunId": 50485491406,
+        "artifactId": 17308344681,
+        "createdAt": "2026-12-19T12:22:39Z",
+        "workflowRunId": 50486458086,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17309170858,
-            "createdAt": "2026-12-19T12:11:46Z",
+            "artifactId": 17308344681,
+            "createdAt": "2026-12-19T12:22:39Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 49,
+            "restoredCount": 52,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0
@@ -64,76 +64,51 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_PARTIAL_DEFERRED",
-    "preflightDue": 4,
-    "runnerDue": 4,
-    "selected": 3,
-    "saved": 3,
-    "published": 3,
+    "status": "PRE_SAVED",
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 3,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
     "excludeRetrospective": true,
-    "deferred": 1,
-    "analysisCoveragePct": 75,
-    "publicationCoveragePct": 75,
+    "deferred": 0,
+    "analysisCoveragePct": 100,
+    "publicationCoveragePct": 100,
     "independentForm": {
       "version": "official-espn-form-v1",
-      "requested": 3,
-      "eligible": 3,
-      "ready": 3,
+      "requested": 1,
+      "eligible": 1,
+      "ready": 0,
       "diagnosticOnly": false,
       "results": [
         {
-          "key": "축구|1797692400000|afc본머스|코번트리시티",
-          "home": "AFC본머스",
-          "away": "코번트리 시티",
-          "league": "잉글랜드 프리미어리그",
-          "homeCount": 5,
-          "awayCount": 5,
-          "reason": "FORM_READY"
-        },
-        {
-          "key": "축구|1797692400000|리즈유나이티드|풀럼",
-          "home": "리즈 유나이티드",
-          "away": "풀럼",
-          "league": "잉글랜드 프리미어리그",
-          "homeCount": 5,
-          "awayCount": 5,
-          "reason": "FORM_READY"
-        },
-        {
-          "key": "축구|1797692400000|맨체스터시티|헐시티",
-          "home": "맨체스터 시티",
-          "away": "헐 시티",
-          "league": "잉글랜드 프리미어리그",
-          "homeCount": 5,
-          "awayCount": 5,
-          "reason": "FORM_READY"
+          "key": "축구|1797693300000|발렌시아|rcd에스파뇰",
+          "home": "발렌시아",
+          "away": "RCD에스파뇰",
+          "league": "스페인 라리가",
+          "homeCount": 4,
+          "awayCount": 4,
+          "reason": "TEAM_SAMPLE_LT5",
+          "historyDaysAttempted": 24,
+          "extraHistoryDaysAttempted": 0,
+          "expansionStatus": "NOT_REQUIRED"
         }
       ]
     },
     "watchdog": {
       "reason": "BATCH_FINISHED",
-      "elapsedMs": 187370,
-      "idleMs": 3590,
+      "elapsedMs": 46943,
+      "idleMs": 3619,
       "budgetMs": 480000,
       "idleLimitMs": 180000,
       "events": [
         {
-          "atMs": 63216,
+          "atMs": 43324,
           "processed": 0,
           "saved": 1
-        },
-        {
-          "atMs": 127440,
-          "processed": 1,
-          "saved": 2
-        },
-        {
-          "atMs": 183780,
-          "processed": 2,
-          "saved": 3
         }
       ]
     },
@@ -143,7 +118,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797682743800,
+    "at": 1797683336415,
     "eligible": 16,
     "settled": 0,
     "marketHit": 0,
@@ -154,5 +129,894 @@
       "NO_EXACT_LEDGER_IDENTITY": 16
     },
     "matches": []
+  },
+  "officialBacklogRecovery": {
+    "version": 1,
+    "at": 1797683336584,
+    "eligible": 16,
+    "exactCandidates": 15,
+    "settled": 15,
+    "marketHit": 32,
+    "marketMiss": 29,
+    "top1Hit": 0,
+    "top1Miss": 0,
+    "requests": 12,
+    "reasons": {
+      "NO_EXACT_MATCH": 1
+    },
+    "matches": [
+      {
+        "id": "live:betman:알아흘리사우디|알가라파|1793030400000|축구:1793030400000",
+        "home": "알아흘리 사우디",
+        "away": "알가라파SC",
+        "startMs": 1793030400000,
+        "score": [
+          2,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401912643",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "언더",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:알아인|트락토르|1793030400000|축구:1793030400000",
+        "home": "알아인",
+        "away": "트락토르",
+        "startMs": 1793030400000,
+        "score": [
+          2,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401912642",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:네프치페르가나|s알이티하드|1793022300000|축구:1793022300000",
+        "home": "네프치 페르가나",
+        "away": "S알이티하드",
+        "startMs": 1793022300000,
+        "score": [
+          1,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "401912644",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "H +1",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "언더",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:시드니|애들레이드유나이티드|1792900800000|축구:1792900800000",
+        "home": "시드니FC",
+        "away": "애들레이드 유나이티드",
+        "startMs": 1792900800000,
+        "score": [
+          2,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401892151",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:콜럼버스크루|토론토|1792870200000|축구:1792870200000",
+        "home": "콜럼버스 크루",
+        "away": "토론토FC",
+        "startMs": 1792870200000,
+        "score": [
+          4,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "761890",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "승",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "오버",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:빌럼ii|캄뷔르|1792860300000|축구:1792860300000",
+        "home": "빌럼II",
+        "away": "SC캄뷔르",
+        "startMs": 1792860300000,
+        "score": [
+          1,
+          6
+        ],
+        "source": "ESPN",
+        "providerGameId": "401875572",
+        "hits": 1,
+        "misses": 3,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "패",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "오버",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:위트레흐트|pec즈볼러|1792852200000|축구:1792852200000",
+        "home": "위트레흐트",
+        "away": "PEC즈볼러",
+        "startMs": 1792852200000,
+        "score": [
+          1,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401875573",
+        "hits": 3,
+        "misses": 1,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "언더",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:라싱산탄데르|rcd에스파뇰|1792851300000|축구:1792851300000",
+        "home": "라싱 산탄데르",
+        "away": "RCD에스파뇰",
+        "startMs": 1792851300000,
+        "score": [
+          2,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401882831",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:멜버른빅토리|멜버른시티|1792831200000|축구:1792831200000",
+        "home": "멜버른 빅토리",
+        "away": "멜버른 시티",
+        "startMs": 1792831200000,
+        "score": [
+          1,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401892153",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "언더",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:뉴캐슬제츠|맥아서|1792814400000|축구:1792814400000",
+        "home": "뉴캐슬 제츠",
+        "away": "맥아서FC",
+        "startMs": 1792814400000,
+        "score": [
+          1,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401892155",
+        "hits": 3,
+        "misses": 1,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "언더",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:입스위치타운|노팅엄포리스트|1792782000000|축구:1792782000000",
+        "home": "입스위치 타운",
+        "away": "노팅엄 포리스트",
+        "startMs": 1792782000000,
+        "score": [
+          1,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401879253",
+        "hits": 3,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H +1",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H +2",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "언더",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:볼턴원더러스|미들즈브러|1792782000000|축구:1792782000000",
+        "home": "볼턴 원더러스",
+        "away": "미들즈브러",
+        "startMs": 1792782000000,
+        "score": [
+          1,
+          5
+        ],
+        "source": "ESPN",
+        "providerGameId": "401880207",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "H +1",
+            "pick": "승",
+            "actual": "패",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "오버",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:스타드브레스투아29|ogc니스|1792781100000|축구:1792781100000",
+        "home": "스타드 브레스투아29",
+        "away": "OGC니스",
+        "startMs": 1792781100000,
+        "score": [
+          1,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "401876428",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "패",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:토리노|ac몬차|1792781100000|축구:1792781100000",
+        "home": "토리노",
+        "away": "AC몬차",
+        "startMs": 1792781100000,
+        "score": [
+          3,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "401874957",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:브리즈번로어|퍼스글로리|1792746000000|축구:1792746000000",
+        "home": "브리즈번 로어",
+        "away": "퍼스 글로리",
+        "startMs": 1792746000000,
+        "score": [
+          2,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401892156",
+        "hits": 2,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      }
+    ],
+    "auditResults": [
+      {
+        "id": "live:betman:알아흘리사우디|알가라파|1793030400000|축구:1793030400000",
+        "home": "알아흘리 사우디",
+        "away": "알가라파SC",
+        "league": "AFC 챔피언스리그 엘리트",
+        "startMs": 1793030400000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401912643",
+        "providerScope": "축구:afc.champions",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 2,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:알아인|트락토르|1793030400000|축구:1793030400000",
+        "home": "알아인",
+        "away": "트락토르",
+        "league": "AFC 챔피언스리그 엘리트",
+        "startMs": 1793030400000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401912642",
+        "providerScope": "축구:afc.champions",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 2,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:네프치페르가나|s알이티하드|1793022300000|축구:1793022300000",
+        "home": "네프치 페르가나",
+        "away": "S알이티하드",
+        "league": "AFC 챔피언스리그 엘리트",
+        "startMs": 1793022300000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401912644",
+        "providerScope": "축구:afc.champions",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 2
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:lafc|la갤럭시|1792976400000|축구:1792976400000",
+        "home": "LAFC",
+        "away": "LA 갤럭시",
+        "league": "미국 메이저리그사커",
+        "startMs": 1792976400000,
+        "status": "NO_EXACT_MATCH"
+      },
+      {
+        "id": "live:betman:시드니|애들레이드유나이티드|1792900800000|축구:1792900800000",
+        "home": "시드니FC",
+        "away": "애들레이드 유나이티드",
+        "league": "호주 A리그",
+        "startMs": 1792900800000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401892151",
+        "providerScope": "축구:aus.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 2,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:콜럼버스크루|토론토|1792870200000|축구:1792870200000",
+        "home": "콜럼버스 크루",
+        "away": "토론토FC",
+        "league": "미국 메이저리그사커",
+        "startMs": 1792870200000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "761890",
+        "providerScope": "축구:usa.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 4,
+          "awayScore": 2
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:빌럼ii|캄뷔르|1792860300000|축구:1792860300000",
+        "home": "빌럼II",
+        "away": "SC캄뷔르",
+        "league": "네덜란드 에레디비시",
+        "startMs": 1792860300000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401875572",
+        "providerScope": "축구:ned.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 6
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:위트레흐트|pec즈볼러|1792852200000|축구:1792852200000",
+        "home": "위트레흐트",
+        "away": "PEC즈볼러",
+        "league": "네덜란드 에레디비시",
+        "startMs": 1792852200000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401875573",
+        "providerScope": "축구:ned.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:라싱산탄데르|rcd에스파뇰|1792851300000|축구:1792851300000",
+        "home": "라싱 산탄데르",
+        "away": "RCD에스파뇰",
+        "league": "스페인 라리가",
+        "startMs": 1792851300000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401882831",
+        "providerScope": "축구:esp.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 2,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:멜버른빅토리|멜버른시티|1792831200000|축구:1792831200000",
+        "home": "멜버른 빅토리",
+        "away": "멜버른 시티",
+        "league": "호주 A리그",
+        "startMs": 1792831200000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401892153",
+        "providerScope": "축구:aus.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:뉴캐슬제츠|맥아서|1792814400000|축구:1792814400000",
+        "home": "뉴캐슬 제츠",
+        "away": "맥아서FC",
+        "league": "호주 A리그",
+        "startMs": 1792814400000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401892155",
+        "providerScope": "축구:aus.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:입스위치타운|노팅엄포리스트|1792782000000|축구:1792782000000",
+        "home": "입스위치 타운",
+        "away": "노팅엄 포리스트",
+        "league": "잉글랜드 프리미어리그",
+        "startMs": 1792782000000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401879253",
+        "providerScope": "축구:eng.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:볼턴원더러스|미들즈브러|1792782000000|축구:1792782000000",
+        "home": "볼턴 원더러스",
+        "away": "미들즈브러",
+        "league": "잉글랜드 챔피언십",
+        "startMs": 1792782000000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401880207",
+        "providerScope": "축구:eng.2",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 5
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:스타드브레스투아29|ogc니스|1792781100000|축구:1792781100000",
+        "home": "스타드 브레스투아29",
+        "away": "OGC니스",
+        "league": "프랑스 리그1",
+        "startMs": 1792781100000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401876428",
+        "providerScope": "축구:fra.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 1,
+          "awayScore": 2
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:토리노|ac몬차|1792781100000|축구:1792781100000",
+        "home": "토리노",
+        "away": "AC몬차",
+        "league": "이탈리아 세리에A",
+        "startMs": 1792781100000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401874957",
+        "providerScope": "축구:ita.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 3,
+          "awayScore": 2
+        },
+        "observedAt": 1797683336584
+      },
+      {
+        "id": "live:betman:브리즈번로어|퍼스글로리|1792746000000|축구:1792746000000",
+        "home": "브리즈번 로어",
+        "away": "퍼스 글로리",
+        "league": "호주 A리그",
+        "startMs": 1792746000000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "401892156",
+        "providerScope": "축구:aus.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 2,
+          "awayScore": 1
+        },
+        "observedAt": 1797683336584
+      }
+    ],
+    "status": "HISTORICAL_RESULTS_SETTLED"
   }
 }
