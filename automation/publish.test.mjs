@@ -73,12 +73,17 @@ test("browser timeout must not block archived tracker publication",async()=>{
  assert.ok(gen.includes("if: always()"));
  assert.ok(pub.includes("if: always()"));
  // The public-regression guard now lives in a dedicated, tested module.
- assert.match(pub,/node automation\/reconcile-public\.mjs \/tmp\/old-public-history-data\.json automation-state\/public-history\.json/);
+ assert.match(gen,/node automation\/reconcile-public\.mjs \/tmp\/old-public-history-data\.json automation-state\/public-history\.json/);
  assert.match(reconciler,/PUBLIC_RECORD_REGRESSION/);
  assert.match(reconciler,/PUBLIC_LEDGER_RECONCILED/);
  // JSON file upload prevents ARG_MAX failures for 41+ archived records.
  assert.match(pub,/--input \/tmp\/public-history-put\.json/);
  assert.ok(!pub.includes("checkpoint-ready"));
+ assert.match(gen,/id: tracker_archive/);
+ assert.match(gen,/assessTrackerRestore\(raw,pub\)/);
+ assert.match(pub,/steps\.tracker_archive\.outcome == 'success'/);
+ assert.match(pub,/steps\.tracker_archive\.outputs\.artifact-id != ''/);
+ assert.ok(gen.indexOf("assessTrackerRestore(raw,pub)")<gen.indexOf("id: tracker_archive"));
 });
 test("public output distinguishes a delayed result without fabricating final score",()=>{
  const now=Date.now(),r={id:"pending",sport:"축구",home:"A",away:"B",
@@ -157,4 +162,16 @@ test("every archived raw tracker row remains visible even when metadata is incom
  assert.equal(projected.counts.total,raw.length);
  assert.equal(projected.records.filter(r=>r.status==="REVIEW_REQUIRED").length,2);
  assert.equal(JSON.stringify(JSON.parse(state.localStorage[TRACKER_KEY])),JSON.stringify(raw));
+});
+
+
+test("form coverage cohorts count genuine frozen soccer PRE only and retain independent source provenance",()=>{
+ const now=Date.now(),base={sport:"축구",home:"A",away:"B",startMs:now-4*3600000,capturedAt:now-5*3600000,verificationStatus:"VERIFIED",result:{homeScore:1,awayScore:0},marketResults:[{key:"p",market:"승무패",pick:"승",resultStatus:"HIT"}]};
+ const ready={...base,id:"ready",footballPre:{homeRecentSample:5,awayRecentSample:5,independentFormEvidence:{home:{source:"official-espn-form-v1"},away:null}}};
+ const poor={...base,id:"poor",footballPre:{homeRecentSample:0,awayRecentSample:0},marketResults:[{...base.marketResults[0],resultStatus:"MISS"}]};
+ const late={...ready,id:"late",capturedAt:base.startMs};
+ const pub=publishProjection({localStorage:{[TRACKER_KEY]:JSON.stringify([ready,poor,late])}});
+ assert.equal(pub.counts.soccerForm.ready.pre,1);assert.equal(pub.counts.soccerForm.ready.marketAccuracy,100);
+ assert.equal(pub.counts.soccerForm.insufficient.marketAccuracy,0);assert.equal(pub.counts.soccerForm.independent.verified,1);
+ assert.equal(pub.records.find(r=>r.id==="ready").pre.independentForm.home,"official-espn-form-v1");
 });

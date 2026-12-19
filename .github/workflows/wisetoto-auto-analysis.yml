@@ -65,6 +65,17 @@ jobs:
           gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' |
             base64 -d | gzip -dc > /tmp/wisetoto-readonly-current-ledger.json
           node automation/research/probe-espn-clock-live.mjs /tmp/wisetoto-readonly-current-ledger.json
+      - name: Audit real independent football form coverage without creating PRE
+        if: github.head_ref == 'fix/official-pre-durability-form-20261219'
+        run: node automation/official-form-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
+      - name: Audit old official PRE missing independent ledger fixtures without changing records
+        if: github.head_ref == 'fix/official-pre-durability-form-20261219'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > /tmp/wisetoto-official-history.json
+          node automation/official-backlog-audit.mjs /tmp/wisetoto-official-history.json /tmp/wisetoto-readonly-current-ledger.json
       - name: Replay exact independent finals against genuine frozen tracker (read-only)
         if: github.head_ref == 'fix/official-independent-final-link-20261219'
         env:
@@ -409,32 +420,55 @@ jobs:
         run: |
           if [ -s automation-state/state.json ]; then node automation/runner.mjs --verify-only; fi
       - name: Generate public read-only dashboard projection
-        # A browser timeout must NOT suppress publication of the last restored
-        # immutable tracker. Exactly this suppressed 41 frozen rows on 2026-10-27.
-        if: always() && steps.nba_optout.outcome == 'success' && steps.tracker_validate.outputs.tracker_ok == 'true'
-        run: |
-          if [ -s automation-state/state.json ]; then node automation/publish.mjs; fi
-      - name: Publish site-readable history (no browser secrets)
-        id: public_history
+        id: public_prepare
+        # Never publish a new PRE which is not present in a durable raw backup.
         if: always() && steps.nba_optout.outcome == 'success' && steps.tracker_validate.outputs.tracker_ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [ ! -s automation-state/public-history.json ]; then exit 0; fi
+          test -s automation-state/state.json
+          node automation/publish.mjs
           gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" > /tmp/old-public-history.json
           jq -r '.content' /tmp/old-public-history.json | base64 -d > /tmp/old-public-history-data.json
           node automation/reconcile-public.mjs /tmp/old-public-history-data.json automation-state/public-history.json
-          current_sha="$(jq -r .sha /tmp/old-public-history.json)"
+          current_sha="$(jq -er .sha /tmp/old-public-history.json)"
           PUBLIC_SHA="$current_sha" node --input-type=module -e '
             import fs from "node:fs";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            const raw=JSON.parse(fs.readFileSync("automation-state/state.json","utf8"));
+            const pub=JSON.parse(fs.readFileSync("automation-state/public-history.json","utf8"));
+            const check=assessTrackerRestore(raw,pub);
+            if(!check.ok)throw Error("PRE_PUBLIC_RAW_MISMATCH "+JSON.stringify(check));
             fs.writeFileSync("/tmp/public-history-put.json",JSON.stringify({
-              branch:"automation-data",
-              message:"Publish all 41+ immutable PRE and verified finals",
-              sha:process.env.PUBLIC_SHA,
-              content:fs.readFileSync("automation-state/public-history.json").toString("base64")
+              branch:"automation-data",message:"Publish archived immutable PRE and verified finals",
+              sha:process.env.PUBLIC_SHA,content:fs.readFileSync("automation-state/public-history.json").toString("base64")
             }));
+            console.log("OFFICIAL_PRE_ARCHIVE_GATE "+JSON.stringify(check));
           '
+      - name: Archive frozen tracker before publishing new official PRE
+        id: tracker_archive
+        if: always() && steps.public_prepare.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-auto-state
+          path: |
+            automation-state/state.json
+            automation-state/audit.json
+            automation-state/report.md
+            automation-state/public-history.json
+            automation-state/official-postmatch.json
+            automation-state/official-pre-run.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Publish site-readable history (no browser secrets)
+        id: public_history
+        if: always() && steps.public_prepare.outcome == 'success' && steps.tracker_archive.outcome == 'success' && steps.tracker_archive.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s /tmp/public-history-put.json
           gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-history.json" \
             --input /tmp/public-history-put.json >/dev/null
       - name: Finalize official PRE execution and publication status
@@ -476,19 +510,6 @@ jobs:
               gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file automation-state/review.md
             fi
           fi
-      - name: Archive frozen tracker and OOS report
-        if: always() && (steps.sample_gate.outputs.browser_needed == 'true' || steps.independent_settle.outputs.changed == 'true')
-        uses: actions/upload-artifact@v4
-        with:
-          name: wisetoto-auto-state
-          path: |
-            automation-state/state.json
-            automation-state/audit.json
-            automation-state/report.md
-            automation-state/public-history.json
-            automation-state/official-postmatch.json
-          retention-days: 90
-          if-no-files-found: error
 
   scan-heartbeat:
     # GitHub schedule can be dropped; GITHUB_TOKEN workflow_dispatch chains

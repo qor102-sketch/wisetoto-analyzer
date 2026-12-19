@@ -6,6 +6,7 @@ import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
 import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
 import {auditSelectedLocks} from "./official-pre-audit.mjs";
 import {createPreWatchdog,preBatchBudget,unresolvedPreFixtures} from "./pre-watchdog.mjs";
+import {prepareOfficialForm} from "./official-form.mjs";
 
 const base=(process.env.WISETOTO_URL||"https://wisetoto-analyzer.vercel.app").replace(/\/+$/,"");
 await fs.mkdir(path.dirname(STATE_FILE),{recursive:true});
@@ -61,6 +62,15 @@ if(process.argv.includes("--preflight")){
   const browser=await chromium.launch({headless:true});
   const context=await browser.newContext({viewport:{width:1440,height:900},locale:"ko-KR",timezoneId:"Asia/Seoul"});
   await context.addInitScript((stored)=>{for(const [k,v] of Object.entries(stored||{})){try{if(typeof v==="string")localStorage.setItem(k,v);}catch{}}},browserSeed);
+  // Bound independent history to the first three eligible PRE candidates;
+  // unavailable source gracefully retains the existing model/quality gate.
+  if(!verifyOnly&&due.length){
+    const ledger=await fs.readFile("automation-state/collect-first-state.json","utf8").then(JSON.parse).catch(()=>null);
+    const enriched=await prepareOfficialForm(due,ledger?.records??[]);
+    await context.addInitScript(value=>{window.__wisetotoRecentFormV1=value;},enriched.entries);
+    runReport.independentForm=enriched.report;await saveRun();
+    console.log("OFFICIAL_PRE_INDEPENDENT_FORM "+JSON.stringify(enriched.report));
+  }
   const page=await context.newPage();
   const errors=[];page.on("pageerror",e=>errors.push(String(e)));
   try{

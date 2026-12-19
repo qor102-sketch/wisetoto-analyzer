@@ -9,7 +9,7 @@ import {summarizeRecord} from "./publish.mjs";
 const F=Number.isFinite, REQUIRED=40;
 const fields=(o,keys)=>keys.map(k=>o?.[k]??null);
 const pickLock=p=>p==null?null:fields(p,["key","market","pick","probability","odds","marketProbability","expectedValue","edge","grade","score"]);
-const modelLock=p=>p==null?null:fields(p,["expectedHome","expectedAway","homeRecentSample","awayRecentSample","homeVenueSample","awayVenueSample"]);
+const modelLock=p=>p==null?null:fields(p,["expectedHome","expectedAway","homeRecentSample","awayRecentSample","homeVenueSample","awayVenueSample","independentForm"]);
 const frozenProjection=r=>JSON.stringify([
  fields(r,["id","sport","league","home","away","startMs","capturedAt","decision"]),
  modelLock(r.pre),modelLock(r.courtPre),r.lineup==null?null:fields(r.lineup,["stage","capturedAt"]),
@@ -80,10 +80,15 @@ export function finishOfficialPre(gate,run,execution,publicOutcome,publicHistory
  const savedIds=Array.isArray(run.savedIds)?run.savedIds:[],ids=new Set((publicHistory?.records??[]).map(r=>String(r.id)));
  const published=publicOutcome==="success"?savedIds.filter(id=>ids.has(id)).length:0;
  const saved=savedIds.length,selected=run.selected??0;
- const status=saved!==published?"PUBLICATION_NOT_CONFIRMED":run.reason==="BRIDGE_VERSION_UNCONFIRMED"?"BRIDGE_VERSION_UNCONFIRMED":execution!=="success"||run.rejected>0||run.analysisFailed>0||saved<selected?"PRE_INCOMPLETE":selected===0?"NO_LONGER_DUE":"PRE_SAVED";
+ const status=saved!==published?"PUBLICATION_NOT_CONFIRMED":run.reason==="BRIDGE_VERSION_UNCONFIRMED"?"BRIDGE_VERSION_UNCONFIRMED":execution!=="success"||run.rejected>0||run.analysisFailed>0||saved<selected?"PRE_INCOMPLETE":selected===0?"NO_LONGER_DUE":Number.isSafeInteger(run.runnerDue)&&run.runnerDue>saved?"PRE_PARTIAL_DEFERRED":"PRE_SAVED";
+ const runnerDue=Number.isSafeInteger(run.runnerDue)&&run.runnerDue>=0?run.runnerDue:null;
+ const coverageBase=runnerDue&&runnerDue>0?runnerDue:null;
  const unresolved=Array.isArray(run.unresolved)?run.unresolved:null;
  const watchdog=run.watchdog??null;
  return {...gate,status,runnerDue:run.runnerDue??null,selected,saved,published,rejected:run.rejected??0,analysisCompleted:run.analysisCompleted??0,analysisFailed:run.analysisFailed??0,deferred:Math.max(0,(run.runnerDue??0)-selected),
+  analysisCoveragePct:coverageBase===null?null:Math.round(10000*saved/coverageBase)/100,
+  publicationCoveragePct:coverageBase===null?null:Math.round(10000*published/coverageBase)/100,
+  independentForm:run.independentForm??null,
   watchdog:watchdog?{reason:watchdog.reason,elapsedMs:watchdog.elapsedMs,idleMs:watchdog.idleMs,budgetMs:watchdog.budgetMs,idleLimitMs:watchdog.idleLimitMs,events:watchdog.events}:null,
   retryEligibleAtFinish:unresolved?unresolved.filter(r=>r.retryStatus==="RETRY_ELIGIBLE_AT_FINISH").length:null,
   nearKickoffAtFinish:unresolved?unresolved.filter(r=>r.retryStatus==="NEAR_KICKOFF").length:null,

@@ -42,7 +42,8 @@ test("public health distinguishes selected, saved and actually published; never 
  assert.equal(finishOfficialPre(g,run,"failure","success",{records:[{id:"a"},{id:"b"}]}).status,"PRE_INCOMPLETE");
  assert.equal(finishOfficialPre(g,run,"success","success",{records:[{id:"a"}]}).status,"PUBLICATION_NOT_CONFIRMED");
  const final=finishOfficialPre(g,{...run,selected:2},"success","success",{records:[{id:"a"},{id:"b"}]});
- assert.equal(final.status,"PRE_SAVED");assert.equal(final.saved,2);assert.equal(final.published,2);assert.equal(final.deferred,2);
+ assert.equal(final.status,"PRE_PARTIAL_DEFERRED");assert.equal(final.saved,2);assert.equal(final.published,2);assert.equal(final.deferred,2);assert.equal(final.analysisCoveragePct,50);assert.equal(final.publicationCoveragePct,50);
+ assert.equal(finishOfficialPre(g,{...run,runnerDue:2,selected:2},"success","success",{records:[{id:"a"},{id:"b"}]}).status,"PRE_SAVED");
  assert.equal(finishOfficialPre(g,{...run,savedIds:[]},"success","success",{records:[]}).status,"PRE_INCOMPLETE");
  assert.equal(finishOfficialPre(g,{...run,savedIds:[],reason:"BRIDGE_VERSION_UNCONFIRMED"},"failure","success",{records:[]}).status,"BRIDGE_VERSION_UNCONFIRMED");
  assert.equal(Object.hasOwn(final,"savedIds"),false);
