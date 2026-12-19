@@ -35,3 +35,18 @@ test("no-feed path grades only already locked reserve, preserves primary windows
  assert.equal(result.state.fixtures[0].poissonEloV1,undefined);
  assert.equal(refreshModelResultsWithoutFeed(result.state,[final],done).changed,false);
 });
+
+test("no-feed evaluation grades prior unified lock, then quarantines schedule duplicates without altering saved locks",()=>{
+ const x={...structuredClone(f),unifiedFirstQuote:{version:"unified-research-v1",lockedAt:t,asOf:t,market,officialChanged:false}};
+ const s={fixtures:[x],unifiedStartedAt:{"축구":t},sportFocus:{version:1},updatedAt:t};
+ const doneState=refreshModelResultsWithoutFeed(s,[final],done);
+ assert.equal(doneState.stats.unified,1);assert.equal(doneState.state.fixtures[0].unifiedEvaluation.winner,"win");
+ assert.equal(s.fixtures[0].unifiedEvaluation,undefined);
+ const twin={...final,key:"other",startMs:f.startMs+15*M,finalProviderGameId:"998",independentIdentity:[]};
+ const q=refreshModelResultsWithoutFeed(doneState.state,[final,twin],done+M);
+ assert.equal(q.stats.quarantine,1);
+ assert.ok(q.state.fixtures[0].identityQuarantine);
+ assert.deepEqual(q.state.fixtures[0].unifiedFirstQuote,x.unifiedFirstQuote);
+ assert.deepEqual(q.state.fixtures[0].unifiedEvaluation,doneState.state.fixtures[0].unifiedEvaluation);
+ assert.ok(refreshModelResultsWithoutFeed(q.state,[final],done+2*M).state.fixtures[0].identityQuarantine);
+});

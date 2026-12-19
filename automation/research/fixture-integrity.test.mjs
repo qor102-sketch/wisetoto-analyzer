@@ -72,3 +72,20 @@ test("adjacent date queries are discovery only, live budget stays bounded",async
  await auditDirect(s,at,{fetchFn:f,maxGroups:4,live:true});assert.equal(calls.length,1);assert.ok(calls[0].includes("dates=20261114"));
  calls.length=0;await auditDirect(s,at,{fetchFn:f,maxGroups:4});assert.equal(calls.length,3);assert.ok(calls.some(x=>x.includes("20261116")));
 });
+
+test("same league/team near kickoff with distinct IDs or no ID is held without rewriting rows",()=>{
+ const a={...row,fixtureId:111}, b={...row,key:"b",fixtureId:222,startMs:t+15*60000};
+ const before=structuredClone([a,b]);
+ const audit=identityAudit([a,b],at);
+ assert.deepEqual([...audit.blocked].sort(),["a","b"]);
+ assert.equal(audit.summary.duplicateGroups,0);assert.equal(audit.summary.newScheduleQuarantinedRows,2);
+ assert.equal(audit.summary.scheduleVariantPairs,1);assert.deepEqual([a,b],before);
+ assert.equal(identityAudit([a,{...b,fixtureId:null}],at).blocked.size,2);
+ assert.equal(identityAudit([a,{...b,league:"프랑스 리그1"}],at).blocked.size,0);
+ assert.equal(identityAudit([a,{...b,home:b.away,away:b.home}],at).blocked.size,0);
+ assert.equal(identityAudit([a,{...b,startMs:t+121*60000}],at).blocked.size,0);
+ assert.equal(identityAudit([a,{...b,firstSeenAt:at+1}],at).blocked.size,0);
+ assert.equal(identityAudit([a,{...a}],at).summary.duplicateLedgerKeys,1);
+ const x=mergeProviderFinal({sportFocus:{version:1},records:[a,b]},"b",{ok:true,finalConfirmed:true,source:"ESPN",sourceEvidence:"ESPN_SCOREBOARD_FINAL",gameId:"999",result:{homeScore:2,awayScore:1}},at);
+ assert.equal(x.records[1].verdict,"PENDING");
+});

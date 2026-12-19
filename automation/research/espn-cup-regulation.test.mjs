@@ -41,3 +41,22 @@ test("overdue unaudited and explicit regulation pending are distinct from waitin
  assert.equal(finalVerificationStatus(r,now),"FINAL_AUDIT_NOT_ATTEMPTED");
  assert.equal(finalVerificationStatus({...r,checkReason:"ESPN_CUP_REGULATION_SCORE_UNCONFIRMED",lastResultCheckAt:now},now),"REGULATION_PROOF_PENDING");
 });
+
+test("French cup maps independently and rejects penalty winner without explicit regulation",async()=>{
+ const france={...r,league:"프랑스 FA컵",home:"OGC니스",away:"툴루즈"};
+ const identity={...i,scope:"축구:fra.coupe_de_france"};
+ france.independentIdentity=[identity];
+ assert.equal(espnLeague(france),"fra.coupe_de_france");
+ assert.equal(espnLeague({...france,league:"France FA Cup"}),"fra.coupe_de_france");
+ assert.equal(selectFinalAuditRows({records:[france]},now,24,{naverEnabled:false}).length,1);
+ const p=payload("STATUS_FINAL_PEN",[5,4],[[0,1],[1,0]]);
+ p.header.league.slug="fra.coupe_de_france";
+ p.header.competitions[0].competitors[0].team.displayName="Nice";
+ p.header.competitions[0].competitors[1].team.displayName="Toulouse";
+ assert.deepEqual(parseCupSummary(p,france,identity,now).result,{homeScore:1,awayScore:1});
+ const q=await lookupCupFinal(france,[france],now,{fetchFn:async url=>{assert.match(url,/fra\.coupe_de_france\/summary/);return {ok:true,json:async()=>p};}});
+ assert.equal(q.ok,true);
+ p.header.competitions[0].competitors[0].linescores=[];
+ assert.equal(parseCupSummary(p,france,identity,now).waitReason,"ESPN_CUP_REGULATION_SCORE_UNCONFIRMED");
+ p.header.league.slug="eng.fa";assert.equal(parseCupSummary(p,france,identity,now).waitReason,"ESPN_CUP_LEAGUE_MISMATCH");
+});

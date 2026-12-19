@@ -39,7 +39,43 @@ export function identityAudit(rows,at=Infinity){
  const duplicate=[...groups].filter(([,v])=>v.size>1),blocked=new Set(duplicate.flatMap(([,v])=>[...v]));
  // Conflicting IDs within the same provider scope also block the row.
  let conflict=0;for(const [key,p] of byRow){const g=new Map();for(const x of p){const k=x.provider+":"+x.scope,a=g.get(k)??new Set();a.add(x.id);g.set(k,a);}if([...g.values()].some(x=>x.size>1)){blocked.add(key);conflict++;}}
- return {byRow,blocked,summary:{rows:byRow.size,withSourceId:[...byRow.values()].filter(p=>p.length).length,withoutSourceId:[...byRow.values()].filter(p=>!p.length).length,duplicateGroups:duplicate.length,duplicateRows:new Set(duplicate.flatMap(([,v])=>[...v])).size,conflictingRows:conflict,quarantinedRows:blocked.size,uniqueLinkedRows:[...byRow].filter(([k,p])=>p.length&&!blocked.has(k)).length}};
+ // A changed source ID must not turn a near-identical schedule into a second match.
+ // Only same normalized league, exact teams/orientation, and <=2h are grouped.
+ // Preserve all rows; hold both until an independent schedule review resolves them.
+ const sourceBlocked=new Set(blocked),seenKeys=new Map(),pairs=new Map();
+ for(const r of rows.filter(scope)){
+  if(typeof r.key!=="string"||Number.isFinite(r.firstSeenAt)&&r.firstSeenAt>at)continue;
+  seenKeys.set(r.key,(seenKeys.get(r.key)??0)+1);
+  if(r.sport!=="축구"||!Number.isFinite(r.startMs))continue;
+  const league=norm(r.league),home=norm(r.home),away=norm(r.away);
+  if(!league||!home||!away||home===away||[home,away].some(x=>["미정","tbd","tba","unknown","tobedetermined"].includes(x)))continue;
+  const k=JSON.stringify([r.sport,league,home,away]),g=pairs.get(k)??[];
+  g.push(r);pairs.set(k,g);
+ }
+ const duplicateLedgerKeys=[...seenKeys].filter(([,n])=>n>1).map(([key])=>key);
+ const scheduleVariants=[],scheduleRows=new Set(duplicateLedgerKeys);
+ for(const g of pairs.values()){
+  g.sort((a,b)=>a.startMs-b.startMs);
+  for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length&&g[j].startMs-g[i].startMs<=2*H;j++){
+   if(g[i].key===g[j].key)continue;
+   scheduleVariants.push({keys:[g[i].key,g[j].key],deltaMinutes:(g[j].startMs-g[i].startMs)/60000});
+   scheduleRows.add(g[i].key);scheduleRows.add(g[j].key);
+  }
+ }
+ for(const k of scheduleRows)blocked.add(k);
+ return {byRow,blocked,scheduleVariants,duplicateLedgerKeys,summary:{rows:byRow.size,withSourceId:[...byRow.values()].filter(p=>p.length).length,withoutSourceId:[...byRow.values()].filter(p=>!p.length).length,duplicateGroups:duplicate.length,duplicateRows:new Set(duplicate.flatMap(([,v])=>[...v])).size,conflictingRows:conflict,duplicateLedgerKeys:duplicateLedgerKeys.length,scheduleVariantPairs:scheduleVariants.length,scheduleVariantRows:scheduleRows.size,newScheduleQuarantinedRows:[...scheduleRows].filter(k=>!sourceBlocked.has(k)).length,quarantinedRows:blocked.size,uniqueLinkedRows:[...byRow].filter(([k,p])=>p.length&&!blocked.has(k)).length}};
+}
+// A quarantined research fixture retains all captured odds, locks and truth.
+ // Never silently reinstate it if a duplicate later leaves the rolling ledger.
+export function markResearchIdentityQuarantine(fixtures,records,now){
+ const audit=identityAudit(records,now);let changed=0;
+ for(const f of fixtures){
+  const k=[f.sport,f.startMs,norm(f.home),norm(f.away)].join("|");
+  if(!f.identityQuarantine&&audit.blocked.has(k)){
+   f.identityQuarantine={version:"identity-quarantine-v1",observedAt:now,reason:"FIXTURE_IDENTITY_COLLISION"};changed++;
+  }
+ }
+ return changed;
 }
 export function normalizeDirect(payload,league){
  if(!payload||!Array.isArray(payload.events)||!Array.isArray(payload.leagues)||payload.leagues.length!==1||payload.leagues[0].slug!==league)throw Error("DIRECT_LEAGUE_UNCONFIRMED");

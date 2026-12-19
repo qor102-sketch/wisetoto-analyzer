@@ -32,7 +32,7 @@ test("risk coverage includes league cups, MLS playoffs and explicit Japanese 90-
  assert.equal(q.risk.CUP_REGULATION_REVIEW,3);assert.equal(q.risk.EXPLICIT_REGULATION_EVIDENCE,1);
 });
 test("throttle stops new requests, and deadline leaves eligible records unqueried",async()=>{
- const rows=Array.from({length:6},(_,j)=>({...r,key:"cup"+j,startMs:start+j*60000,independentIdentity:[{...i,id:String(401912251+j),sourceKickoffAt:start+j*60000}],finalProviderGameId:String(401912251+j)}));
+ const rows=Array.from({length:6},(_,j)=>({...r,key:"cup"+j,home:"Distinct home "+j,startMs:start+j*60000,independentIdentity:[{...i,id:String(401912251+j),sourceKickoffAt:start+j*60000}],finalProviderGameId:String(401912251+j)}));
  let calls=0;
  const q=await auditRegulation({records:rows},{},now,{fetchFn:async()=>{calls++;return {ok:false,status:429}},pauseMs:0});
  assert.equal(calls,4);assert.equal(q.haltReason,"SOURCE_THROTTLED_OR_DENIED");assert.equal(q.unqueriedEligible,2);
