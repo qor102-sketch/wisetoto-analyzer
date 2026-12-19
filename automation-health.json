@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T20:24:35.437Z",
+  "scannedAt": "2026-12-19T20:34:39.494Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,7 +17,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 1,
+  "awaitingPostmatch": 0,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -29,7 +29,7 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": true,
+    "browserNeeded": false,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17327863421,
-        "createdAt": "2026-12-19T20:15:51Z",
-        "workflowRunId": 50534521157,
+        "artifactId": 17329185389,
+        "createdAt": "2026-12-19T20:25:01Z",
+        "workflowRunId": 50535541539,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17327863421,
-            "createdAt": "2026-12-19T20:15:51Z",
+            "artifactId": 17329185389,
+            "createdAt": "2026-12-19T20:25:01Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 62,
             "missing": 0,
@@ -98,62 +98,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797711879965,
-    "eligible": 4,
-    "settled": 1,
-    "marketHit": 2,
-    "marketMiss": 2,
+    "at": 1797712484072,
+    "eligible": 3,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 3
     },
-    "matches": [
-      {
-        "id": "live:betman:포르튀나시타르트|스파르타로테르담|1797702300000|축구:1797702300000",
-        "home": "포르튀나 시타르트",
-        "away": "스파르타 로테르담",
-        "startMs": 1797702300000,
-        "score": [
-          1,
-          2
-        ],
-        "source": "ESPN",
-        "providerGameId": "401875508",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797711880180,
+    "at": 1797712484269,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -169,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797711899624,
+    "at": 1797712497328,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
