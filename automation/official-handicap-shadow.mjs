@@ -1,0 +1,156 @@
+// Separate, prekickoff-only football handicap challenger. No official pick,
+// market snapshot, decision, odds or result is changed. No auto-promotion.
+import fs from "node:fs/promises";
+import {pathToFileURL} from "node:url";
+import {getRecords,sportName} from "./logic.mjs";
+import {fixtureKey,SCHEMA} from "./research/collect-first.mjs";
+import {identityAudit,retainedIdentity,directLeague} from "./research/fixture-integrity.mjs";
+import {gradeOfficialSoccerPick} from "../WisetotoAnalyzer-LiveFree/src/lib/official-soccer-settlement.mjs";
+const V="official-handicap-three-way-v1",F=Number.isFinite,M=60000,D=86400000,S=["승","무","패"];
+const norm=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+const key=r=>fixtureKey({...r,gameDateMs:r.startMs??r.gameDateMs});
+const exact=r=>key(r)+"|"+norm(r.league);
+const sid=r=>JSON.stringify([r.recordId,r.marketKey]);
+const lineOf=p=>{const m=String(p?.market??"").match(/^H\s*([+-]?\d+)$/);return m&&Math.abs(Number(m[1]))>=1&&Math.abs(Number(m[1]))<=3?Number(m[1]):null;};
+function validMarket(p){
+ const line=lineOf(p),m=p?.marketSnapshot;
+ return line!==null&&S.includes(p.pick)&&typeof p.key==="string"&&p.key&&m?.type==="handicap"&&m.line!==null&&m.line!==""&&Number(m.line)===line&&!/전반|후반|half|5이닝/i.test([m.betName,m.betTypeName,m.displayName].join(" "))&&p.modelSnapshot?.market===p.market&&p.modelSnapshot?.pick===p.pick;
+}
+const outcome=(h,a,line)=>h+line>a?"승":h+line<a?"패":"무";
+const normalize=p=>{const z=S.reduce((n,s)=>n+p[s],0);return Object.fromEntries(S.map(s=>[s,p[s]/z]));};
+const top=p=>[...S].sort((a,b)=>p[b]-p[a]||S.indexOf(a)-S.indexOf(b))[0];
+const tie=p=>{const x=S.map(s=>p[s]).sort((a,b)=>b-a);return x[0]-x[1]<1e-9;};
+export function handicapGrid(h,a,line){
+ if(![h,a,line].every(F)||h<0||a<0||h>6||a>6||!Number.isInteger(line))return null;
+ const po=x=>{const p=[Math.exp(-Math.max(.05,x))];for(let i=1;i<=12;i++)p.push(p[i-1]*Math.max(.05,x)/i);return p;};
+ const hp=po(h),ap=po(a),p={"승":0,"무":0,"패":0};
+ for(let i=0;i<hp.length;i++)for(let j=0;j<ap.length;j++)p[outcome(i,j,line)]+=hp[i]*ap[j];
+ return normalize(p);
+}
+const scaleDraw=(p,f)=>normalize({...p,"무":p["무"]*f});
+const identity=s=>({"win":"승","home":"승","draw":"무","lose":"패","away":"패"})[String(s??"").toLowerCase()]??null;
+function quote(m,line){
+ if(m?.type!=="handicap"||m.line===null||m.line===""||Number(m.line)!==line||/전반|후반|half/i.test([m.betName,m.betTypeName,m.displayName].join(" "))||!Array.isArray(m.selections)||m.selections.length!==3)return null;
+ const odds={};
+ for(const x of m.selections){
+  const s=identity(x.side),label=String(x.label??"").trim(),o=Number(x.odds);
+  if(!s||label!==s||s in odds||!F(o)||o<=1.02||o>100)return null;
+  odds[s]=o;
+ }
+ const sum=S.reduce((n,s)=>n+1/odds[s],0);
+ if(sum<.99||sum>1.35)return null;
+ return {odds,market:normalize(Object.fromEntries(S.map(s=>[s,1/odds[s]])))};
+}
+const mix=(p,m,w)=>normalize(Object.fromEntries(S.map(s=>[s,w*p[s]+(1-w)*m[s]])));
+const validProb=p=>p&&S.every(s=>F(p[s])&&p[s]>=0&&p[s]<=1)&&Math.abs(S.reduce((n,s)=>n+p[s],0)-1)<1e-6;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function marketKey(m){const n=Number(m?.matchSeq??m?.gameSeq??m?.seq);return F(n)&&n>0?"seq:"+n:null;}
+const gridFor=(r,p)=>handicapGrid(r.footballPre?.expectedHome,r.footballPre?.expectedAway,lineOf(p));
+const coherent=(p,g)=>g&&F(p.modelSnapshot?.rawProbability)&&Math.abs(g[p.pick]*100-p.modelSnapshot.rawProbability)<=.11&&g[p.pick]>=Math.max(...Object.values(g))-.0011;
+// Append only genuinely new records accepted by the official PRE audit; use
+// precisely the Betman snapshot served to the browser, not a later quote.
+export function lockHandicapShadows(previous,accepted,feed,observedAt,now){
+ const old=previous??{version:V,locks:[]};
+ if(old.version!==V||!Array.isArray(old.locks)||new Set(old.locks.map(sid)).size!==old.locks.length)throw Error("HANDICAP_SHADOW_STATE_INVALID");
+ const report={newLocks:0,reasons:{}},reject=x=>report.reasons[x]=(report.reasons[x]??0)+1;
+ const ids=new Set(old.locks.map(sid)),added=[];
+ for(const r of accepted){
+  if(sportName(r.sport)!=="축구")continue;
+  if(![observedAt,now,r.capturedAt,r.startMs].every(F)||observedAt>r.capturedAt||now<r.capturedAt||now>=r.startMs||r.capturedAt-observedAt>15*M||r.verificationStatus!=="PENDING"||r.result!=null){reject("NOT_PREKICKOFF_OBSERVED");continue;}
+  const found=(feed?.games??[]).filter(g=>exact(g)===exact(r)&&key(g)===key(r));
+  if(found.length!==1){reject("FIXTURE_NOT_UNIQUE_EXACT");continue;}
+  const markets=r.marketResults??[];
+  for(const p of markets.filter(x=>lineOf(x)!==null)){
+   const id=JSON.stringify([r.id,p.key]);if(ids.has(id))continue;
+   if(!validMarket(p)||markets.filter(x=>x.key===p.key).length!==1||!/^seq:\d+$/.test(p.key)){reject("FROZEN_MARKET_INVALID");continue;}
+   const lm=lineOf(p),ms=found[0].markets.filter(m=>marketKey(m)===p.key),g=gridFor(r,p),q=ms.length===1?quote(ms[0],lm):null;
+   if(!q||!coherent(p,g)||p.odds!==q.odds[p.pick]||!F(p.marketProbability)||Math.abs(p.marketProbability-100*q.market[p.pick])>.11){reject("MODEL_OR_THREE_WAY_QUOTE_MISMATCH");continue;}
+   const w=p.modelSnapshot?.calibrationWeight;
+   if(!F(w)||w<.42||w>.70||!F(p.probability)||Math.abs(p.probability-100*mix(g,q.market,w)[p.pick])>.8){reject("ORIGINAL_CALIBRATION_MISMATCH");continue;}
+   const calibrated=mix(g,q.market,w),draw15=scaleDraw(calibrated,1.15);
+   const entry={version:V,recordId:r.id,marketKey:p.key,identity:exact(r),startMs:r.startMs,capturedAt:r.capturedAt,observedAt,lockedAt:now,line:lm,officialPick:p.pick,officialProbability:p.probability/100,weight:w,odds:q.odds,poisson:g,market:q.market,calibrated,draw15};
+   added.push(entry);ids.add(id);
+  }
+ }
+ report.newLocks=added.length;
+ return {state:added.length?{...old,locks:[...old.locks,...added]}:old,report};
+}
+const allowed={ESPN:["ESPN_SCOREBOARD_FINAL","ESPN_EXPLICIT_REGULATION_PERIODS_FINAL","ESPN_CUP_SUMMARY_REGULATION_FINAL","ESPN_ID_FIFA_OFFICIAL_ZERO_AFTER_120"],JLEAGUE:["JLEAGUE_OFFICIAL_J2_FULL_TIME","JLEAGUE_CUP_OFFICIAL_REGULATION_FINAL","JLEAGUE_CUP_EXPLICIT_REGULATION_FINAL","JLEAGUE_CUP_OFFICIAL_90MIN_FINAL"],KLEAGUE:["KLEAGUE_OFFICIAL_FE_Y_MATCH","KLEAGUE_PLAYOFF_REGULATION_CROSSCHECK"],API_FOOTBALL:["API_FOOTBALL_EXACT_FT"]};
+function independentResults(rows,ledger,now){
+ const active=ledger?.schema===SCHEMA?ledger.records:[],audit=identityAudit(active,now),owner=new Map(),rawBy=new Map();
+ for(const r of rows){const id=exact(r),v=rawBy.get(id)??[];v.push(r);rawBy.set(id,v);}
+ const claims=new Map();
+ const add=(scope,id,k)=>{if(!id)return;const q=scope+"|"+id,a=owner.get(q)??new Set();a.add(k);owner.set(q,a);};
+ for(const l of active)for(const p of retainedIdentity(l,now))if(p.provider!=="SPORTSAPI")add(p.provider+"|"+p.scope,p.id,exact(l));
+ for(const r of rows){
+  const p=r.independentFinal;
+  if(p?.source&&p.providerGameId)add(p.source+"|"+(p.source==="ESPN"?"축구:"+directLeague(r):"축구:"+norm(r.league)),String(p.providerGameId),exact(r));
+ }
+ for(const r of rows){
+  const h=r.result?.homeScore,a=r.result?.awayScore;
+  if(r.sport!=="축구"||r.verificationStatus!=="VERIFIED"||!F(r.capturedAt)||r.capturedAt<=0||r.capturedAt>=r.startMs||!F(r.verifiedAt)||r.verifiedAt<=r.startMs||r.verifiedAt>now||![h,a].every(x=>Number.isInteger(x)&&x>=0&&x<=30)||rawBy.get(exact(r))?.length!==1)continue;
+  const l=active.filter(x=>exact(x)===exact(r)),p=r.independentFinal;
+  if(l.length===1){
+   const x=l[0];
+   if(audit.blocked.has(x.key)||x.identityQuarantine||x.key!==key(r)||x.verdict!=="VERIFIED"||!F(x.verifiedAt)||x.verifiedAt<=r.startMs||x.verifiedAt>now||!allowed[x.resultSource]?.includes(x.finalEvidence)||x.final?.homeScore!==h||x.final?.awayScore!==a)continue;
+   const id=retainedIdentity(x,now).find(y=>y.provider===x.resultSource&&y.id===String(x.finalProviderGameId));
+   if(!id||owner.get(id.provider+"|"+id.scope+"|"+id.id)?.size!==1)continue;
+   claims.set(r.id,{h,a,verifiedAt:Math.max(x.verifiedAt,r.verifiedAt)});
+  }else if(l.length===0&&p?.origin==="HISTORICAL_RESULT_ONLY"&&p.source==="ESPN"&&p.evidence==="ESPN_SCOREBOARD_FINAL"&&p.ledgerKey===key(r)&&directLeague(r)&&/^\d+$/.test(String(p.providerGameId))&&F(p.verifiedAt)&&p.verifiedAt>r.startMs&&p.verifiedAt<=r.verifiedAt&&owner.get("ESPN|축구:"+directLeague(r)+"|"+p.providerGameId)?.size===1){
+   claims.set(r.id,{h,a,verifiedAt:r.verifiedAt});
+  }
+ }
+ return claims;
+}
+const summary=(g,k)=>{
+ const hit=g.filter(r=>r[k]===r.actual).length;
+ return {n:g.length,hit,miss:g.length-hit,accuracy:g.length?hit/g.length:null};
+};
+const metrics=(g,k)=>{
+ const a=summary(g,k+"Pick");
+ if(!g.length)return {...a,brier:null,logLoss:null};
+ return {...a,brier:g.reduce((n,r)=>n+S.reduce((z,s)=>z+(r[k][s]-(r.actual===s?1:0))**2,0),0)/g.length,logLoss:g.reduce((n,r)=>n-Math.log(Math.max(1e-12,r[k][r.actual])),0)/g.length};
+};
+export function handicapReview(state,ledger,now){
+ const rows=getRecords(state),truth=independentResults(rows,ledger,now),historical=[],byId=new Map(rows.map(r=>[r.id,r])),excluded={};
+ const skip=x=>excluded[x]=(excluded[x]??0)+1;
+ for(const r of rows){
+  const y=truth.get(r.id);if(!y)continue;
+  for(const p of (r.marketResults??[]).filter(x=>lineOf(x)!==null)){
+   if(!validMarket(p)||(r.marketResults??[]).filter(x=>x.key===p.key).length!==1){skip("INVALID_MARKET");continue;}
+   const grade=gradeOfficialSoccerPick(p,{homeScore:y.h,awayScore:y.a});
+   if(!grade||grade.resultStatus!==p.resultStatus){skip("FROZEN_GRADE_CONFLICT");continue;}
+   const line=lineOf(p),g=gridFor(r,p);
+   // No historical three-way odds: purely diagnostic, never actual shadow.
+   historical.push({recordId:r.id,line,actual:grade.actualLabel,official:p.pick,margin:y.h-y.a,drawBoundary:grade.actualLabel==="무",...coherent(p,g)?{poisson:top(g),draw15:top(scaleDraw(g,1.15)),draw30:top(scaleDraw(g,1.30))}:{}});
+  }
+ }
+ const locks=state.meta?.officialHandicapShadow?.locks??[],shadow=[],pending=[];
+ const seen=new Set();
+ for(const l of locks){
+  if(seen.has(sid(l))){skip("DUPLICATE_SHADOW_LOCK");continue;}seen.add(sid(l));
+  const r=byId.get(l.recordId),p=r?.marketResults?.find(x=>x.key===l.marketKey),y=truth.get(l.recordId);
+  if(l.version!==V||!r||!p||!validMarket(p)||l.identity!==exact(r)||l.startMs!==r.startMs||l.capturedAt!==r.capturedAt||![l.observedAt,l.lockedAt].every(F)||l.observedAt>l.capturedAt||l.lockedAt<l.capturedAt||l.lockedAt>=l.startMs||l.lockedAt>now||l.line!==lineOf(p)||l.officialPick!==p.pick||l.officialProbability!==p.probability/100||!["poisson","market","calibrated","draw15"].every(k=>validProb(l[k]))||!same(l.poisson,gridFor(r,p))||!same(l.calibrated,mix(l.poisson,l.market,l.weight))||!same(l.draw15,scaleDraw(l.calibrated,1.15))){skip("SHADOW_LOCK_INTEGRITY");continue;}
+  if(!y){pending.push(l);continue;}
+  const grade=gradeOfficialSoccerPick(p,{homeScore:y.h,awayScore:y.a});
+  if(!grade||grade.resultStatus!==p.resultStatus){skip("SHADOW_GRADE_CONFLICT");continue;}
+  shadow.push({...l,actual:grade.actualLabel,poissonPick:top(l.poisson),calibratedPick:top(l.calibrated),draw15Pick:top(l.draw15)});
+ }
+ // Multiple lines on one fixture cannot artificially inflate promotion sample.
+ // Use first stable market key per fixture as a prespecified paired evaluation.
+ const unique=[...new Map([...shadow].sort((a,b)=>a.marketKey.localeCompare(b.marketKey)).reverse().map(r=>[r.recordId,r])).values()];
+ const hist=historical.filter(r=>r.poisson),days=unique.length?Math.floor((Math.max(...unique.map(r=>r.startMs))-Math.min(...unique.map(r=>r.startMs)))/D):0;
+ const base=summary(unique,"officialPick"),poisson=metrics(unique,"poisson"),calibrated=metrics(unique,"calibrated"),draw15=metrics(unique,"draw15");
+ const promotionReady=unique.length>=80&&days>=28&&calibrated.accuracy-base.accuracy>=.03&&calibrated.brier<=poisson.brier&&calibrated.logLoss<=poisson.logLoss;
+ return {version:V,at:now,officialChanged:false,autoPromote:false,
+  historical:{...summary(historical,"official"),fixtures:new Set(historical.map(r=>r.recordId)).size,actualHandicapDraw:historical.filter(r=>r.drawBoundary).length,missOnHandicapDraw:historical.filter(r=>r.drawBoundary&&r.official!=="무").length,oneGoalMargin:historical.filter(r=>Math.abs(r.margin)===1).length,coherentPoisson:hist.length,diagnosticOnly:true,scoreOnly:{official:summary(hist,"official"),poisson:summary(hist,"poisson"),draw15:summary(hist,"draw15"),draw30:summary(hist,"draw30")},byLine:Object.fromEntries([...new Set(historical.map(r=>r.line))].map(line=>[line,summary(historical.filter(r=>r.line===line),"official")]))},
+  prospective:{locks:locks.length,pending:pending.length,verifiedMarkets:shadow.length,verifiedFixtures:unique.length,spanDays:days,base,poisson,calibrated,draw15,changedSelection:unique.filter(r=>r.officialPick!==r.calibratedPick).length,requiredFixtures:80,requiredDays:28,manualReviewReady:promotionReady,status:promotionReady?"MANUAL_REVIEW_ONLY":"HOLD_OFFICIAL_MODEL"},excluded};
+}
+async function run(){
+ const root=process.env.WISETOTO_STATE_ROOT??"automation-state",read=name=>fs.readFile(root+"/"+name,"utf8").then(JSON.parse);
+ const [state,ledger]=await Promise.all([read("state.json"),read("collect-first-state.json")]);
+ const out=handicapReview(state,ledger,Date.now());
+ if(!process.argv.includes("--audit-only"))await fs.writeFile(root+"/official-handicap-review.json",JSON.stringify(out,null,2)+"\n");
+ console.log("OFFICIAL_HANDICAP_REVIEW "+JSON.stringify(out));
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run();
