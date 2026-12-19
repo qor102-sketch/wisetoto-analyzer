@@ -1,0 +1,49 @@
+name: Schedule identity and French cup regulation audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: schedule-identity-regulation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    if: github.head_ref == 'research/schedule-identity-regulation-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Full regression
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore immutable reporting snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="8f8c4737ee6e1b6f53b4fb0120520bb47d3c5299"
+          for f in collect-first research; do
+            gh api "/repos/$GITHUB_REPOSITORY/contents/$f-state.json.gz?ref=$ref" --jq '.content' | base64 -d | gzip -dc > "/tmp/$f.json"
+          done
+          echo "STATE_REF=$ref" >> "$GITHUB_ENV"
+      - name: Read-only replay
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {auditScheduleIdentity} from './automation/research/schedule-identity-regulation-audit.mjs';
+          const l=JSON.parse(readFileSync('/tmp/collect-first.json')),r=JSON.parse(readFileSync('/tmp/research.json'));
+          if(l.schema!=='wisetoto-collect-first-v1'||r.schema!=='wisetoto-market-evidence-v1')throw Error('SCHEMA');
+          const result={stateRef:process.env.STATE_REF,...await auditScheduleIdentity(l,r,Date.now())};
+          writeFileSync('/tmp/schedule-identity-regulation-audit.json',JSON.stringify(result,null,2));
+          console.log('SCHEDULE_IDENTITY_AUDIT '+JSON.stringify(result));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schedule-identity-regulation-audit
+          path: /tmp/schedule-identity-regulation-audit.json
+          retention-days: 7

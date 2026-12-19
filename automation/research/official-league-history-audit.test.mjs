@@ -34,7 +34,7 @@ test("pending J2 time shift diagnoses official kickoff but refuses retrospective
 test("source identity collision blocks pending candidate and preserves prior verified match",async()=>{
  const r=j("j"),p=j("pending",{startMs:T+5*M,verdict:"PENDING",final:null,verifiedAt:null,resultSource:null,finalProviderGameId:null});
  const q=await auditOfficialLeagueHistory({records:[r,p]},{fixtures:[]},N,{fetchFn,pauseMs:0});
- assert.deepEqual(q.summary,{MATCH:1});assert.equal(q.pending[0].status,"SOURCE_ID_COLLISION");assert.deepEqual(q.pending[0].otherOwners,["j"]);assert.equal(q.requests.JLEAGUE,1);
+ assert.deepEqual(q.summary,{LEDGER_IDENTITY_CONFLICT:1});assert.equal(q.pending[0].status,"LEDGER_IDENTITY_CONFLICT");assert.equal(q.requests.JLEAGUE,0);assert.equal(r.verdict,"VERIFIED");assert.deepEqual(r.final,{homeScore:1,awayScore:0});
 });
 test("provider 429 halts only its new requests; other league is still independently checked",async()=>{
  const q=await auditOfficialLeagueHistory({records:[j("j"),j("j2",{startMs:T+24*3600000,finalProviderGameId:"2026/110407"}),k("k")]},{fixtures:[]},N+48*3600000,{pauseMs:0,fetchFn:async(url)=>url.includes("jleague.jp")?{ok:false,status:429}:{ok:true,status:200,json:async()=>payload()}});

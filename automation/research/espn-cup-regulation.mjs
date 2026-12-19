@@ -1,8 +1,8 @@
-// Two supported cups: direct, retained independent ESPN ID and explicit regulation proof.
+// Supported cups: direct, retained independent ESPN ID and explicit regulation proof.
 import {espnLeague} from "./espn-fast-final.mjs";
 import {identityAudit,retainedIdentity,same} from "./fixture-integrity.mjs";
 const M=60000,F=Number.isFinite;
-const cups=new Set(["ita.coppa_italia","fifa.intercontinental_cup"]);
+const cups=new Set(["ita.coppa_italia","fifa.intercontinental_cup","fra.coupe_de_france"]);
 export const isRegulationCup=r=>r?.sport==="축구"&&cups.has(espnLeague(r));
 const fail=(waitReason,attempted=true)=>({ok:false,waitReason,attempted});
 const numeric=x=>typeof x==="number"&&Number.isInteger(x)&&x>=0&&x<=30?x:typeof x==="string"&&/^\d{1,2}$/.test(x)&&Number(x)<=30?Number(x):null;
@@ -50,3 +50,4 @@ export async function lookupCupFinal(r,rows,now=Date.now(),{fetchFn=fetch}={}){
   return parseCupSummary(await res.json(),r,identities[0],now);
  }catch(e){return fail("ESPN_CUP_SUMMARY_UNAVAILABLE");}
 }
+

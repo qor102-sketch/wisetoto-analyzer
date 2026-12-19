@@ -296,3 +296,16 @@ test("V5 integrated activation uses actual fresh observation time and retains le
  const repeat=ingestEvidence(first.state,feed([g]),now+MIN);
  assert.equal(repeat.stats.specificLocked,0);assert.equal(JSON.stringify(repeat.state.fixtures[0].specificV5),saved);
 });
+
+test("schedule collision retains raw quotes, hides public TOP1 and blocks new locks and truth",()=>{
+ const now=T, g={...betman("soccer",T+180*MIN),home:"HOME",away:"AWAY"}, g2={...g,gameDateMs:g.gameDateMs+15*MIN};
+ const rows=[g,g2].map((v,j)=>({key:fixtureId(v),sport:"축구",league:v.league,home:v.home,away:v.away,startMs:v.gameDateMs,firstSeenAt:T,fixtureId:100+j,verdict:"PENDING"}));
+ const s={...init,sportFocus:{version:1,sports:["축구","야구"]}};
+ const x=ingestEvidence(s,feed([g,g2]),now,[],now,rows);
+ assert.equal(x.stats.identityQuarantineChanged,2);assert.equal(x.stats.unifiedLocked,0);
+ assert.ok(x.state.fixtures.every(f=>f.snapshots.length===1&&f.identityQuarantine&&!f.unifiedFirstQuote));
+ const pub=publicEvidence(x.state,now);
+ assert.equal(pub.counts.identityQuarantined,2);assert.ok(pub.records.every(r=>r.stage==="HOLD"&&r.top1===null));
+ const y=ingestEvidence(x.state,feed([g]),now+MIN,[],now+MIN,[]);
+ assert.equal(y.stats.identityQuarantineChanged,0);assert.ok(y.state.fixtures.every(f=>f.identityQuarantine));
+});

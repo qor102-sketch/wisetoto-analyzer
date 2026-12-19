@@ -4,9 +4,9 @@ import {loadCompetitionArchive} from "./competition-cc0.mjs";
 import {recentHistory,resolvePoisson,finalProof,poissonReport,evaluatePoisson} from "./poisson120-prospective.mjs";
 import {eloReport,evaluateElo} from "./poisson-elo-prospective.mjs";
 import {predict} from "./goal-distribution-research.mjs";
-import {selectLock} from "./unified-lock.mjs";
+import {selectLock,unifiedEvaluation,unifiedReport} from "./unified-lock.mjs";
 import {fixtureKey} from "./collect-first.mjs";
-import {identityAudit} from "./fixture-integrity.mjs";
+import {identityAudit,markResearchIdentityQuarantine} from "./fixture-integrity.mjs";
 import {validProb,metric,blend} from "./competition-strength.mjs";
 import {createHash} from "node:crypto";
 const M=60000,D=86400000,F=Number.isFinite,V="model-long-lead-reserve-v1",S=["win","draw","lose"];
@@ -105,9 +105,11 @@ export function auditModelGaps(state,records,now){
 export function refreshModelResultsWithoutFeed(state,records,now){
  if(state.sportFocus?.version!==1||!F(now))return {state,changed:false,stats:{}};
  const fixtures=structuredClone(state.fixtures??[]),next={...state,fixtures};
- const poisson=evaluatePoisson(fixtures,records,now),elo=evaluateElo(fixtures,records,now),reserve=evaluateModelReserve(fixtures,records,now),draw=evaluateMarketDraw(fixtures,records,now);
- const deadlines=(s,t)=>[poissonReport(s,t).deadline??null,eloReport(s,t).deadline??null,modelReserveReport(s,t).deadline??null,marketDrawReport(s,t).primary?.deadline??null,marketDrawReport(s,t).reserve?.deadline??null,marketDrawReport(s,t).status];
+ const quarantine=markResearchIdentityQuarantine(fixtures,records,now),eligible=fixtures.filter(f=>!f.identityQuarantine);
+ const unified=unifiedEvaluation(eligible,records,now),poisson=evaluatePoisson(eligible,records,now),elo=evaluateElo(eligible,records,now),reserve=evaluateModelReserve(eligible,records,now),draw=evaluateMarketDraw(eligible,records,now);
+ const deadlines=(s,t)=>[unifiedReport(s,t).bySport,poissonReport(s,t).deadline??null,eloReport(s,t).deadline??null,modelReserveReport(s,t).deadline??null,marketDrawReport(s,t).primary?.deadline??null,marketDrawReport(s,t).reserve?.deadline??null,marketDrawReport(s,t).status];
  const deadlineChanged=JSON.stringify(deadlines(next,now))!==JSON.stringify(deadlines(state,state.updatedAt??now));
- const changed=!!(poisson||elo||reserve||draw||deadlineChanged);
- return {state:changed?{...next,updatedAt:now}:state,changed,stats:{poisson,elo,reserve,draw,deadlineChanged}};
+ const changed=!!(quarantine||unified||poisson||elo||reserve||draw||deadlineChanged);
+ return {state:changed?{...next,updatedAt:now}:state,changed,stats:{quarantine,unified,poisson,elo,reserve,draw,deadlineChanged}};
 }
+

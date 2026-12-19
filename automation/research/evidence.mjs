@@ -1,3 +1,4 @@
+import {markResearchIdentityQuarantine} from "./fixture-integrity.mjs";
 import {lockMarketDraw,evaluateMarketDraw,marketDrawReport} from "./market-draw-prospective.mjs";
 import {captureFirstQuote,unifiedEvaluation,unifiedReport} from "./unified-lock.mjs";
 import {lockModelReserve,evaluateModelReserve,modelReserveReport} from "./model-lock-reserve.mjs";
@@ -159,6 +160,8 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
    }
    f.lastSeenAt=observedAt;
  }
+ const identityQuarantineChanged=state.sportFocus?.version===1?markResearchIdentityQuarantine([...byId.values()],collectionRecords,now):0;
+ for(const f of byId.values())if(f.identityQuarantine)currentMarkets.delete(f.id);
  const records=withoutNba(verifiedRecords);
  for(const record of records){
    if(record?.verificationStatus!=="VERIFIED"||!Number.isFinite(Number(record?.verifiedAt))||
@@ -167,7 +170,7 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
      Number(record.capturedAt)>=Number(record.startMs))continue;
    const id=fixtureId({sport:record.sport,home:record.home,away:record.away,gameDateMs:record.startMs});
    const f=byId.get(id);
-   if(!f||f.truth||Number(record.verifiedAt)<f.startMs)continue;
+   if(!f||f.identityQuarantine||f.truth||Number(record.verifiedAt)<f.startMs)continue;
    const winner=resultSide(f,record);
    if(!winner||(winner==="draw"&&f.sport!=="축구"))continue;
    const frozen=f.frozenCandidate;
@@ -178,8 +181,9 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
  }
  // Never silently evict older study fixtures. The workflow archives them
  // durably, before the rolling research file is compacted.
- let fixtures=[...byId.values()].filter(f=>f.startMs<now+7*DAY)
+ const allFixtures=[...byId.values()].filter(f=>f.startMs<now+7*DAY)
    .sort((a,b)=>b.startMs-a.startMs||a.id.localeCompare(b.id));
+ const fixtures=allFixtures.filter(f=>!f.identityQuarantine);
  for(const f of fixtures){
    if(!f.frozenCandidate&&f.startMs<=now){
      // No after-kickoff selection, including after a missed runner scan.
@@ -245,22 +249,24 @@ export function ingestEvidence(state,feed,now,verifiedRecords=[],observedAt=now,
  const drawChanged=state.sportFocus?.version===1?evaluateMarketDraw(fixtures,collectionRecords,now):0;
  const deadlines=(s,t)=>{const p=marketDrawReport(s,t);return [p.primary?.deadline??null,p.reserve?.deadline??null,p.status];};
  const drawDeadlineChanged=JSON.stringify(deadlines({...state,fixtures,marketDrawStartedAt:draw.activation},now))!==JSON.stringify(deadlines(state,state.updatedAt??now));
- const stats={marketDrawLocked:draw.locked,drawChanged,drawDeadlineChanged,modelReserveLocked:modelReserve.locked,modelReserveChanged,modelReserveDeadlineChanged,eloLocked:elo.locked,eloChanged,eloDeadlineChanged,poissonLocked:poisson.locked,poissonChanged,poissonDeadlineChanged,unifiedLocked:first.locked,unifiedChanged,unifiedDeadlineChanged,competitionEvaluationChanged,compDeadlineChanged,competitionLocked:comp.locked,competitionActivated:comp.activated,reserveDeadlineChanged,reserveLocked:reserve.locked,reserveActivated:reserve.activated,prospectiveLocked:prospective.locked,prospectiveActivated:prospective.activated,prospectiveDeadlineChanged,specificActivated,specificLocked,specificDeadlineChanged,total:fixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
+ const stats={identityQuarantineChanged,identityQuarantined:allFixtures.length-fixtures.length,marketDrawLocked:draw.locked,drawChanged,drawDeadlineChanged,modelReserveLocked:modelReserve.locked,modelReserveChanged,modelReserveDeadlineChanged,eloLocked:elo.locked,eloChanged,eloDeadlineChanged,poissonLocked:poisson.locked,poissonChanged,poissonDeadlineChanged,unifiedLocked:first.locked,unifiedChanged,unifiedDeadlineChanged,competitionEvaluationChanged,compDeadlineChanged,competitionLocked:comp.locked,competitionActivated:comp.activated,reserveDeadlineChanged,reserveLocked:reserve.locked,reserveActivated:reserve.activated,prospectiveLocked:prospective.locked,prospectiveActivated:prospective.activated,prospectiveDeadlineChanged,specificActivated,specificLocked,specificDeadlineChanged,total:allFixtures.length,captured,settled,examined,shadowLocked,sportShadowLocked,coverageV4Activated,coverageV4Locked,earlyShadowLocked,advancedActivated,advancedLocked,resilienceActivated,resilienceLocked,resilienceAuditChanged,precisionActivated,precisionLocked:precisionResult.locked,precisionObserved:precisionResult.observed,precisionDeadlineChanged,with2Snapshots:fixtures.filter(f=>f.snapshots.length>=2).length,
    observed:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.top1).length,
    researchTop1:fixtures.filter(f=>f.startMs>now&&f.lastEvidence?.stage==="RESEARCH_TOP1").length,
    verified:fixtures.filter(f=>f.truth&&!f.truth.untrained).length,
    pilotMilestone:startedAt!==null&&(!priorPilot||priorPilot.lastReportedWeek!==milestone)};
- return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt,specificStartedAt,prospectiveV6StartedAt:prospective.activation,reserveV1StartedAt:reserve.activation,competitionV1StartedAt:comp.activation,unifiedStartedAt:first.activation,poisson120StartedAt:poisson.activation,poissonEloStartedAt:elo.activation,modelLongLeadStartedAt:modelReserve.activation,marketDrawStartedAt:draw.activation},stats};
+ return {state:{...state,schema:SCHEMA,updatedAt:now,fixtures:allFixtures,pilot,coverageV4StartedAt,advancedStartedAt,resilienceStartedAt,resilienceBasketball,precisionStartedAt,specificStartedAt,prospectiveV6StartedAt:prospective.activation,reserveV1StartedAt:reserve.activation,competitionV1StartedAt:comp.activation,unifiedStartedAt:first.activation,poisson120StartedAt:poisson.activation,poissonEloStartedAt:elo.activation,modelLongLeadStartedAt:modelReserve.activation,marketDrawStartedAt:draw.activation},stats};
 }
 export function publicEvidence(state,now=Date.now()){
- const upcoming=withoutNba(state?.fixtures).filter(f=>f.startMs>now&&f.startMs<now+7*DAY)
+ const all=state?.fixtures??[];
+ state={...state,fixtures:all.filter(f=>!f.identityQuarantine)};
+ const upcoming=withoutNba(all).filter(f=>f.startMs>now&&f.startMs<now+7*DAY)
    .sort((a,b)=>a.startMs-b.startMs);
  const rows=upcoming.slice(0,150).map(f=>({
      id:f.id,sport:f.sport,league:f.league,home:f.home,away:f.away,
      startMs:f.startMs,firstSeenAt:f.firstSeenAt,lastSeenAt:f.lastSeenAt,
-     observations:f.snapshots.length,stage:f.lastEvidence?.stage??"COLLECTING",
-     reason:f.lastEvidence?.reason??"첫 수집 대기",top1:f.lastEvidence?.top1??null,
-     calibration:f.lastEvidence?.calibration??null
+     observations:f.snapshots.length,stage:f.identityQuarantine?"HOLD":f.lastEvidence?.stage??"COLLECTING",
+     reason:f.identityQuarantine?"경기 식별 충돌: 독립 확인 필요":f.lastEvidence?.reason??"첫 수집 대기",top1:f.identityQuarantine?null:f.lastEvidence?.top1??null,
+     calibration:f.identityQuarantine?null:f.lastEvidence?.calibration??null
    }));
  return {schema:"wisetoto-public-evidence-v1",generatedAt:new Date(now).toISOString(),
    disclaimer:"4주 연구 그림자 TOP1과 기존 frozen PRE 및 공식 TOP1은 별개. 소표본 성과는 수익 보장이 아님.",
@@ -282,8 +288,8 @@ export function publicEvidence(state,now=Date.now()){
     poissonEloAccuracy:eloReport(state,now),
     modelLongLeadAccuracy:modelReserveReport(state,now),
     marketDrawAccuracy:marketDrawReport(state,now),
-   counts:{future:upcoming.length,observed:upcoming.filter(r=>r.lastEvidence?.top1).length,
-     researchTop1:upcoming.filter(r=>r.lastEvidence?.stage==="RESEARCH_TOP1").length,
-     insufficient:upcoming.filter(r=>r.lastEvidence?.stage!=="RESEARCH_TOP1").length},records:rows};
+   counts:{identityQuarantined:all.filter(r=>r.identityQuarantine).length,future:upcoming.length,observed:upcoming.filter(r=>!r.identityQuarantine&&r.lastEvidence?.top1).length,
+     researchTop1:upcoming.filter(r=>!r.identityQuarantine&&r.lastEvidence?.stage==="RESEARCH_TOP1").length,
+     insufficient:upcoming.filter(r=>r.identityQuarantine||r.lastEvidence?.stage!=="RESEARCH_TOP1").length},records:rows};
 }
 

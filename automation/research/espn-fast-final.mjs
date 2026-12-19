@@ -302,6 +302,7 @@ export function espnLeague(fixture){
  if(/^(fifa인터컨티넨탈컵|fifaintercontinentalcup|인터컨티넨탈컵)$/.test(l))return "fifa.intercontinental_cup";
  if(/세리에b|serieb|이탈리아2부리그/.test(l))return "ita.2";
  if(/세리에a|세리에아|seriea/.test(l))return "ita.1";
+ if(/^(프랑스fa컵|프랑스컵|쿠프드프랑스|coupedefrance|francefacup|frenchcup)$/.test(l))return "fra.coupe_de_france";
  if(/잉글랜드fa컵|잉글랜드에프에이컵|facup/.test(l))return "eng.fa";
  if(/잉글랜드리그1|잉글랜드3부|eflleagueone/.test(l))return "eng.3";
  if(/잉글랜드리그컵|카라바오컵|eflcup/.test(l))return "eng.league_cup";
