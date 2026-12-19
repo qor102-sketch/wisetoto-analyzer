@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T07:29:11.874Z",
+  "scannedAt": "2026-12-19T07:39:24.439Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -22,8 +22,8 @@
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
-    "verified": 906,
-    "rawVerified": 909,
+    "verified": 908,
+    "rawVerified": 911,
     "excludedFromSample": 3,
     "required": 40,
     "sampleReady": true,
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17298157096,
-        "createdAt": "2026-12-19T07:20:24Z",
-        "workflowRunId": 50459079517,
+        "artifactId": 17298652240,
+        "createdAt": "2026-12-19T07:30:27Z",
+        "workflowRunId": 50459977321,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17298157096,
-            "createdAt": "2026-12-19T07:20:24Z",
+            "artifactId": 17298652240,
+            "createdAt": "2026-12-19T07:30:27Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 31,
             "missing": 0,
