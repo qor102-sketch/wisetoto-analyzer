@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T09:29:29.423Z",
+  "scannedAt": "2026-12-19T09:39:28.981Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 6,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 6,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -22,8 +22,8 @@
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
-    "verified": 913,
-    "rawVerified": 916,
+    "verified": 915,
+    "rawVerified": 918,
     "excludedFromSample": 3,
     "required": 40,
     "sampleReady": true,
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17303006003,
-        "createdAt": "2026-12-19T09:20:57Z",
-        "workflowRunId": 50469986349,
+        "artifactId": 17303370411,
+        "createdAt": "2026-12-19T09:30:47Z",
+        "workflowRunId": 50470899826,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17303006003,
-            "createdAt": "2026-12-19T09:20:57Z",
+            "artifactId": 17303370411,
+            "createdAt": "2026-12-19T09:30:47Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 31,
             "missing": 0,
@@ -64,15 +64,43 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_SAVED",
+    "preflightDue": 6,
+    "runnerDue": 6,
+    "selected": 3,
+    "saved": 3,
+    "published": 3,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 3,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 3,
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 109145,
+      "idleMs": 3601,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 63215,
+          "processed": 0,
+          "saved": 1
+        },
+        {
+          "atMs": 81343,
+          "processed": 1,
+          "saved": 2
+        },
+        {
+          "atMs": 105544,
+          "processed": 2,
+          "saved": 3
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   }
 }
