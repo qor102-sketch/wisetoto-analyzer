@@ -1,12 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {TRACKER_KEY,APPEND_KEY,STATE_FILE,getRecords,dueGames,dueVerifications,preserveFrozenRecords,auditChanges,sportCounts} from "./logic.mjs";
-import {liveFeed,loadFeed,saveFeed,validFeed} from "./feed.mjs";
+import {liveFeed,loadFeed,saveFeed,validFeed,FEED_PATH} from "./feed.mjs";
 import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
 import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
 import {auditSelectedLocks} from "./official-pre-audit.mjs";
 import {createPreWatchdog,preBatchBudget,unresolvedPreFixtures} from "./pre-watchdog.mjs";
 import {prepareOfficialForm} from "./official-form.mjs";
+import {lockHandicapShadows} from "./official-handicap-shadow.mjs";
 
 const base=(process.env.WISETOTO_URL||"https://wisetoto-analyzer.vercel.app").replace(/\/+$/,"");
 await fs.mkdir(path.dirname(STATE_FILE),{recursive:true});
@@ -20,7 +21,7 @@ const previous=getRecords(old);
 const now=Date.now();
 async function atomicJSON(file,value){await fs.writeFile(file+".tmp",JSON.stringify(value,null,2)+"\n");await fs.rename(file+".tmp",file);}
 const verifyOnly=process.argv.includes("--verify-only");
-let due=[],feedCounts={},sourceError=null,feedPayload=null,feedOrigin="none";
+let due=[],feedCounts={},sourceError=null,feedPayload=null,feedOrigin="none",feedObservedAt=null;
 if(!verifyOnly)try {
   // The preflight and browser MUST share the same verified offers. A second
   // upstream request is both unreliable and can silently lose valid fixtures.
@@ -33,6 +34,9 @@ if(!verifyOnly)try {
     await saveFeed({...fetched,payload:feedPayload});
   }
   feedPayload=focusFeed(feedPayload);
+  // Independent challenger uses exactly the saved offer supplied to Chromium.
+  const saved=await fs.readFile(FEED_PATH,"utf8").then(JSON.parse).catch(()=>null);
+  if(saved&&JSON.stringify(focusFeed(saved.payload))===JSON.stringify(feedPayload))feedObservedAt=saved.fetchedAt;
   feedCounts=sportCounts(feedPayload.games);
   due=dueGames(feedPayload.games,previous,now);
 } catch(e){sourceError=String(e); console.error("SOURCE_ERROR: "+sourceError);}
@@ -56,6 +60,14 @@ if(process.argv.includes("--preflight")){
   const browserRows=[...previous].sort((a,b)=>Number(b.startMs>=now||dueVerifications([b],now).length>0)-Number(a.startMs>=now||dueVerifications([a],now).length>0)||Number(b.capturedAt)-Number(a.capturedAt)).slice(0,300);
   const browserSeed={[TRACKER_KEY]:JSON.stringify(browserRows)};
   let runReport={runnerDue:due.length,selected:0,savedIds:[],rejected:0,analysisCompleted:0,analysisFailed:0,reason:"PRE_NOT_STARTED"};
+  const shadowLock=rows=>{
+    if(!rows.length||!feedPayload||verifyOnly)return;
+    try{
+      const s=lockHandicapShadows(old.meta?.officialHandicapShadow,rows,feedPayload,feedObservedAt,Date.now());
+      old.meta={...old.meta,officialHandicapShadow:s.state};
+      console.log("OFFICIAL_HANDICAP_PRE_LOCK "+JSON.stringify(s.report));
+    }catch(e){console.error("OFFICIAL_HANDICAP_SHADOW_HELD",String(e.message).slice(0,100));}
+  };
   const saveRun=async()=>{if(!verifyOnly)await atomicJSON("automation-state/official-pre-run.json",runReport);};
   await saveRun();
   const {chromium}=await import("playwright");
@@ -127,6 +139,7 @@ if(process.argv.includes("--preflight")){
       const result=auditSelectedLocks([...previous,...confirmed],rows,selected,{startedAt:analysisStartedAt,now:Date.now()});
       if(!result.accepted.length)return;
       confirmed.push(...result.accepted);
+      shadowLock(result.accepted);
       const retained=[...confirmed,...previous];
       const active={...old.localStorage,[TRACKER_KEY]:JSON.stringify(retained)};
       const localStorage=restoreFocusStorage(active,split.legacy);
@@ -185,6 +198,7 @@ if(process.argv.includes("--preflight")){
     const after=focusRows(getRecords({localStorage:storage}));
     const existing=[...previous,...confirmed],existingIds=new Set(existing.map(r=>String(r.id)));
     const proof=auditSelectedLocks(existing,after,selected,{startedAt:analysisStartedAt,now:Date.now()});
+    shadowLock(proof.accepted);
     const protectedRows=preserveFrozenRecords(existing,[...after.filter(r=>existingIds.has(String(r.id))),...proof.accepted]);
     const acceptedIds=new Set(protectedRows.map(r=>String(r.id)));
     // Keep original archives and merge new real append-only snapshots by key,
