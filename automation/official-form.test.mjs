@@ -41,3 +41,18 @@ test("provider 400 range fallback is bounded, uses exact dates and never invents
  assert.equal(formDatePlan(now-90*D,now,[],8).length,8);
  await assert.rejects(()=>fetchFormScoreboard("aus.1",now-D,now,{fetchFn:async url=>({ok:false,status:new URL(url).searchParams.get("dates").includes("-")?400:429})}),/FORM_SOURCE_THROTTLED/);
 });
+
+test("sparse league expands nonrepeated historical days only after exact target matches; diagnostic never writes PRE",async()=>{
+ const {expandedFormDatePlan}=await import("./official-form.mjs");
+ const from=now-90*D,to=start+D,first=formDatePlan(from,to),extra=expandedFormDatePlan("aus.1",from,to,first);
+ assert.equal(extra.length,36);assert.equal(new Set([...first,...extra]).size,60);
+ const rawEvent=e=>({id:e.id,date:e.date,competitions:[{status:{type:{name:e.statusName,description:e.statusDescription,completed:e.completed}},competitors:e.competitors.map(c=>({homeAway:c.homeAway,team:{id:c.teamId,displayName:c.name},score:String(c.score)}))}]});
+ const recent=extra.slice(0,5).map((t,i)=>[event(500+i,t+3600000,1,30+i),event(600+i,t+3600000,40+i,2)]).flat();
+ const events=[target,...recent],urls=[];
+ const f=async url=>{const d=new URL(url).searchParams.get("dates");urls.push(d);return d.includes("-")?{ok:false,status:400}:{ok:true,json:async()=>({leagues:[{slug:"aus.1"}],events:events.filter(e=>e.date.slice(0,10).replace(/-/g,"")===d).map(rawEvent)})};};
+ const out=await prepareOfficialForm([game],[],{now:()=>now,fetchFn:f});
+ assert.equal(out.report.results[0].expansionStatus,"EXPANDED");assert.equal(out.report.results[0].extraHistoryDaysAttempted,36);
+ assert.equal(out.report.ready,1);assert.equal(out.entries.length,1);assert.equal(new Set(urls).size,urls.length);
+ const replay=await prepareOfficialForm([game],[],{now:()=>start+M,fetchFn:f,diagnosticOnly:true});
+ assert.equal(replay.entries.length,0);
+});

@@ -89,7 +89,38 @@ export function formDatePlan(from,to,knownDates=[],maxDays=24){
  const days=[...new Set([...mandatory,...[...new Set([...known,...recent])].sort((a,b)=>b-a)])];
  return days.slice(0,maxDays);
 }
-export async function fetchFormScoreboard(league,from,to,{fetchFn=fetch,knownDates=[],maxDays=24}={}){
+// Additional bounded dates only for the two observed sparse leagues. Cover
+// older match weeks and omitted midweek rounds, never repeat a queried day.
+export function expandedFormDatePlan(league,from,to,visited=[],knownDates=[],maxDays=36){
+ if(!["jpn.1","aus.1"].includes(league))return [];
+ const low=Math.floor(from/D)*D,high=Math.floor(to/D)*D,seen=new Set(visited);
+ const eligible=t=>Number.isFinite(t)&&t>=low&&t<=high&&!seen.has(t);
+ const known=[...new Set(knownDates.map(t=>Math.floor(t/D)*D))].filter(eligible).sort((a,b)=>b-a);
+ const midweek=[],weekend=[],other=[];
+ for(let t=high;t>=low;t-=D)if(eligible(t)){
+  const d=new Date(t).getUTCDay();
+  if([2,3,4].includes(d))midweek.push(t);
+  else if([0,1,5,6].includes(d))weekend.push(t);else other.push(t);
+ }
+ const mixed=[];
+ for(let i=0;i<Math.max(midweek.length,weekend.length);i++){if(weekend[i]!=null)mixed.push(weekend[i]);if(midweek[i]!=null)mixed.push(midweek[i]);}
+ return [...new Set([...known,...mixed,...other])].slice(0,maxDays);
+}
+async function fetchFormDays(league,days,{fetchFn=fetch,metadata=null}={}){
+ const events=[];let successes=0,halt=false;
+ const guarded=(url,options)=>fetchFn(url,{...options,signal:AbortSignal.timeout(3000)});
+ for(let i=0;i<days.length&&!halt;i+=6){
+  const batchDays=days.slice(i,i+6);if(metadata)metadata.visited.push(...batchDays);
+  const batch=await Promise.all(batchDays.map(async t=>{
+   try{return await fetchDirectRange(league,t,t,{fetchFn:guarded});}catch(e){if(/HTTP_(403|429)/.test(String(e.message)))halt=true;return null;}
+  }));
+  for(const b of batch)if(b){successes++;events.push(...b.events);}
+  if(halt)throw Error("FORM_SOURCE_THROTTLED");
+ }
+ if(!successes)throw Error("FORM_DAILY_SOURCE_UNAVAILABLE");
+ return events;
+}
+export async function fetchFormScoreboard(league,from,to,{fetchFn=fetch,knownDates=[],maxDays=24,metadata=null}={}){
  if(!supported.has(league)||!Number.isFinite(from)||!Number.isFinite(to)||to<from||to-from>95*D)throw Error("FORM_RANGE_OR_SCOPE");
  const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?"+new URLSearchParams({dates:day(from)+"-"+day(to)});
  const response=await fetchFn(url,{cache:"no-store",signal:AbortSignal.timeout(6000)});
@@ -99,18 +130,8 @@ export async function fetchFormScoreboard(league,from,to,{fetchFn=fetch,knownDat
   return normalizeDirect(raw,league);
  }
  if(![400,404,422].includes(response.status))throw Error("FORM_HTTP_"+response.status);
- const days=formDatePlan(from,to,knownDates,maxDays),events=[];
- let successes=0,halt=false;
- const guarded=(url,options)=>fetchFn(url,{...options,signal:AbortSignal.timeout(3000)});
- for(let i=0;i<days.length&&!halt;i+=6){
-  const batch=await Promise.all(days.slice(i,i+6).map(async t=>{
-   try{return await fetchDirectRange(league,t,t,{fetchFn:guarded});}catch(e){if(/HTTP_(403|429)/.test(String(e.message)))halt=true;return null;}
-  }));
-  for(const b of batch)if(b){successes++;events.push(...b.events);}
-  if(halt)throw Error("FORM_SOURCE_THROTTLED");
- }
- if(!successes)throw Error("FORM_DAILY_SOURCE_UNAVAILABLE");
- return events;
+ const days=formDatePlan(from,to,knownDates,maxDays);
+ return fetchFormDays(league,days,{fetchFn,metadata});
 }
 export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(),fetchFn=fetch,diagnosticOnly=false}={}){
  const started=now(),selected=games.slice(0,3).map(g=>({...g,sport:sportName(g.sport),startMs:Number(g.startMs??g.gameDateMs??Date.parse(g.gameDate))})).filter(g=>g.sport==="축구"&&supported.has(directLeague(g))&&(diagnosticOnly||g.startMs-started>=10*M));
@@ -120,9 +141,19 @@ export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(
   try{
    const cutoff=Math.min(...rows.map(g=>diagnosticOnly?g.startMs-10*M:started)),to=Math.max(...rows.map(g=>g.startMs));
    const knownDates=ledgerRows.filter(r=>r.sport==="축구"&&directLeague(r)===league&&r.startMs<=cutoff).map(r=>r.startMs);
-   const events=await fetchFormScoreboard(league,cutoff-90*D,to+D,{fetchFn,knownDates});
-   const observedAt=now();
-   return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,cutoff:diagnosticOnly?g.startMs-10*M:observedAt}));
+   const from=cutoff-90*D,end=to+D,metadata={visited:[]};
+   const events=await fetchFormScoreboard(league,from,end,{fetchFn,knownDates,metadata});
+   const evaluate=()=>{const observedAt=now();return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,cutoff:diagnosticOnly?g.startMs-10*M:observedAt}));};
+   let results=evaluate(),extraDays=0,expansionStatus="NOT_REQUIRED";
+   if(["jpn.1","aus.1"].includes(league)&&results.some(r=>r.reason==="TEAM_SAMPLE_LT5")){
+    const plan=expandedFormDatePlan(league,from,end,metadata.visited,knownDates),before=metadata.visited.length;
+    try{
+     events.push(...await fetchFormDays(league,plan,{fetchFn,metadata}));
+     results=evaluate();expansionStatus="EXPANDED";
+    }catch(e){expansionStatus=String(e.message).slice(0,80);}
+    extraDays=metadata.visited.length-before;
+   }
+   return results.map(r=>({...r,historyDaysAttempted:metadata.visited.length,extraHistoryDaysAttempted:extraDays,expansionStatus}));
   }catch(e){return rows.map(g=>({key:exactKey(g),home:g.home,away:g.away,league:g.league,reason:String(e.message).slice(0,120),entry:null}));}
  }))).flat();
  return {entries:results.map(r=>r.entry).filter(Boolean),report:{version:VERSION,requested:games.slice(0,3).length,eligible:selected.length,ready:results.filter(r=>r.reason==="FORM_READY").length,diagnosticOnly,results:results.map(({entry,...x})=>x)}};
