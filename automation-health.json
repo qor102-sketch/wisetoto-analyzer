@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T13:13:21.821Z",
+  "scannedAt": "2026-12-19T13:23:21.069Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -38,6 +38,13 @@
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
+      "shadowIntegrity": {
+        "ok": true,
+        "previous": 0,
+        "restored": 0,
+        "missing": 0,
+        "mismatch": 0
+      },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
@@ -46,19 +53,33 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17310961084,
-        "createdAt": "2026-12-19T13:03:41Z",
-        "workflowRunId": 50490676605,
+        "shadowIntegrity": {
+          "ok": true,
+          "previous": 0,
+          "restored": 0,
+          "missing": 0,
+          "mismatch": 0
+        },
+        "artifactId": 17311152440,
+        "createdAt": "2026-12-19T13:13:39Z",
+        "workflowRunId": 50491659904,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17310961084,
-            "createdAt": "2026-12-19T13:03:41Z",
+            "artifactId": 17311152440,
+            "createdAt": "2026-12-19T13:13:39Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 54,
             "missing": 0,
             "frozenMismatch": 0,
-            "finalConflict": 0
+            "finalConflict": 0,
+            "shadowIntegrity": {
+              "ok": true,
+              "previous": 0,
+              "restored": 0,
+              "missing": 0,
+              "mismatch": 0
+            }
           }
         ]
       }
@@ -77,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797686007030,
+    "at": 1797686606976,
     "eligible": 8,
     "settled": 0,
     "marketHit": 0,
@@ -92,61 +113,125 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797686007201,
+    "at": 1797686607155,
     "eligible": 1,
-    "exactCandidates": 0,
-    "settled": 0,
-    "marketHit": 0,
-    "marketMiss": 0,
+    "exactCandidates": 1,
+    "settled": 1,
+    "marketHit": 3,
+    "marketMiss": 2,
     "top1Hit": 0,
     "top1Miss": 0,
-    "requests": 0,
+    "requests": 2,
     "reasons": {},
-    "matches": [],
-    "auditResults": [],
-    "status": "RETRY_COOLDOWN",
-    "lastAttemptAt": 1797683336584
+    "matches": [
+      {
+        "id": "live:betman:lafc|la갤럭시|1792976400000|축구:1792976400000",
+        "home": "LAFC",
+        "away": "LA 갤럭시",
+        "startMs": 1792976400000,
+        "score": [
+          2,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "761904",
+        "hits": 3,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "H -2",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "오버",
+            "status": "MISS"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      }
+    ],
+    "auditResults": [
+      {
+        "id": "live:betman:lafc|la갤럭시|1792976400000|축구:1792976400000",
+        "home": "LAFC",
+        "away": "LA 갤럭시",
+        "league": "미국 메이저리그사커",
+        "startMs": 1792976400000,
+        "status": "EXACT_REGULATION_FINAL_CANDIDATE",
+        "source": "ESPN",
+        "providerId": "761904",
+        "providerScope": "축구:usa.1",
+        "evidence": "ESPN_SCOREBOARD_FINAL",
+        "score": {
+          "homeScore": 2,
+          "awayScore": 2
+        },
+        "observedAt": 1797686607155
+      }
+    ],
+    "status": "HISTORICAL_RESULTS_SETTLED"
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797686018352,
+    "at": 1797686617965,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
-      "n": 21,
-      "hit": 10,
+      "n": 23,
+      "hit": 12,
       "miss": 11,
-      "accuracy": 0.47619047619047616,
-      "fixtures": 20,
+      "accuracy": 0.5217391304347826,
+      "fixtures": 21,
       "actualHandicapDraw": 8,
       "missOnHandicapDraw": 8,
       "oneGoalMargin": 9,
-      "coherentPoisson": 21,
+      "coherentPoisson": 23,
       "diagnosticOnly": true,
       "scoreOnly": {
         "official": {
-          "n": 21,
-          "hit": 10,
+          "n": 23,
+          "hit": 12,
           "miss": 11,
-          "accuracy": 0.47619047619047616
+          "accuracy": 0.5217391304347826
         },
         "poisson": {
-          "n": 21,
-          "hit": 10,
+          "n": 23,
+          "hit": 12,
           "miss": 11,
-          "accuracy": 0.47619047619047616
+          "accuracy": 0.5217391304347826
         },
         "draw15": {
-          "n": 21,
-          "hit": 10,
+          "n": 23,
+          "hit": 12,
           "miss": 11,
-          "accuracy": 0.47619047619047616
+          "accuracy": 0.5217391304347826
         },
         "draw30": {
-          "n": 21,
-          "hit": 10,
+          "n": 23,
+          "hit": 12,
           "miss": 11,
-          "accuracy": 0.47619047619047616
+          "accuracy": 0.5217391304347826
         }
       },
       "byLine": {
@@ -163,10 +248,16 @@
           "accuracy": 1
         },
         "-1": {
-          "n": 16,
-          "hit": 7,
+          "n": 17,
+          "hit": 8,
           "miss": 9,
-          "accuracy": 0.4375
+          "accuracy": 0.47058823529411764
+        },
+        "-2": {
+          "n": 1,
+          "hit": 1,
+          "miss": 0,
+          "accuracy": 1
         }
       }
     },
@@ -213,5 +304,11 @@
       "status": "HOLD_OFFICIAL_MODEL"
     },
     "excluded": {}
+  },
+  "officialHandicapCapture": {
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "reasons": {}
   }
 }
