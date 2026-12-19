@@ -46,6 +46,16 @@ test("public health distinguishes selected, saved and actually published; never 
  assert.equal(finishOfficialPre(g,{...run,savedIds:[],reason:"BRIDGE_VERSION_UNCONFIRMED"},"failure","success",{records:[]}).status,"BRIDGE_VERSION_UNCONFIRMED");
  assert.equal(Object.hasOwn(final,"savedIds"),false);
 });
+test("timeout classification remains incomplete and reports unresolved retry eligibility without claiming queue success",()=>{
+ const g=officialPreGate(ledger,health,now,{restartApproved:true});
+ const run={runnerDue:5,selected:3,savedIds:["real"],rejected:0,analysisCompleted:1,analysisFailed:0,
+  watchdog:{reason:"FIXTURE_PROGRESS_TIMEOUT",elapsedMs:200000,idleMs:180000,budgetMs:480000,idleLimitMs:180000,events:[]},
+  unresolved:[{retryStatus:"RETRY_ELIGIBLE_AT_FINISH"},{retryStatus:"NEAR_KICKOFF"}]};
+ const final=finishOfficialPre(g,run,"failure","success",{records:[{id:"real"}]});
+ assert.equal(final.status,"PRE_INCOMPLETE");assert.equal(final.saved,1);assert.equal(final.published,1);
+ assert.equal(final.watchdog.reason,"FIXTURE_PROGRESS_TIMEOUT");assert.equal(final.retryEligibleAtFinish,1);
+ assert.equal(final.nearKickoffAtFinish,1);assert.equal(final.kickoffPassedAtFinish,0);assert.equal(final.deferred,2);
+});
 test("lost or malformed raw archive prevents new PRE even when sample and approval pass",()=>{
  const publicHistory={schema:"wisetoto-public-history-v1",records:[{id:"old",sport:"축구"}]};
  const ok=assessTrackerRestore({localStorage:{[TRACKER_KEY]:JSON.stringify([{id:"old",sport:"축구"}])}},publicHistory);

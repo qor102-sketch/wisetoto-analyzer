@@ -125,6 +125,8 @@ jobs:
     env:
       WISETOTO_SPORT_FOCUS: "1"
     steps:
+      - name: Record bounded PRE job time budget
+        run: echo "WISETOTO_JOB_STARTED_AT_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

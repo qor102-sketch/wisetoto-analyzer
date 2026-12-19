@@ -65,5 +65,11 @@ export function finishOfficialPre(gate,run,execution,publicOutcome,publicHistory
  const published=publicOutcome==="success"?savedIds.filter(id=>ids.has(id)).length:0;
  const saved=savedIds.length,selected=run.selected??0;
  const status=saved!==published?"PUBLICATION_NOT_CONFIRMED":run.reason==="BRIDGE_VERSION_UNCONFIRMED"?"BRIDGE_VERSION_UNCONFIRMED":execution!=="success"||run.rejected>0||run.analysisFailed>0||saved<selected?"PRE_INCOMPLETE":selected===0?"NO_LONGER_DUE":"PRE_SAVED";
- return {...gate,status,runnerDue:run.runnerDue??null,selected,saved,published,rejected:run.rejected??0,analysisCompleted:run.analysisCompleted??0,analysisFailed:run.analysisFailed??0,deferred:Math.max(0,(run.runnerDue??0)-selected)};
+ const unresolved=Array.isArray(run.unresolved)?run.unresolved:null;
+ const watchdog=run.watchdog??null;
+ return {...gate,status,runnerDue:run.runnerDue??null,selected,saved,published,rejected:run.rejected??0,analysisCompleted:run.analysisCompleted??0,analysisFailed:run.analysisFailed??0,deferred:Math.max(0,(run.runnerDue??0)-selected),
+  watchdog:watchdog?{reason:watchdog.reason,elapsedMs:watchdog.elapsedMs,idleMs:watchdog.idleMs,budgetMs:watchdog.budgetMs,idleLimitMs:watchdog.idleLimitMs,events:watchdog.events}:null,
+  retryEligibleAtFinish:unresolved?unresolved.filter(r=>r.retryStatus==="RETRY_ELIGIBLE_AT_FINISH").length:null,
+  nearKickoffAtFinish:unresolved?unresolved.filter(r=>r.retryStatus==="NEAR_KICKOFF").length:null,
+  kickoffPassedAtFinish:unresolved?unresolved.filter(r=>r.retryStatus==="KICKOFF_PASSED").length:null};
 }
