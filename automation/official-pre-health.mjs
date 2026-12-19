@@ -14,7 +14,7 @@ if(process.argv.includes("--tracker-integrity")){
 }else if(process.argv.includes("--gate")){
  const ledger=await read("collect-first-state.json");
  const gate=officialPreGate(ledger,health,Date.now(),{restartApproved:process.env.PREDICTION_RESTART_APPROVED==="true",verifyDue:process.env.VERIFY_DUE==="true",trackerIntegrity:await read("official-tracker-integrity.json")});
- if(health)await atomic("scan-health.json",{...health,officialPre:gate});
+ if(health)await atomic("scan-health.json",{...health,officialPre:gate,officialPostmatch:await read("official-postmatch.json")});
  if(process.env.GITHUB_OUTPUT)await fs.appendFile(process.env.GITHUB_OUTPUT,"prediction_ready="+gate.predictionReady+"\n"+"browser_needed="+gate.browserNeeded+"\n");
  console.log("COLLECT_FIRST_STAGE "+JSON.stringify(gate));
 }else if(process.argv.includes("--finalize")){
