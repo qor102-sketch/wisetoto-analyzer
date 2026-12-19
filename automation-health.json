@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T09:49:31.498Z",
+  "scannedAt": "2026-12-19T09:59:36.536Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 3,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 3,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -33,29 +33,29 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 34,
-      "restoredCount": 34,
+      "publishedCount": 37,
+      "restoredCount": 37,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 34,
-        "restoredCount": 34,
+        "publishedCount": 37,
+        "restoredCount": 37,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17303735742,
-        "createdAt": "2026-12-19T09:42:27Z",
-        "workflowRunId": 50471826750,
+        "artifactId": 17303528386,
+        "createdAt": "2026-12-19T09:53:43Z",
+        "workflowRunId": 50472723408,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17303735742,
-            "createdAt": "2026-12-19T09:42:27Z",
+            "artifactId": 17303528386,
+            "createdAt": "2026-12-19T09:53:43Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 34,
+            "restoredCount": 37,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0
@@ -64,43 +64,15 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 3,
-    "runnerDue": 3,
-    "selected": 3,
-    "saved": 3,
-    "published": 3,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 3,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 175398,
-      "idleMs": 3599,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 17142,
-          "processed": 0,
-          "saved": 1
-        },
-        {
-          "atMs": 41277,
-          "processed": 1,
-          "saved": 2
-        },
-        {
-          "atMs": 171799,
-          "processed": 2,
-          "saved": 3
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   }
 }
