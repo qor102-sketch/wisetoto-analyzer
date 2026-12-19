@@ -5,6 +5,7 @@ import {liveFeed,loadFeed,saveFeed,validFeed} from "./feed.mjs";
 import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
 import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
 import {auditSelectedLocks} from "./official-pre-audit.mjs";
+import {createPreWatchdog,preBatchBudget,unresolvedPreFixtures} from "./pre-watchdog.mjs";
 
 const base=(process.env.WISETOTO_URL||"https://wisetoto-analyzer.vercel.app").replace(/\/+$/,"");
 await fs.mkdir(path.dirname(STATE_FILE),{recursive:true});
@@ -90,8 +91,10 @@ if(process.argv.includes("--preflight")){
       runReport.reason="BRIDGE_VERSION_UNCONFIRMED";await saveRun();throw Error("PRE_BRIDGE_VERSION_UNCONFIRMED");
     }
     const analysisStartedAt=Date.now();
+    const jobStartedAt=process.env.WISETOTO_JOB_STARTED_AT_MS;
     const analysis=verifyOnly?{started:false,count:0,reason:"VERIFY_ONLY"}:
       due.length===0?{started:false,count:0,reason:"NO_DUE_GAME"}:
+      preBatchBudget(analysisStartedAt,jobStartedAt)===0?{started:false,count:0,reason:"JOB_BUDGET_EXHAUSTED"}:
       await page.evaluate(()=>window.__wisetotoAutomation.analyze());
     console.log("Analysis",JSON.stringify(analysis));
     const selected=Array.isArray(analysis.selectedFixtures)?analysis.selectedFixtures:[];
@@ -103,6 +106,8 @@ if(process.argv.includes("--preflight")){
     if(analysis.started && analysis.count < due.length)console.log("Later due games queued for following 10-minute scan:",due.length-analysis.count);
     let batchTimedOut=false;
     const confirmed=[];
+    const watchdog=analysis.started?createPreWatchdog({startedAt:analysisStartedAt,selected:selected.length,jobStartedAt}):null;
+    let watchdogState=null;
     // Checkpoint genuine new records after each completed match. React state
     // is read-only and exact-selection-bound; a failed localStorage write
     // does not discard a valid PRE captured before kickoff.
@@ -118,19 +123,30 @@ if(process.argv.includes("--preflight")){
       await atomicJSON(STATE_FILE,{schema:"wisetoto-auto-v1",localStorage,meta:{...old.meta,lastRunAt:Date.now(),lastBase:base}});
       await fs.writeFile("automation-state/checkpoint-ready",new Date().toISOString()+"\n");
       runReport.savedIds=confirmed.map(r=>r.id);await saveRun();
-      console.log("OFFICIAL_PRE_CHECKPOINT "+JSON.stringify({saved:confirmed.length,selected:selected.length}));
+      console.log("OFFICIAL_PRE_CHECKPOINT "+JSON.stringify({saved:confirmed.length,selected:selected.length,elapsedMs:Date.now()-analysisStartedAt,locks:result.accepted.map(r=>({betmanIdentity:r.betmanIdentity,capturedAt:r.capturedAt,startMs:r.startMs}))}));
     }
     if(analysis.started){
-      const deadline=Date.now()+240000;
       await page.waitForTimeout(1000);
       while(true){
         await checkpoint();
         const s=await page.evaluate(()=>window.__wisetotoAutomation.snapshot());
-        if(!s.batchRunning)break;
-        if(Date.now()>=deadline){batchTimedOut=true;console.error("BATCH_WATCHDOG_TIMEOUT: retaining genuine PRE checkpoints");break;}
+        watchdogState=watchdog.observe({now:Date.now(),batchRunning:s.batchRunning,completed:s.batchCompleted,failed:s.batchFailed,saved:confirmed.length});
+        if(watchdogState.progressed||watchdogState.stop){
+          runReport.watchdog=watchdogState;await saveRun();
+          console.log("OFFICIAL_PRE_PROGRESS "+JSON.stringify({...watchdogState,status:s.status}));
+        }
+        if(watchdogState.stop){
+          batchTimedOut=watchdogState.reason!=="BATCH_FINISHED";
+          if(batchTimedOut)console.error("BATCH_WATCHDOG_TIMEOUT: retaining genuine PRE checkpoints",watchdogState.reason);
+          break;
+        }
         await page.waitForTimeout(2000);
       }
-      if(!batchTimedOut){await page.waitForTimeout(1500);await checkpoint();}
+      if(!batchTimedOut){
+        await page.waitForTimeout(1500);await checkpoint();
+        const s=await page.evaluate(()=>window.__wisetotoAutomation.snapshot());
+        watchdogState=watchdog.observe({now:Date.now(),batchRunning:false,completed:s.batchCompleted,failed:s.batchFailed,saved:confirmed.length});
+      }
     }
     const completeSnapshot=await page.evaluate(()=>window.__wisetotoAutomation.snapshot());
     console.log("Batch result",JSON.stringify(completeSnapshot));
@@ -177,6 +193,12 @@ if(process.argv.includes("--preflight")){
       ...old.meta,lastRunAt:Date.now(),lastBase:base,browserErrors:errors.slice(0,5)
     }});
     runReport={...runReport,savedIds:protectedRows.filter(r=>!previous.some(x=>x.id===r.id)).map(r=>r.id),rejected:proof.rejected,analysisCompleted:completeSnapshot.batchCompleted??0,analysisFailed:completeSnapshot.batchFailed??0};
+    if(analysis.started){
+      const newIds=new Set(runReport.savedIds);
+      runReport.unresolved=unresolvedPreFixtures(selected,protectedRows.filter(r=>newIds.has(r.id)),Date.now());
+      runReport.watchdog=watchdogState;
+      console.log("OFFICIAL_PRE_RETRY_STATUS "+JSON.stringify(runReport.unresolved));
+    }
     await saveRun();
     await fs.writeFile("automation-state/checkpoint-ready",new Date().toISOString()+"\n");
     await fs.writeFile("automation-state/audit.json",JSON.stringify(report,null,2));
