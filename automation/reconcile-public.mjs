@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import {pathToFileURL} from "node:url";
 import {scorePlausibility} from "../WisetotoAnalyzer-LiveFree/src/lib/postmatch-guards.mjs";
-import {verifiedMarketCounts} from "./publish.mjs";
+import {verifiedMarketCounts,soccerFormAudit} from "./publish.mjs";
 import {isNbaGame} from "./nba-policy.mjs";
 const statuses=["HIT","MISS","VOID"];
 const validVerified=r=>r?.status==="VERIFIED"&&r.result&&
@@ -63,7 +63,7 @@ export function reconcilePublishedHistory(old,next){
    top1:carryStatus(row.top1,prior.top1),
    markets:(row.markets??[]).map(p=>carryStatus(p,prevMarket.get(String(p.key))))};
  });
- const result={...next,records,counts:{...next.counts,...verifiedMarketCounts(records),
+ const result={...next,records,counts:{...next.counts,...verifiedMarketCounts(records),soccerForm:soccerFormAudit(records),
   total:records.length,
   pending:records.filter(x=>x.status==="PENDING").length,
   verified:records.filter(x=>x.status==="VERIFIED").length,

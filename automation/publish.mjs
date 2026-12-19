@@ -58,7 +58,8 @@ export function summarizeRecord(r){
    pre:pre?{
      expectedHome:firstNumeric(pre.expectedHome),expectedAway:firstNumeric(pre.expectedAway),
      homeRecentSample:firstNumeric(pre.homeRecentSample),awayRecentSample:firstNumeric(pre.awayRecentSample),
-     homeVenueSample:firstNumeric(pre.homeVenueSample),awayVenueSample:firstNumeric(pre.awayVenueSample)
+     homeVenueSample:firstNumeric(pre.homeVenueSample),awayVenueSample:firstNumeric(pre.awayVenueSample),
+     ...(pre.independentFormEvidence?{independentForm:{home:pre.independentFormEvidence.home?.source??null,away:pre.independentFormEvidence.away?.source??null}}:{})
    }:null,
    // Court PRE is a first-capture snapshot, never a value recomputed after results.
    courtPre:court?{
@@ -94,6 +95,15 @@ export function verifiedMarketCounts(records){
  const n=marketHit+marketMiss;
  return {marketHit,marketMiss,marketVoid,marketPending,marketAccuracy:n?Math.round(10000*marketHit/n)/100:null};
 }
+// Coverage and observed accuracy by PRE form quality. Cohorts differ; this
+// is not a causal estimate of the new source's effect or a promotion signal.
+export function soccerFormAudit(records){
+ const rows=records.filter(r=>r.sport==="축구"&&Number.isFinite(r.startMs)&&Number.isFinite(r.capturedAt)&&r.capturedAt<r.startMs);
+ const full=r=>Number(r.pre?.homeRecentSample)>=5&&Number(r.pre?.awayRecentSample)>=5;
+ const independent=r=>r.pre?.independentForm?.home==="official-espn-form-v1"||r.pre?.independentForm?.away==="official-espn-form-v1";
+ const summarize=group=>({pre:group.length,verified:group.filter(r=>r.status==="VERIFIED").length,...verifiedMarketCounts(group)});
+ return {ready:summarize(rows.filter(full)),insufficient:summarize(rows.filter(r=>!full(r))),independent:summarize(rows.filter(independent))};
+}
 export function publishProjection(state){
  const raw=getRecords(state);
  const records=raw.map((source,index)=>{
@@ -116,6 +126,7 @@ export function publishProjection(state){
     nonNbaFrozenPregamePreserved:true},
   counts:{
     ...verifiedMarketCounts(records),
+    soccerForm:soccerFormAudit(records),
     total:records.length,pending:records.filter(r=>r.status==="PENDING").length,
     verified:records.filter(r=>r.status==="VERIFIED").length,
     review:records.filter(r=>r.status==="REVIEW_REQUIRED").length,

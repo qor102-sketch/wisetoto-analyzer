@@ -81,6 +81,9 @@ type RecentTeam = {
   teamName?: string | null;
   fixtures?: any[];
   form?: FormData | null;
+  source?: string;
+  sourceObservedAt?: number;
+  sourceGameId?: string;
 };
 
 type RecentSummary = {
@@ -897,6 +900,7 @@ type FootballLineupSnapshot = {
 
 type FootballPreValidationSnapshot = {
   stage: "PRE";
+  independentFormEvidence?: {home: {source:string; observedAt:number; providerGameId:string; eventIds:string[]} | null; away: {source:string; observedAt:number; providerGameId:string; eventIds:string[]} | null};
   capturedAt: number;
   expectedHome: number;
   expectedAway: number;
@@ -3979,6 +3983,36 @@ function independentlyVerifiedSoccerRecent(...sources: any[]): RecentSummary | n
   const home = selected("home");
   const away = selected("away");
   return home || away ? { home, away } : null;
+}
+
+// Automation-only fallback from a separately verified ESPN scoreboard.
+// No post-kickoff, manual backtest or stale cached historical data can enter.
+function verifiedAutomationForm(game: BetmanMatch, ...sources: any[]): RecentSummary | null {
+  const primary = independentlyVerifiedSoccerRecent(...sources);
+  if (typeof window === "undefined" || new URLSearchParams(window.location.search).get("automation") !== "1") return primary;
+  const t = Number(game?.gameDateMs ?? Date.parse(game?.gameDate ?? ""));
+  const now = Date.now(), norm = (x: unknown) => String(x ?? "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g, "");
+  const entries = (window as any).__wisetotoRecentFormV1;
+  if (!Number.isFinite(t) || t <= now || !Array.isArray(entries)) return primary;
+  const matches = entries.filter((e: any) => e?.version === "official-espn-form-v1" && e.startMs === t &&
+    e.sport === "축구" && norm(e.league) === norm(game?.league) &&
+    norm(e.home) === norm(game?.home) && norm(e.away) === norm(game?.away) &&
+    Number.isFinite(e.observedAt) && e.observedAt <= now && now - e.observedAt <= 15 * 60_000 && e.observedAt < t &&
+    /^\d+$/.test(String(e.providerGameId ?? "")));
+  if (matches.length !== 1) return primary;
+  const e = matches[0], valid = (team: any) => team?.source === "official-espn-form-v1" && team.form?.played === 5 &&
+    Array.isArray(team.fixtures) && team.fixtures.length >= 5 &&
+    new Set(team.fixtures.map((f:any) => f.id)).size === team.fixtures.length &&
+    team.fixtures.every((f: any) => f.source === "official-espn-form-v1" && f.id !== e.providerGameId &&
+      Date.parse(f.startTime) <= e.observedAt - 2 * 60 * 60_000 && ["home","away"].includes(f.teamSide) &&
+      Number.isSafeInteger(f.homeScore) && f.homeScore >= 0 && Number.isSafeInteger(f.awayScore) && f.awayScore >= 0);
+  if (!valid(e.recentSummary?.home) || !valid(e.recentSummary?.away)) return primary;
+  const choose = (side: "home" | "away"): RecentTeam => {
+    const old = primary?.[side];
+    if (old && Number(old.form?.played ?? 0) >= 5) return old;
+    return {...e.recentSummary[side], sourceObservedAt:e.observedAt, sourceGameId:e.providerGameId};
+  };
+  return {home:choose("home"),away:choose("away")};
 }
 
 function naverFootballIdentityMatchesSelected(payload: any, game: any) {
@@ -20245,6 +20279,15 @@ export default function Home() {
               awayRecentSample: analysisFactors.awayRecentSample,
               homeVenueSample: analysisFactors.homeVenueSample,
               awayVenueSample: analysisFactors.awayVenueSample,
+              independentFormEvidence: (() => {
+                const proof = (side: "home" | "away") => {
+                  const team = matched?.recentSummary?.[side];
+                  if (team?.source !== "official-espn-form-v1" || !Number.isFinite(team.sourceObservedAt) || !team.sourceGameId) return null;
+                  return {source:team.source, observedAt:team.sourceObservedAt, providerGameId:team.sourceGameId, eventIds:team.fixtures.map((f:any)=>String(f.id))};
+                };
+                const home=proof("home"), away=proof("away");
+                return home || away ? {home,away} : undefined;
+              })(),
             }
           : null;
 
@@ -25192,10 +25235,13 @@ export default function Home() {
                     ? naverTodayLineupFallback.recentSummary
                     : null;
               if (koreanSport(String((selectedBetman as any)?.sport ?? "")) === "축구") {
-                return independentlyVerifiedSoccerRecent(
+                return (backtestCutoffMs === null ? verifiedAutomationForm(selectedBetman,
                   naverTodayLineupFallback?.recentSummary,
                   wisetotoLiveFallback?.recentSummary,
-                ) ?? primaryRecent;
+                ) : independentlyVerifiedSoccerRecent(
+                  naverTodayLineupFallback?.recentSummary,
+                  wisetotoLiveFallback?.recentSummary,
+                )) ?? primaryRecent;
               }
               if (koreanSport(String((selectedBetman as any)?.sport ?? "")) !== "농구") return primaryRecent;
               const history = courtTrackerRecentSummary(
@@ -25507,11 +25553,15 @@ export default function Home() {
                   ? naverTodayLineup.recentSummary
                   : detailData?.recentSummary ?? data?.recentSummary ?? null;
             if (koreanSport(String((selectedBetman as any)?.sport ?? "")) === "축구") {
-              return independentlyVerifiedSoccerRecent(
+              return (backtestCutoffMs === null ? verifiedAutomationForm(selectedBetman,
                 naverTodayLineup?.recentSummary,
                 detailData?.recentSummary,
                 data?.recentSummary,
-              ) ?? primaryRecent;
+              ) : independentlyVerifiedSoccerRecent(
+                naverTodayLineup?.recentSummary,
+                detailData?.recentSummary,
+                data?.recentSummary,
+              )) ?? primaryRecent;
             }
             if (koreanSport(String((selectedBetman as any)?.sport ?? "")) !== "농구") return primaryRecent;
             const history = courtTrackerRecentSummary(

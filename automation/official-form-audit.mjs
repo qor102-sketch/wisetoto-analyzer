@@ -1,0 +1,11 @@
+import fs from "node:fs/promises";
+import {prepareOfficialForm} from "./official-form.mjs";
+const ledger=JSON.parse(await fs.readFile(process.argv[2],"utf8")),now=Date.now();
+const upcoming=ledger.records.filter(r=>r.sport==="축구"&&r.startMs>now+10*60000&&r.startMs<=now+4*3600000).sort((a,b)=>a.startMs-b.startMs).slice(0,3);
+const live=await prepareOfficialForm(upcoming,ledger.records);
+console.log("OFFICIAL_FORM_LIVE_AUDIT "+JSON.stringify(live.report));
+const past=ledger.records.filter(r=>r.startMs>=1797652800000&&r.startMs<=1797669600000&&["교토 상가FC","웰링턴 피닉스","멜버른 시티"].includes(r.home));
+const diagnostic=await prepareOfficialForm(past,ledger.records,{diagnosticOnly:true});
+if(diagnostic.entries.length)throw Error("RETROSPECTIVE_FORM_LEAK");
+console.log("OFFICIAL_FORM_HISTORICAL_COVERAGE_ONLY "+JSON.stringify(diagnostic.report));
+if(live.report.ready===0&&diagnostic.report.ready===0)throw Error("LIVE_SOURCE_FORM_COVERAGE_NOT_DEMONSTRATED");
