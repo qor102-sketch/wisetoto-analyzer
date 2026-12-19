@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T14:00:50.032Z",
+  "scannedAt": "2026-12-19T14:11:04.997Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,15 +10,15 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 1,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 1,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
   },
   "awaitingPostmatch": 0,
-  "feedOrigin": "fresh-fetch-attempt-1",
+  "feedOrigin": "fresh-fetch-attempt-2",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -29,54 +29,54 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": true,
+    "browserNeeded": false,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 54,
-      "restoredCount": 54,
+      "publishedCount": 55,
+      "restoredCount": 55,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 0,
-        "restored": 0,
+        "previous": 1,
+        "restored": 1,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 54,
-        "restoredCount": 54,
+        "publishedCount": 55,
+        "restoredCount": 55,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 0,
-          "restored": 0,
+          "previous": 1,
+          "restored": 1,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17312378738,
-        "createdAt": "2026-12-19T13:51:17Z",
-        "workflowRunId": 50495237908,
+        "artifactId": 17313635027,
+        "createdAt": "2026-12-19T14:02:00Z",
+        "workflowRunId": 50496176274,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17312378738,
-            "createdAt": "2026-12-19T13:51:17Z",
+            "artifactId": 17313635027,
+            "createdAt": "2026-12-19T14:02:00Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 54,
+            "restoredCount": 55,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 0,
-              "restored": 0,
+              "previous": 1,
+              "restored": 1,
               "missing": 0,
               "mismatch": 0
             }
@@ -85,66 +85,20 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 1,
-    "runnerDue": 1,
-    "selected": 1,
-    "saved": 1,
-    "published": 1,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 1,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "analysisCoveragePct": 100,
-    "publicationCoveragePct": 100,
-    "independentForm": {
-      "version": "official-espn-form-v1",
-      "requested": 1,
-      "eligible": 1,
-      "ready": 1,
-      "diagnosticOnly": false,
-      "results": [
-        {
-          "key": "축구|1797699600000|ac밀란|코모1907",
-          "home": "AC밀란",
-          "away": "코모1907",
-          "league": "이탈리아 세리에A",
-          "homeCount": 10,
-          "awayCount": 9,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 60,
-          "extraHistoryDaysAttempted": 36,
-          "expansionStatus": "EXPANDED"
-        }
-      ]
-    },
-    "handicapCapture": {
-      "attemptedFixtures": 1,
-      "newLocks": 1,
-      "reasons": {}
-    },
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 41012,
-      "idleMs": 3597,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 37415,
-          "processed": 0,
-          "saved": 1
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797688855911,
+    "at": 1797689474402,
     "eligible": 8,
     "settled": 0,
     "marketHit": 0,
@@ -158,7 +112,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797688856084,
+    "at": 1797689474550,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -174,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797688919154,
+    "at": 1797689484835,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
@@ -286,9 +240,9 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 1,
-    "newLocks": 1,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
     "reasons": {}
   }
 }
