@@ -76,6 +76,28 @@ jobs:
           set -euo pipefail
           gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > /tmp/wisetoto-official-history.json
           node automation/official-backlog-audit.mjs /tmp/wisetoto-official-history.json /tmp/wisetoto-readonly-current-ledger.json
+      - name: Audit real handicap misses and exact pregame shadow safeguards (read-only)
+        if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/official-handicap-shadow.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/handicap.log"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const line=fs.readFileSync(process.env.WISETOTO_STATE_ROOT+"/handicap.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_HANDICAP_REVIEW "));
+            const r=JSON.parse(line.slice("OFFICIAL_HANDICAP_REVIEW ".length));
+            if(r.historical.n<16||r.historical.missOnHandicapDraw<1||r.officialChanged||r.autoPromote)throw Error("REAL_HANDICAP_DIAGNOSTIC_INCOMPLETE");
+            console.log("REAL_HANDICAP_DIAGNOSTIC_CONFIRMED",r.historical.n,r.historical.hit,r.historical.miss,r.historical.missOnHandicapDraw);
+          '
+      - name: Audit expanded actual European Form history without creating PRE
+        if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
+        run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
       - name: Replay exact historical finals against frozen PRE without publishing
         if: github.head_ref == 'fix/official-historical-recovery-form-20261219'
         env:
@@ -198,7 +220,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p automation-state
-          rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json automation-state/official-postmatch.json automation-state/official-backlog-recovery.json
+          rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json automation-state/official-postmatch.json automation-state/official-backlog-recovery.json automation-state/official-handicap-review.json
           node automation/restore-tracker.mjs
       - name: Restore persistent pregame market evidence
         id: evidence_restore
@@ -447,6 +469,9 @@ jobs:
           WISETOTO_URL: https://wisetoto-analyzer.vercel.app
         run: |
           if [ -s automation-state/state.json ]; then node automation/runner.mjs --verify-only; fi
+      - name: Review independent handicap challenger without altering official model
+        if: always() && steps.tracker_validate.outputs.tracker_ok == 'true' && steps.ledger_restore.outcome == 'success'
+        run: node automation/official-handicap-shadow.mjs
       - name: Generate public read-only dashboard projection
         id: public_prepare
         # Never publish a new PRE which is not present in a durable raw backup.
@@ -487,6 +512,7 @@ jobs:
             automation-state/public-history.json
             automation-state/official-postmatch.json
             automation-state/official-backlog-recovery.json
+            automation-state/official-handicap-review.json
             automation-state/official-pre-run.json
           retention-days: 90
           if-no-files-found: error
