@@ -62,19 +62,19 @@ if(process.argv.includes("--preflight")){
   let runReport={runnerDue:due.length,selected:0,savedIds:[],rejected:0,analysisCompleted:0,analysisFailed:0,reason:"PRE_NOT_STARTED"};
   const shadowLock=rows=>{
     if(!rows.length||verifyOnly)return;
-    const summary=runReport.handicapCapture??{attemptedFixtures:0,newLocks:0,reasons:{}};
+    const summary=runReport.handicapCapture??{attemptedFixtures:0,newLocks:0,moneylineNewLocks:0,eligibleHandicapMarkets:0,eligibleMoneylineMarkets:0,reasons:{},moneylineReasons:{}};
     const soccer=rows.filter(r=>r.sport==="축구");
     summary.attemptedFixtures+=soccer.length;
     runReport.handicapCapture=summary;
     if(!soccer.length)return;
-    if(!feedPayload){summary.reasons.FEED_UNAVAILABLE=(summary.reasons.FEED_UNAVAILABLE??0)+soccer.length;return;}
+    if(!feedPayload){summary.reasons.FEED_UNAVAILABLE=(summary.reasons.FEED_UNAVAILABLE??0)+soccer.length;summary.moneylineReasons.FEED_UNAVAILABLE=(summary.moneylineReasons.FEED_UNAVAILABLE??0)+soccer.length;return;}
     try{
       const s=lockHandicapShadows(old.meta?.officialHandicapShadow,rows,feedPayload,feedObservedAt,Date.now());
       old.meta={...old.meta,officialHandicapShadow:s.state};
-      summary.newLocks+=s.report.newLocks;
-      for(const [reason,count] of Object.entries(s.report.reasons))summary.reasons[reason]=(summary.reasons[reason]??0)+count;
+      for(const k of ["newLocks","moneylineNewLocks","eligibleHandicapMarkets","eligibleMoneylineMarkets"])summary[k]+=s.report[k];
+      for(const k of ["reasons","moneylineReasons"])for(const [reason,count] of Object.entries(s.report[k]))summary[k][reason]=(summary[k][reason]??0)+count;
       console.log("OFFICIAL_HANDICAP_PRE_LOCK "+JSON.stringify(s.report));
-    }catch(e){summary.reasons.SHADOW_ERROR=(summary.reasons.SHADOW_ERROR??0)+soccer.length;console.error("OFFICIAL_HANDICAP_SHADOW_HELD",String(e.message).slice(0,100));}
+    }catch(e){summary.reasons.SHADOW_ERROR=(summary.reasons.SHADOW_ERROR??0)+soccer.length;summary.moneylineReasons.SHADOW_ERROR=(summary.moneylineReasons.SHADOW_ERROR??0)+soccer.length;console.error("OFFICIAL_HANDICAP_SHADOW_HELD",String(e.message).slice(0,100));}
   };
   const saveRun=async()=>{if(!verifyOnly)await atomicJSON("automation-state/official-pre-run.json",runReport);};
   await saveRun();

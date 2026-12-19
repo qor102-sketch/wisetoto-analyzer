@@ -116,6 +116,29 @@ jobs:
             if(r.historical.n<16||r.historical.missOnHandicapDraw<1||r.officialChanged||r.autoPromote)throw Error("REAL_HANDICAP_DIAGNOSTIC_INCOMPLETE");
             console.log("REAL_HANDICAP_DIAGNOSTIC_CONFIRMED",r.historical.n,r.historical.hit,r.historical.miss,r.historical.missOnHandicapDraw);
           '
+      - name: Audit real overnight 1X2 draw misses and existing handicap locks (read-only)
+        if: github.head_ref == 'fix/regulation-draw-shadow-20261220'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/official-handicap-shadow.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/shadow.log"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            const dir=process.env.WISETOTO_STATE_ROOT, read=n=>JSON.parse(fs.readFileSync(dir+"/"+n,"utf8"));
+            const integrity=assessTrackerRestore(read("state.json"),read("prior-public-history.json"));
+            const line=fs.readFileSync(dir+"/shadow.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_HANDICAP_REVIEW "));
+            const r=JSON.parse(line.slice("OFFICIAL_HANDICAP_REVIEW ".length));
+            if(!integrity.ok||integrity.shadowIntegrity.previous<11||r.prospective.locks<11||r.prospective.verifiedFixtures<8||r.matchResult.historical.n<19||r.matchResult.historical.draw.drawMiss<5||r.matchResult.prospective.locks!==0||r.officialChanged||r.autoPromote)throw Error("REAL_OVERNIGHT_SHADOW_AUDIT_INCOMPLETE");
+            console.log("REAL_OVERNIGHT_SHADOW_AUDIT_CONFIRMED",JSON.stringify({integrity,handicap:r.prospective,matchResult:r.matchResult}));
+          '
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json

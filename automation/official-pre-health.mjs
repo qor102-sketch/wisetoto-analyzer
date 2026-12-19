@@ -22,7 +22,9 @@ if(process.argv.includes("--tracker-integrity")){
  const run=await read("official-pre-run.json"),pub=await read("public-history.json");
  const next=finishOfficialPre(health.officialPre,run,process.env.PRE_OUTCOME,process.env.PUBLIC_OUTCOME,pub);
  const handicapReview=await read("official-handicap-review.json"),capture=run?.handicapCapture??null;
- const handicapCapture={status:next.status==="NO_DUE_GAMES"?"NO_DUE_GAMES":!capture?"NO_CAPTURE_REPORT":capture.newLocks>0?"SHADOW_LOCKED":capture.attemptedFixtures>0?"NO_SHADOW_LOCK":"NO_NEW_SOCCER_PRE",attemptedFixtures:capture?.attemptedFixtures??0,newLocks:capture?.newLocks??0,reasons:capture?.reasons??{}};
- await atomic("scan-health.json",{...health,officialPre:next,officialHandicapReview:handicapReview,officialHandicapCapture:handicapCapture});
+ const captureStatus=n=>next.status==="NO_DUE_GAMES"?"NO_DUE_GAMES":!capture?"NO_CAPTURE_REPORT":n>0?"SHADOW_LOCKED":capture.attemptedFixtures>0?"NO_SHADOW_LOCK":"NO_NEW_SOCCER_PRE";
+ const captureSummary=(n,eligible,reasons)=>({status:captureStatus(n),attemptedFixtures:capture?.attemptedFixtures??0,newLocks:n??0,eligibleMarkets:eligible??null,coveragePct:Number.isFinite(eligible)&&eligible>0?Math.round(10000*(n??0)/eligible)/100:null,reasons:reasons??{}});
+ const handicapCapture=captureSummary(capture?.newLocks,capture?.eligibleHandicapMarkets,capture?.reasons),matchResultCapture=captureSummary(capture?.moneylineNewLocks,capture?.eligibleMoneylineMarkets,capture?.moneylineReasons);
+ await atomic("scan-health.json",{...health,officialPre:next,officialHandicapReview:handicapReview,officialHandicapCapture:handicapCapture,officialMatchResultCapture:matchResultCapture});
  console.log("OFFICIAL_PRE_HEALTH "+JSON.stringify(next));
 }
