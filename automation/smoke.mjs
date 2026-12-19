@@ -12,9 +12,11 @@ try{
  await page.waitForFunction(()=>Boolean(window.__wisetotoAutomation?.snapshot().feedReady),null,{timeout:120000});
  const result=await page.evaluate(()=>({
   snapshot:window.__wisetotoAutomation.snapshot(),
+  checkpoint:window.__wisetotoAutomation.checkpoint([]),
   start:window.__wisetotoAutomation.analyze(),
  }));
  if(result.start.started || result.start.reason!=="NO_DUE_GAME")throw Error("Automation launched a bogus prediction: "+JSON.stringify(result));
+ if(result.snapshot.preAuditVersion!==1||!Array.isArray(result.checkpoint)||result.checkpoint.length)throw Error("PRE checkpoint bridge contract regression");
  if(result.snapshot.trackerCount!==0)throw Error("Expected fresh clean localStorage");
   console.log("SMOKE OK: browser bridge registered, empty feed safe, zero fabricated PRE");
  // Research route stays independent of the frozen LIVE TRACKER.
@@ -131,3 +133,4 @@ try{
 
 
 } finally {await browser.close();}
+

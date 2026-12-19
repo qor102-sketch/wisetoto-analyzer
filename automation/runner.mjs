@@ -4,10 +4,11 @@ import {TRACKER_KEY,APPEND_KEY,STATE_FILE,getRecords,dueGames,dueVerifications,p
 import {liveFeed,loadFeed,saveFeed,validFeed} from "./feed.mjs";
 import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
 import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
+import {auditSelectedLocks} from "./official-pre-audit.mjs";
 
 const base=(process.env.WISETOTO_URL||"https://wisetoto-analyzer.vercel.app").replace(/\/+$/,"");
 await fs.mkdir(path.dirname(STATE_FILE),{recursive:true});
-const rawOld=await fs.readFile(STATE_FILE,"utf8").then(JSON.parse).catch(()=>({localStorage:{},meta:{}}));
+const rawOld=await fs.readFile(STATE_FILE,"utf8").then(JSON.parse).catch(e=>{if(e.code==="ENOENT")return {localStorage:{},meta:{}};throw e;});
 const cleansed=purgeNbaTrackerStorage(rawOld.localStorage??{});
 const split=splitFocusStorage(cleansed.storage);
 const old={...rawOld,localStorage:split.active};
@@ -15,6 +16,7 @@ if(cleansed.changedKeys.length)console.log("NBA_LEGACY_TRACKER_PURGED "+JSON.str
  changedKeys:cleansed.changedKeys.length,preserveNonNba:true}));
 const previous=getRecords(old);
 const now=Date.now();
+async function atomicJSON(file,value){await fs.writeFile(file+".tmp",JSON.stringify(value,null,2)+"\n");await fs.rename(file+".tmp",file);}
 const verifyOnly=process.argv.includes("--verify-only");
 let due=[],feedCounts={},sourceError=null,feedPayload=null,feedOrigin="none";
 if(!verifyOnly)try {
@@ -47,10 +49,17 @@ if(process.argv.includes("--preflight")){
     "run_browser="+String(runBrowser)+"\n"+"pregame_due="+String(due.length>0)+"\n"+"verify_due="+String(verifyDue)+"\n");
   if(sourceError)process.exitCode=1; // mark source outage even when independent postmatch verification can continue
 }else{
+  // Keep the bounded working list in Chromium; the full immutable archive
+  // remains in the runner, including original append-only/shadow snapshots.
+  const browserRows=[...previous].sort((a,b)=>Number(b.startMs>=now||dueVerifications([b],now).length>0)-Number(a.startMs>=now||dueVerifications([a],now).length>0)||Number(b.capturedAt)-Number(a.capturedAt)).slice(0,300);
+  const browserSeed={[TRACKER_KEY]:JSON.stringify(browserRows)};
+  let runReport={runnerDue:due.length,selected:0,savedIds:[],rejected:0,analysisCompleted:0,analysisFailed:0,reason:"PRE_NOT_STARTED"};
+  const saveRun=async()=>{if(!verifyOnly)await atomicJSON("automation-state/official-pre-run.json",runReport);};
+  await saveRun();
   const {chromium}=await import("playwright");
   const browser=await chromium.launch({headless:true});
   const context=await browser.newContext({viewport:{width:1440,height:900},locale:"ko-KR",timezoneId:"Asia/Seoul"});
-  await context.addInitScript((stored)=>{for(const [k,v] of Object.entries(stored||{})){try{if(typeof v==="string")localStorage.setItem(k,v);}catch{}}},old.localStorage);
+  await context.addInitScript((stored)=>{for(const [k,v] of Object.entries(stored||{})){try{if(typeof v==="string")localStorage.setItem(k,v);}catch{}}},browserSeed);
   const page=await context.newPage();
   const errors=[];page.on("pageerror",e=>errors.push(String(e)));
   try{
@@ -71,25 +80,57 @@ if(process.argv.includes("--preflight")){
     await page.waitForFunction(expected => {
       const state=window.__wisetotoAutomation?.snapshot();
       return !!state && state.trackerCount >= expected;
-    },previous.length,{timeout:45000});
+    },browserRows.length,{timeout:45000});
     if(due.length>0){
       await page.waitForFunction(()=>!!window.__wisetotoAutomation?.snapshot().feedReady,null,{timeout:90000});
     }
     console.log("Ready",JSON.stringify(await page.evaluate(()=>window.__wisetotoAutomation.snapshot())));
+    const bridge=await page.evaluate(()=>window.__wisetotoAutomation.snapshot());
+    if(!verifyOnly&&due.length>0&&bridge.preAuditVersion!==1){
+      runReport.reason="BRIDGE_VERSION_UNCONFIRMED";await saveRun();throw Error("PRE_BRIDGE_VERSION_UNCONFIRMED");
+    }
+    const analysisStartedAt=Date.now();
     const analysis=verifyOnly?{started:false,count:0,reason:"VERIFY_ONLY"}:
+      due.length===0?{started:false,count:0,reason:"NO_DUE_GAME"}:
       await page.evaluate(()=>window.__wisetotoAutomation.analyze());
     console.log("Analysis",JSON.stringify(analysis));
+    const selected=Array.isArray(analysis.selectedFixtures)?analysis.selectedFixtures:[];
+    if(analysis.started&&(selected.length!==analysis.count||selected.length>3||selected.length===0)){
+      runReport.reason="BRIDGE_VERSION_UNCONFIRMED";await saveRun();throw Error("PRE_SELECTION_UNCONFIRMED");
+    }
+    runReport={...runReport,selected:selected.length,reason:analysis.reason??"ANALYSIS_STARTED"};
+    await saveRun();
     if(analysis.started && analysis.count < due.length)console.log("Later due games queued for following 10-minute scan:",due.length-analysis.count);
     let batchTimedOut=false;
+    const confirmed=[];
+    // Checkpoint genuine new records after each completed match. React state
+    // is read-only and exact-selection-bound; a failed localStorage write
+    // does not discard a valid PRE captured before kickoff.
+    async function checkpoint(){
+      if(!analysis.started)return;
+      const rows=await page.evaluate(selected=>window.__wisetotoAutomation.checkpoint(selected),selected);
+      const result=auditSelectedLocks([...previous,...confirmed],rows,selected,{startedAt:analysisStartedAt,now:Date.now()});
+      if(!result.accepted.length)return;
+      confirmed.push(...result.accepted);
+      const retained=[...confirmed,...previous];
+      const active={...old.localStorage,[TRACKER_KEY]:JSON.stringify(retained)};
+      const localStorage=restoreFocusStorage(active,split.legacy);
+      await atomicJSON(STATE_FILE,{schema:"wisetoto-auto-v1",localStorage,meta:{...old.meta,lastRunAt:Date.now(),lastBase:base}});
+      await fs.writeFile("automation-state/checkpoint-ready",new Date().toISOString()+"\n");
+      runReport.savedIds=confirmed.map(r=>r.id);await saveRun();
+      console.log("OFFICIAL_PRE_CHECKPOINT "+JSON.stringify({saved:confirmed.length,selected:selected.length}));
+    }
     if(analysis.started){
-      await page.waitForTimeout(2000);
-      try{
-        await page.waitForFunction(()=>!window.__wisetotoAutomation.snapshot().batchRunning,null,{timeout:240000});
-      }catch(e){
-        batchTimedOut=true;
-        console.error("BATCH_WATCHDOG_TIMEOUT: preserving only records already frozen before closing browser",String(e));
+      const deadline=Date.now()+240000;
+      await page.waitForTimeout(1000);
+      while(true){
+        await checkpoint();
+        const s=await page.evaluate(()=>window.__wisetotoAutomation.snapshot());
+        if(!s.batchRunning)break;
+        if(Date.now()>=deadline){batchTimedOut=true;console.error("BATCH_WATCHDOG_TIMEOUT: retaining genuine PRE checkpoints");break;}
+        await page.waitForTimeout(2000);
       }
-      if(!batchTimedOut)await page.waitForTimeout(3000);
+      if(!batchTimedOut){await page.waitForTimeout(1500);await checkpoint();}
     }
     const completeSnapshot=await page.evaluate(()=>window.__wisetotoAutomation.snapshot());
     console.log("Batch result",JSON.stringify(completeSnapshot));
@@ -116,19 +157,27 @@ if(process.argv.includes("--preflight")){
       return result;
     });
     const after=focusRows(getRecords({localStorage:storage}));
-    const protectedRows=preserveFrozenRecords(previous,after);
-    storage[TRACKER_KEY]=JSON.stringify(protectedRows);
-    let oldAppend=[],newAppend=[];
-    try{oldAppend=JSON.parse(old.localStorage?.[APPEND_KEY]||"[]");}catch{}
-    try{newAppend=JSON.parse(storage[APPEND_KEY]||"[]");}catch{}
-    if(Array.isArray(oldAppend)&&Array.isArray(newAppend)&&oldAppend.length>newAppend.length){
-      storage[APPEND_KEY]=JSON.stringify(oldAppend);
-    }
+    const existing=[...previous,...confirmed],existingIds=new Set(existing.map(r=>String(r.id)));
+    const proof=auditSelectedLocks(existing,after,selected,{startedAt:analysisStartedAt,now:Date.now()});
+    const protectedRows=preserveFrozenRecords(existing,[...after.filter(r=>existingIds.has(String(r.id))),...proof.accepted]);
+    const acceptedIds=new Set(protectedRows.map(r=>String(r.id)));
+    // Keep original archives and merge new real append-only snapshots by key,
+    // rather than relying on array length or replacing existing evidence.
+    const active={...old.localStorage,[TRACKER_KEY]:JSON.stringify(protectedRows)};
     const report=auditChanges(previous,protectedRows);
-    const cleanedNewStorage=restoreFocusStorage(purgeNbaTrackerStorage(storage).storage,split.legacy);
-    await fs.writeFile(STATE_FILE,JSON.stringify({schema:"wisetoto-auto-v1",localStorage:cleanedNewStorage,meta:{
+    const cleanedNewStorage=restoreFocusStorage(purgeNbaTrackerStorage(active).storage,split.legacy);
+    const readAppend=raw=>{try{const a=JSON.parse(raw||"[]");return Array.isArray(a)?a:[];}catch{return [];}};
+    const oldAppend=readAppend(cleansed.storage?.[APPEND_KEY]);
+    const appendKeys=new Set(oldAppend.filter(x=>typeof x?.snapshotKey==="string").map(x=>x.snapshotKey)),additions=[];
+    for(const x of readAppend(storage[APPEND_KEY])){
+      if(typeof x?.snapshotKey==="string"&&acceptedIds.has(String(x.record?.id))&&!appendKeys.has(x.snapshotKey)){appendKeys.add(x.snapshotKey);additions.push(x);}
+    }
+    if(oldAppend.length||additions.length)cleanedNewStorage[APPEND_KEY]=JSON.stringify([...oldAppend,...additions]);
+    await atomicJSON(STATE_FILE,{schema:"wisetoto-auto-v1",localStorage:cleanedNewStorage,meta:{
       ...old.meta,lastRunAt:Date.now(),lastBase:base,browserErrors:errors.slice(0,5)
-    }},null,2));
+    }});
+    runReport={...runReport,savedIds:protectedRows.filter(r=>!previous.some(x=>x.id===r.id)).map(r=>r.id),rejected:proof.rejected,analysisCompleted:completeSnapshot.batchCompleted??0,analysisFailed:completeSnapshot.batchFailed??0};
+    await saveRun();
     await fs.writeFile("automation-state/checkpoint-ready",new Date().toISOString()+"\n");
     await fs.writeFile("automation-state/audit.json",JSON.stringify(report,null,2));
     const lines=[
@@ -158,6 +207,8 @@ if(process.argv.includes("--preflight")){
     if(verificationTimedOut){console.error("VERIFY_RETRY_NEXT_SCAN");process.exitCode=1;}
     if(sourceError)process.exitCode=1; // never call a source-outage scan SUCCESS
     if(!verifyOnly&&due.length>0&&analysis.count===0){console.error("DUE_GAMES_NOT_ANALYZED:",due.length);process.exitCode=1;}
+    if(!verifyOnly&&analysis.started&&(runReport.savedIds.length!==analysis.count||runReport.rejected>0)){console.error("OFFICIAL_PRE_INCOMPLETE",JSON.stringify({selected:analysis.count,saved:runReport.savedIds.length,rejected:runReport.rejected}));process.exitCode=1;}
     if(completeSnapshot.batchFailed>0){console.error("BATCH_FAILURES:",completeSnapshot.batchFailed);process.exitCode=1;}
   }finally{await browser.close();}
 }
+

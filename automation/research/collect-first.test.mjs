@@ -251,9 +251,10 @@ test("40 samples alone cannot automatically restart heavy PRE",async()=>{
  const {readFile}=await import("node:fs/promises");
  const w=await readFile(new URL("../../.github/workflows/wisetoto-auto-analysis.yml",import.meta.url),"utf8");
  assert.match(w,/WISETOTO_PREDICTION_RESTART_APPROVED/);
- assert.match(w,/const sampleReady=verified>=40/);
- assert.match(w,/const ready=sampleReady&&restartApproved/);
- assert.match(w,/const browserNeeded=process\.env\.VERIFY_DUE==="true"/);
+ assert.match(w,/node automation\/official-pre-health\.mjs --gate/);
+ const gate=await readFile(new URL("../official-pre-audit.mjs",import.meta.url),"utf8");
+ assert.match(gate,/verified>=REQUIRED/);assert.match(gate,/ready=sampleReady&&restartApproved===true&&trackerOk/);
+ assert.match(gate,/browserNeeded:trackerOk&&/);
 });
 
 test("missing initial odds are not assigned a fake first-odds timestamp",()=>{
@@ -310,3 +311,4 @@ test("scoped collector rejects out-of-scope offers even if caller supplied mixed
  assert.deepEqual(c.state.records.map(r=>r.sport).sort(),["야구","축구"].sort());
  assert.throws(()=>collect({...state,records:[{sport:"농구"}]},{ok:true,games:[]},T),/FOCUS_MIGRATION_REQUIRED/);
 });
+
