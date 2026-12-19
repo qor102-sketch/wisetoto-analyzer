@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T11:29:40.633Z",
+  "scannedAt": "2026-12-19T11:39:40.491Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 4,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 4,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -46,14 +46,14 @@
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17306738763,
-        "createdAt": "2026-12-19T11:21:01Z",
-        "workflowRunId": 50480984271,
+        "artifactId": 17307461583,
+        "createdAt": "2026-12-19T11:31:13Z",
+        "workflowRunId": 50481888105,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17306738763,
-            "createdAt": "2026-12-19T11:21:01Z",
+            "artifactId": 17307461583,
+            "createdAt": "2026-12-19T11:31:13Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 39,
             "missing": 0,
@@ -64,15 +64,43 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_SAVED",
+    "preflightDue": 4,
+    "runnerDue": 4,
+    "selected": 3,
+    "saved": 3,
+    "published": 3,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 3,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 1,
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 163506,
+      "idleMs": 3609,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 117407,
+          "processed": 1,
+          "saved": 1
+        },
+        {
+          "atMs": 141706,
+          "processed": 1,
+          "saved": 2
+        },
+        {
+          "atMs": 159897,
+          "processed": 2,
+          "saved": 3
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   }
 }
