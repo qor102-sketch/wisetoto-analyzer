@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T17:31:17.954Z",
+  "scannedAt": "2026-12-19T17:41:24.985Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,8 +17,8 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 11,
-  "feedOrigin": "fresh-fetch-attempt-2",
+  "awaitingPostmatch": 2,
+  "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17320654514,
-        "createdAt": "2026-12-19T17:22:26Z",
-        "workflowRunId": 50516638703,
+        "artifactId": 17321572183,
+        "createdAt": "2026-12-19T17:32:39Z",
+        "workflowRunId": 50517673148,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17320654514,
-            "createdAt": "2026-12-19T17:22:26Z",
+            "artifactId": 17321572183,
+            "createdAt": "2026-12-19T17:32:39Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 62,
             "missing": 0,
@@ -98,418 +98,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797701487466,
-    "eligible": 15,
-    "settled": 9,
-    "marketHit": 22,
-    "marketMiss": 20,
-    "top1Hit": 1,
+    "at": 1797702091312,
+    "eligible": 6,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
+    "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 6
     },
-    "matches": [
-      {
-        "id": "live:betman:맨체스터시티|헐시티|1797692400000|축구:1797692400000",
-        "home": "맨체스터 시티",
-        "away": "헐 시티",
-        "startMs": 1797692400000,
-        "score": [
-          2,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401879199",
-        "hits": 4,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "H -3.5",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:리즈유나이티드|풀럼|1797692400000|축구:1797692400000",
-        "home": "리즈 유나이티드",
-        "away": "풀럼",
-        "startMs": 1797692400000,
-        "score": [
-          3,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401879201",
-        "hits": 2,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:afc본머스|코번트리시티|1797692400000|축구:1797692400000",
-        "home": "AFC본머스",
-        "away": "코번트리 시티",
-        "startMs": 1797692400000,
-        "score": [
-          1,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401878740",
-        "hits": 4,
-        "misses": 1,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:렉섬|퀸즈파크레인저스|1797692400000|축구:1797692400000",
-        "home": "렉섬",
-        "away": "퀸즈파크 레인저스",
-        "startMs": 1797692400000,
-        "score": [
-          2,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401880077",
-        "hits": 1,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:사우샘프턴|블랙번로버스|1797692400000|축구:1797692400000",
-        "home": "사우샘프턴",
-        "away": "블랙번 로버스",
-        "startMs": 1797692400000,
-        "score": [
-          3,
-          2
-        ],
-        "source": "ESPN",
-        "providerGameId": "401880081",
-        "hits": 1,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:노리치시티|울버햄튼원더러스|1797692400000|축구:1797692400000",
-        "home": "노리치 시티",
-        "away": "울버햄튼 원더러스",
-        "startMs": 1797692400000,
-        "score": [
-          3,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401880082",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H +1",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:미들즈브러|포츠머스|1797692400000|축구:1797692400000",
-        "home": "미들즈브러",
-        "away": "포츠머스",
-        "startMs": 1797692400000,
-        "score": [
-          1,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401880084",
-        "hits": 4,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "H -3.5",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:더비카운티|링컨시티|1797692400000|축구:1797692400000",
-        "home": "더비 카운티",
-        "away": "링컨 시티",
-        "startMs": 1797692400000,
-        "score": [
-          1,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401880085",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "언더",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:번리|스토크시티|1797692400000|축구:1797692400000",
-        "home": "번리",
-        "away": "스토크 시티",
-        "startMs": 1797692400000,
-        "score": [
-          3,
-          3
-        ],
-        "source": "ESPN",
-        "providerGameId": "401880086",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797701487723,
+    "at": 1797702091462,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -525,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797701556643,
+    "at": 1797702148926,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
