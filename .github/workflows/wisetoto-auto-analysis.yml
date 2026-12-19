@@ -32,6 +32,11 @@ jobs:
           node-version: "24"
       - name: Run immutable-record unit tests
         run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Audit real official tracker backup recovery without publishing
+        if: github.head_ref == 'fix/official-pre-archive-restore-20261219'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node automation/restore-tracker.mjs --audit-only
       - name: Acquire one historical MLB month for review only
         if: github.head_ref == 'research/sport-specific-v5'
         id: mlb_history_review
@@ -138,15 +143,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p automation-state
-          artifact_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts?name=wisetoto-auto-state&per_page=15" --jq '.artifacts | map(select(.expired == false)) | .[0].id // empty' || true)"
-          if [ -n "$artifact_id" ]; then
-            if curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" \
-              -o /tmp/wisetoto-auto-state.zip; then
-              unzip -oq /tmp/wisetoto-auto-state.zip -d automation-state
-            fi
-          fi
           rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json
+          node automation/restore-tracker.mjs
       - name: Restore persistent pregame market evidence
         id: evidence_restore
         # A 28-day research clock must never restart after GitHub 429/5xx.
@@ -249,6 +247,7 @@ jobs:
             fi
           done
       - name: Check restored official PRE archive against published record IDs
+        id: tracker_validate
         if: always() && steps.nba_optout.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -387,12 +386,12 @@ jobs:
       - name: Generate public read-only dashboard projection
         # A browser timeout must NOT suppress publication of the last restored
         # immutable tracker. Exactly this suppressed 41 frozen rows on 2026-10-27.
-        if: always() && steps.nba_optout.outcome == 'success'
+        if: always() && steps.nba_optout.outcome == 'success' && steps.tracker_validate.outputs.tracker_ok == 'true'
         run: |
           if [ -s automation-state/state.json ]; then node automation/publish.mjs; fi
       - name: Publish site-readable history (no browser secrets)
         id: public_history
-        if: always() && steps.nba_optout.outcome == 'success'
+        if: always() && steps.nba_optout.outcome == 'success' && steps.tracker_validate.outputs.tracker_ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
