@@ -36,7 +36,7 @@ function metrics(r,h,a){
  }
  return out;
 }
-export function settleOfficial(state,ledger,{now=Date.now(),prior=null}={}){
+export function settleOfficial(state,ledger,{now=Date.now(),prior=null,allowedRecordIds=null}={}){
  if(state?.schema!=="wisetoto-auto-v1"||ledger?.schema!==SCHEMA||!Array.isArray(ledger.records))throw Error("OFFICIAL_SETTLEMENT_INPUT_SCHEMA");
  const storage=JSON.parse(state.localStorage[TRACKER_KEY]),rows=Array.isArray(storage)?storage:storage?.records;
  if(!Array.isArray(rows)||rows.some(r=>!r||typeof r.id!=="string")||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error("OFFICIAL_SETTLEMENT_TRACKER_SCHEMA");
@@ -47,6 +47,7 @@ export function settleOfficial(state,ledger,{now=Date.now(),prior=null}={}){
  const report={version:1,at:now,eligible:0,settled:0,marketHit:0,marketMiss:0,top1Hit:0,top1Miss:0,reasons:{},matches:[]};
  const reject=reason=>{report.reasons[reason]=(report.reasons[reason]??0)+1;};
  const next=rows.map(r=>{
+  if(allowedRecordIds&&!allowedRecordIds.has(r.id))return r;
   if(r.verificationStatus!=="PENDING"||sportName(r.sport)!=="축구"||!(r.startMs<now))return r;
   report.eligible++;
   if(!finite(r.capturedAt,r.startMs)||r.capturedAt<=0||r.capturedAt>=r.startMs){reject("INVALID_PRE_TIME");return r;}
@@ -91,8 +92,8 @@ export function settleOfficial(state,ledger,{now=Date.now(),prior=null}={}){
   if(picks[0]?.resultStatus==="MISS")report.top1Miss++;
   report.matches.push({id:r.id,home:r.home,away:r.away,startMs:r.startMs,score:[h,a],source:l.resultSource,providerGameId:l.finalProviderGameId,hits,misses,markets:marketResults.map(x=>({market:x.market,pick:x.pick,actual:x.actualLabel,status:x.resultStatus}))});
   return {...r,...metrics(r,h,a),picks,marketResults,result:truth,verificationStatus:"VERIFIED",verifiedAt:now,
-    verifyWaitReason:null,verifyLastCheckedAt:now,verifyMatchMethod:"TEAM_TIME_EXACT",verifyMatchAudit:"독립 장부 · 종목/리그/킥오프/홈·원정 정확 일치",
-    verifyResultSource:l.resultSource,independentFinal:{ledgerKey:l.key,source:l.resultSource,providerGameId:l.finalProviderGameId,evidence:l.finalEvidence,verifiedAt:l.verifiedAt}};
+    verifyWaitReason:null,verifyLastCheckedAt:now,verifyMatchMethod:"TEAM_TIME_EXACT",verifyMatchAudit:l.historicalRecovery?"독립 과거 결과 · 종목/리그/킥오프/홈·원정 정확 일치":"독립 장부 · 종목/리그/킥오프/홈·원정 정확 일치",
+    verifyResultSource:l.resultSource,independentFinal:{ledgerKey:l.key,source:l.resultSource,providerGameId:l.finalProviderGameId,evidence:l.finalEvidence,verifiedAt:l.verifiedAt,...(l.historicalRecovery?{origin:"HISTORICAL_RESULT_ONLY"}:{})}};
  });
  const updated=report.settled?{...state,localStorage:{...state.localStorage,[TRACKER_KEY]:JSON.stringify(Array.isArray(storage)?next:{...storage,records:next})}}:state;
  return {state:updated,report};

@@ -76,6 +76,29 @@ jobs:
           set -euo pipefail
           gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > /tmp/wisetoto-official-history.json
           node automation/official-backlog-audit.mjs /tmp/wisetoto-official-history.json /tmp/wisetoto-readonly-current-ledger.json
+      - name: Replay exact historical finals against frozen PRE without publishing
+        if: github.head_ref == 'fix/official-historical-recovery-form-20261219'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/settle-official-backlog.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/replay.log"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const line=fs.readFileSync(process.env.WISETOTO_STATE_ROOT+"/replay.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_HISTORICAL_RECOVERY "));
+            const r=JSON.parse(line.slice("OFFICIAL_HISTORICAL_RECOVERY ".length));
+            if(r.eligible<15||r.exactCandidates<15||r.settled<15)throw Error("HISTORICAL_REAL_REPLAY_INCOMPLETE");
+            console.log("HISTORICAL_REAL_REPLAY_CONFIRMED",r.settled,r.marketHit,r.marketMiss);
+          '
+      - name: Audit expanded actual J1 and A-League form history without creating PRE
+        if: github.head_ref == 'fix/official-historical-recovery-form-20261219'
+        run: node automation/official-form-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
       - name: Replay exact independent finals against genuine frozen tracker (read-only)
         if: github.head_ref == 'fix/official-independent-final-link-20261219'
         env:
@@ -175,7 +198,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p automation-state
-          rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json
+          rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json automation-state/official-postmatch.json automation-state/official-backlog-recovery.json
           node automation/restore-tracker.mjs
       - name: Restore persistent pregame market evidence
         id: evidence_restore
@@ -314,6 +337,11 @@ jobs:
         id: independent_settle
         if: always() && steps.tracker_validate.outputs.tracker_ok == 'true' && steps.ledger_restore.outcome == 'success' && steps.nba_optout.outcome == 'success'
         run: node automation/settle-official.mjs
+      - name: Recover historical results of existing frozen PRE (no synthetic PRE)
+        id: historical_settle
+        timeout-minutes: 2
+        if: always() && steps.independent_settle.outcome == 'success' && steps.tracker_validate.outputs.tracker_ok == 'true'
+        run: node automation/settle-official-backlog.mjs
       - name: Archive old fixtures before trimming active ledger
         id: collection_archive
         if: always() && steps.ledger_restore.outcome == 'success' && (steps.ledger_capture.outcome == 'success' || hashFiles('automation-state/collection-checkpoint-ready') != '')
@@ -458,6 +486,7 @@ jobs:
             automation-state/report.md
             automation-state/public-history.json
             automation-state/official-postmatch.json
+            automation-state/official-backlog-recovery.json
             automation-state/official-pre-run.json
           retention-days: 90
           if-no-files-found: error
