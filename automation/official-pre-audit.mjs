@@ -6,6 +6,7 @@ import {isFocusSport} from "./sport-focus.mjs";
 import {sportName,TRACKER_KEY} from "./logic.mjs";
 import {withoutNba} from "./nba-policy.mjs";
 import {summarizeRecord} from "./publish.mjs";
+import {assessShadowCommitments} from "./official-shadow-commitments.mjs";
 const F=Number.isFinite, REQUIRED=40;
 const fields=(o,keys)=>keys.map(k=>o?.[k]??null);
 const pickLock=p=>p==null?null:fields(p,["key","market","pick","probability","odds","marketProbability","expectedValue","edge","grade","score"]);
@@ -30,8 +31,9 @@ export function assessTrackerRestore(raw,published){
   if(p.status==="VERIFIED"&&projected.status==="VERIFIED"&&(!p.result||!projected.result||p.result.homeScore!==projected.result.homeScore||p.result.awayScore!==projected.result.awayScore))finalConflict++;
  }
  const validIds=[...prior,...restored].every(r=>typeof r?.id==="string"&&r.id.trim().length>0);
- const ok=missing===0&&frozenMismatch===0&&finalConflict===0&&validIds&&restoredById.size===restored.length&&publishedIds.size===prior.length;
- return {ok,status:ok?"TRACKER_RESTORE_CONFIRMED":"TRACKER_RESTORE_UNCONFIRMED",publishedCount:prior.length,restoredCount:restored.length,missing,frozenMismatch,finalConflict};
+ const shadowIntegrity=assessShadowCommitments(raw,published);
+ const ok=shadowIntegrity.ok&&missing===0&&frozenMismatch===0&&finalConflict===0&&validIds&&restoredById.size===restored.length&&publishedIds.size===prior.length;
+ return {ok,status:ok?"TRACKER_RESTORE_CONFIRMED":"TRACKER_RESTORE_UNCONFIRMED",publishedCount:prior.length,restoredCount:restored.length,missing,frozenMismatch,finalConflict,shadowIntegrity};
 }
 export function officialPreGate(ledger,health,now,{restartApproved=false,verifyDue=false,trackerIntegrity=null}={}){
  const validLedger=ledger?.schema==="wisetoto-collect-first-v1"&&Array.isArray(ledger.records);
@@ -89,6 +91,7 @@ export function finishOfficialPre(gate,run,execution,publicOutcome,publicHistory
   analysisCoveragePct:coverageBase===null?null:Math.round(10000*saved/coverageBase)/100,
   publicationCoveragePct:coverageBase===null?null:Math.round(10000*published/coverageBase)/100,
   independentForm:run.independentForm??null,
+  handicapCapture:run.handicapCapture??null,
   watchdog:watchdog?{reason:watchdog.reason,elapsedMs:watchdog.elapsedMs,idleMs:watchdog.idleMs,budgetMs:watchdog.budgetMs,idleLimitMs:watchdog.idleLimitMs,events:watchdog.events}:null,
   retryEligibleAtFinish:unresolved?unresolved.filter(r=>r.retryStatus==="RETRY_ELIGIBLE_AT_FINISH").length:null,
   nearKickoffAtFinish:unresolved?unresolved.filter(r=>r.retryStatus==="NEAR_KICKOFF").length:null,
