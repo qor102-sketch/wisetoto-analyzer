@@ -32,7 +32,7 @@ export async function chooseTrackerArchive(items,published,load,{limit=CANDIDATE
    splitFocusStorage(raw.localStorage); // verify the auxiliary append/shadow stores are parseable too
    check=assessTrackerRestore(raw,published);
   }catch{attempts.push({artifactId:a.id,createdAt:a.created_at,status:"ARCHIVE_READ_OR_SCHEMA_FAILED"});continue;}
-  attempts.push({artifactId:a.id,createdAt:a.created_at,status:check.status,restoredCount:check.restoredCount,missing:check.missing,frozenMismatch:check.frozenMismatch,finalConflict:check.finalConflict});
+  attempts.push({artifactId:a.id,createdAt:a.created_at,status:check.status,restoredCount:check.restoredCount,missing:check.missing,frozenMismatch:check.frozenMismatch,finalConflict:check.finalConflict,shadowIntegrity:check.shadowIntegrity});
   if(check.ok)return {raw,diagnostics:{...check,status:"TRACKER_ARCHIVE_SELECTED",artifactId:a.id,createdAt:a.created_at,workflowRunId:a.workflow_run.id,candidateCount:candidates.length,attempts}};
  }
  return {raw:null,diagnostics:{ok:false,status:"NO_COMPLETE_TRACKER_ARCHIVE",candidateCount:candidates.length,publishedCount:published.records.length,attempts}};
