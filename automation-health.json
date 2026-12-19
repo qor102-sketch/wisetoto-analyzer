@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-19T07:09:18.583Z",
+  "scannedAt": "2026-12-19T07:19:11.515Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 1,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 1,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -33,29 +33,29 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 30,
-      "restoredCount": 30,
+      "publishedCount": 31,
+      "restoredCount": 31,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 30,
-        "restoredCount": 30,
+        "publishedCount": 31,
+        "restoredCount": 31,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
-        "artifactId": 17287326720,
-        "createdAt": "2026-12-19T02:49:43Z",
-        "workflowRunId": 50433451617,
+        "artifactId": 17296819750,
+        "createdAt": "2026-12-19T07:11:13Z",
+        "workflowRunId": 50458160489,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17287326720,
-            "createdAt": "2026-12-19T02:49:43Z",
+            "artifactId": 17296819750,
+            "createdAt": "2026-12-19T07:11:13Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 30,
+            "restoredCount": 31,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0
@@ -64,33 +64,15 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 1,
-    "runnerDue": 1,
-    "selected": 1,
-    "saved": 1,
-    "published": 1,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 1,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 20624,
-      "idleMs": 3554,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 17070,
-          "processed": 0,
-          "saved": 1
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   }
 }
