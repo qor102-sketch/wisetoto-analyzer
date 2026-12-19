@@ -45,3 +45,58 @@ test("historical result-only recovery is diagnostic, never a fabricated PRE shad
  const x=handicapReview(state(r,undefined),{schema:SCHEMA,records:[]},start+4*3600000);
  assert.equal(x.historical.n,1);assert.equal(x.prospective.locks,0);
 });
+
+const ordinaryGrid=handicapGrid(...lambda,0);
+const ordinaryOdds={"승":2.25,"무":3.15,"패":3.15};
+const ordinaryTotal=Object.values(ordinaryOdds).reduce((n,x)=>n+1/x,0);
+const ordinaryMarket=Object.fromEntries(Object.entries(ordinaryOdds).map(([l,v])=>[l,1/v/ordinaryTotal]));
+const ordinaryPick=Object.keys(ordinaryGrid).sort((a,b)=>ordinaryGrid[b]-ordinaryGrid[a])[0];
+const ordinary={...pick,key:"seq:122",market:"승무패",pick:ordinaryPick,odds:ordinaryOdds[ordinaryPick],marketProbability:rounded(100*ordinaryMarket[ordinaryPick]),probability:rounded(100*(w*ordinaryGrid[ordinaryPick]+(1-w)*ordinaryMarket[ordinaryPick])),marketSnapshot:{type:"moneyline",line:null,betName:"축구 승무패",betTypeName:"일반 승무패",matchSeq:122},modelSnapshot:{market:"승무패",pick:ordinaryPick,rawProbability:rounded(100*ordinaryGrid[ordinaryPick]),calibrationWeight:w}};
+const ordinaryOffer={...ordinary.marketSnapshot,selections:[{side:"win",label:"승",odds:ordinaryOdds["승"]},{side:"draw",label:"무",odds:ordinaryOdds["무"]},{side:"lose",label:"패",odds:ordinaryOdds["패"]}]};
+const both={...row,marketResults:[ordinary,pick]};
+const bothFeed={games:[{...offer,markets:[ordinaryOffer,...offer.markets]}]};
+test("regulation 1X2 shadow locks alongside handicap without mutating old commitments or conflating cohorts",()=>{
+ const legacy=lockHandicapShadows(null,[row],feed,observe,now).state;
+ const frozen=JSON.stringify(legacy.locks[0]),r=lockHandicapShadows(legacy,[both],bothFeed,observe,now);
+ assert.equal(r.report.newLocks,0);assert.equal(r.report.moneylineNewLocks,1);
+ assert.equal(r.report.eligibleMoneylineMarkets,1);assert.equal(r.report.eligibleHandicapMarkets,1);
+ assert.equal(JSON.stringify(r.state.locks[0]),frozen);
+ const l=r.state.locks[1];assert.equal(l.line,0);assert.equal(l.marketKey,"seq:122");
+ assert.ok(l.draw30["무"]>l.draw15["무"]);assert.equal(l.officialPick,ordinary.pick);
+ const paired=lockHandicapShadows(null,[both],bothFeed,observe,now);
+ assert.equal(paired.report.newLocks,1);assert.equal(paired.report.moneylineNewLocks,1);
+ const rFinal={...final,marketResults:[{...ordinary,actualLabel:"승",resultStatus:ordinary.pick==="승"?"HIT":"MISS"},...final.marketResults]};
+ const report=handicapReview(state(rFinal,paired.state),ledger,start+4*3600000);
+ assert.equal(report.historical.n,1);assert.equal(report.prospective.verifiedFixtures,1);
+ assert.equal(report.matchResult.historical.n,1);assert.equal(report.matchResult.prospective.verifiedFixtures,1);
+ assert.equal(report.matchResult.prospective.market.n,1);assert.equal(report.matchResult.prospective.draw30.n,1);
+ assert.equal(report.matchResult.prospective.manualReviewReady,false);assert.equal(report.autoPromote,false);
+ const tampered=structuredClone(paired.state);tampered.locks.find(l=>l.line===0).draw30=ordinaryGrid;
+ assert.equal(handicapReview(state(rFinal,tampered),ledger,start+4*3600000).matchResult.prospective.verifiedFixtures,0);
+});
+test("full-time ordinary draw tracked independently; history never creates new prospective locks",()=>{
+ const drawFinal={...final,result:{homeScore:1,awayScore:1},marketResults:[{...ordinary,actualLabel:"무",resultStatus:ordinary.pick==="무"?"HIT":"MISS"},{...pick,actualLabel:"패",resultStatus:pick.pick==="패"?"HIT":"MISS"}]};
+ const drawLedger={...ledger,records:[{...ledger.records[0],final:{homeScore:1,awayScore:1}}]};
+ const locked=lockHandicapShadows(null,[both],bothFeed,observe,now).state;
+ const r=handicapReview(state(drawFinal,locked),drawLedger,start+4*3600000);
+ assert.equal(r.matchResult.historical.draw.actualDraw,1);assert.equal(r.matchResult.historical.draw.drawMiss,Number(ordinary.pick!=="무"));
+ assert.equal(r.matchResult.prospective.draw.base.actualDraw,1);assert.equal(r.historical.actualHandicapDraw,0);
+ const untracked=handicapReview(state(drawFinal,undefined),drawLedger,start+4*3600000);
+ assert.equal(untracked.matchResult.historical.n,1);assert.equal(untracked.matchResult.prospective.locks,0);
+});
+test("moneyline requires exact full-time 3-way self-consistent original odds and pre-kickoff lock",()=>{
+ const opts=[
+  [{...ordinary,marketSnapshot:{...ordinary.marketSnapshot,betName:"전반 승무패"}},ordinaryOffer,now],
+  [ordinary,{...ordinaryOffer,betName:"승1패",betTypeName:"승1패"},now],
+  [ordinary,{...ordinaryOffer,line:1},now],
+  [ordinary,{...ordinaryOffer,selections:ordinaryOffer.selections.slice(0,2)},now],
+  [ordinary,{...ordinaryOffer,selections:ordinaryOffer.selections.map(x=>({...x,odds:x.odds+1}))},now],
+  [ordinary,ordinaryOffer,start],
+ ];
+ for(const [p,m,t] of opts){
+  const r=lockHandicapShadows(null,[{...row,marketResults:[p]}],{games:[{...offer,markets:[m]}]},observe,t);
+  assert.equal(r.report.moneylineNewLocks,0);assert.equal(r.state.locks.length,0);
+ }
+ const duplicate={...ordinary,key:"seq:124"};
+ assert.equal(lockHandicapShadows(null,[{...row,marketResults:[ordinary,duplicate]}],bothFeed,observe,now).report.moneylineNewLocks,0);
+});
