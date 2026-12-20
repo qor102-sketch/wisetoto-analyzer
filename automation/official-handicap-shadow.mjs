@@ -5,6 +5,7 @@ import {pathToFileURL} from "node:url";
 import {getRecords,sportName} from "./logic.mjs";
 import {fixtureKey,SCHEMA} from "./research/collect-first.mjs";
 import {identityAudit,retainedIdentity,directLeague} from "./research/fixture-integrity.mjs";
+import {drawGoalProgress,opportunitySummary,DRAW_CAMPAIGN_START} from "./official-draw-goals.mjs";
 import {fitDrawPrior,applyDrawPrior,freezeAdaptiveDraw,verifyAdaptiveDraw} from "./official-draw-adaptive.mjs";
 import {validReviewedOfficialFinal} from "./reviewed-official-final.mjs";
 import {gradeOfficialSoccerPick} from "../WisetotoAnalyzer-LiveFree/src/lib/official-soccer-settlement.mjs";
@@ -151,7 +152,7 @@ const metrics=(g,k)=>{
  if(!g.length)return {...a,brier:null,logLoss:null};
  return {...a,brier:g.reduce((n,r)=>n+S.reduce((z,s)=>z+(r[k][s]-(r.actual===s?1:0))**2,0),0)/g.length,logLoss:g.reduce((n,r)=>n-Math.log(Math.max(1e-12,r[k][r.actual])),0)/g.length};
 };
-export function handicapReview(state,ledger,now){
+export function handicapReview(state,ledger,now,{campaignStart=DRAW_CAMPAIGN_START}={}){
  const rows=getRecords(state),truth=independentResults(rows,ledger,now),historical=[],byId=new Map(rows.map(r=>[r.id,r])),excluded={};
  const skip=x=>excluded[x]=(excluded[x]??0)+1;
  const priorHistory=historyRows(rows,truth);
@@ -166,12 +167,13 @@ export function handicapReview(state,ledger,now){
    historical.push({recordId:r.id,line,actual:grade.actualLabel,official:p.pick,margin:y.h-y.a,drawBoundary:grade.actualLabel==="무",...coherent(p,g)?{poisson:top(g),draw15:top(scaleDraw(g,1.15)),draw30:top(scaleDraw(g,1.30))}:{}});
   }
  }
- const locks=state.meta?.officialHandicapShadow?.locks??[],shadow=[],pending=[];
+ const locks=state.meta?.officialHandicapShadow?.locks??[],shadow=[],pending=[],validLocks=[];
  const seen=new Set();
  for(const l of locks){
   if(seen.has(sid(l))){skip("DUPLICATE_SHADOW_LOCK");continue;}seen.add(sid(l));
   const r=byId.get(l.recordId),p=r?.marketResults?.find(x=>x.key===l.marketKey),y=truth.get(l.recordId);
   if(l.version!==V||!r||!p||!validMarket(p)||l.identity!==exact(r)||l.startMs!==r.startMs||l.capturedAt!==r.capturedAt||![l.observedAt,l.lockedAt].every(F)||l.observedAt>l.capturedAt||l.lockedAt<l.capturedAt||l.lockedAt>=l.startMs||l.lockedAt>now||l.line!==lineOf(p)||l.officialPick!==p.pick||l.officialProbability!==p.probability/100||!["poisson","market","calibrated","draw15"].every(k=>validProb(l[k]))||!same(l.poisson,gridFor(r,p))||!same(l.calibrated,mix(l.poisson,l.market,l.weight))||!same(l.draw15,scaleDraw(l.calibrated,1.15))||(l.line===0&&(!validProb(l.draw30)||!same(l.draw30,scaleDraw(l.calibrated,1.30))))||(l.adaptiveDraw!==undefined&&!verifyAdaptiveDraw(l.adaptiveDraw,l.poisson,l.market,l.line,l.observedAt))){skip("SHADOW_LOCK_INTEGRITY");continue;}
+  validLocks.push(l);
   if(!y){pending.push(l);continue;}
   const grade=gradeOfficialSoccerPick(p,{homeScore:y.h,awayScore:y.a});
   if(!grade||grade.resultStatus!==p.resultStatus){skip("SHADOW_GRADE_CONFLICT");continue;}
@@ -189,16 +191,38 @@ export function handicapReview(state,ledger,now){
   const report=x=>({raw:metrics(x,"raw"),adjusted:metrics(x,"adjusted"),rawDraw:drawAudit(x,"rawPick"),adjustedDraw:drawAudit(x,"adjustedPick"),paired:paired(x,"adjustedPick","rawPick")});
   return {diagnosticOnly:true,strictPriorVerified:true,marketComparisonAvailable:false,all:report(g),fittedOnly:report(fitted),fittedFixtures:fitted.length};
  };
- const adaptiveReport=(isMoneyline,rows)=>{
+ // Choose the representative from the original PRE *before looking at
+ // which results have settled*. A different line cannot replace a missing
+ // or unverified first line and inflate the paired sample.
+ const campaignRows=rows.filter(r=>r.sport==="축구"&&F(r.capturedAt)&&r.capturedAt>=campaignStart&&r.capturedAt<=now&&F(r.startMs)&&r.startMs>r.capturedAt);
+ const adaptiveReport=(isMoneyline,gradedRows)=>{
   const belongs=l=>isMoneyline?l.line===0:l.line!==0;
-  const g=distinct(rows.filter(r=>r.adaptiveDraw)),locksN=locks.filter(l=>belongs(l)&&l.adaptiveDraw).length;
+  const hasMarket=p=>lineOf(p)!==null&&belongs({line:lineOf(p)});
+  const source=campaignRows.filter(r=>(r.marketResults??[]).some(hasMarket));
+  const sourceIds=new Map(),sourceKeys=new Map();
+  for(const r of source){sourceIds.set(r.id,(sourceIds.get(r.id)??0)+1);sourceKeys.set(exact(r),(sourceKeys.get(exact(r))??0)+1);}
+  const reps=new Map(),allExpected=new Set();let conflictingFixtures=0,invalidMarkets=0,unusableFixtures=0;
+  for(const r of source){
+   if(typeof r.id!=="string"||!r.id||!key(r)||!norm(r.league)||sourceIds.get(r.id)!==1||sourceKeys.get(exact(r))!==1){conflictingFixtures++;continue;}
+   const pm=(r.marketResults??[]).filter(hasMarket),usable=pm.filter(p=>validMarket(p)&&/^seq:\d+$/.test(p.key)&&(r.marketResults??[]).filter(x=>x.key===p.key).length===1&&coherent(p,gridFor(r,p)));
+   invalidMarkets+=pm.length-usable.length;
+   if(isMoneyline&&pm.length!==1||!usable.length){unusableFixtures++;continue;}
+   usable.sort((a,b)=>a.key.localeCompare(b.key));
+   for(const p of usable)allExpected.add(JSON.stringify([r.id,p.key]));
+   reps.set(r.id,{recordId:r.id,marketKey:usable[0].key,startMs:r.startMs,line:lineOf(usable[0])});
+  }
+  const expectedIds=new Set([...reps.values()].map(sid)),activeLocks=validLocks.filter(l=>belongs(l)&&l.adaptiveDraw&&allExpected.has(sid(l))&&l.lockedAt>=campaignStart);
+  const lockIds=new Set(activeLocks.map(sid)),representativeLocks=activeLocks.filter(l=>expectedIds.has(sid(l)));
+  const g=gradedRows.filter(r=>r.adaptiveDraw&&expectedIds.has(sid(r))&&lockIds.has(sid(r))),gradedIds=new Set(g.map(sid));
+  const pendingRep=representativeLocks.filter(l=>!gradedIds.has(sid(l)));
   const days=g.length?Math.floor((Math.max(...g.map(r=>r.startMs))-Math.min(...g.map(r=>r.startMs)))/D):0;
   const base=summary(g,"officialPick"),market=metrics(g,"market"),poisson=metrics(g,"poisson"),adaptive=metrics(g,"adaptive"),closeDraw=summary(g,"closeDrawPick");
   const baseDraw=drawAudit(g,"officialPick"),modelDraw=drawAudit(g,"adaptivePick"),closeDrawStats=drawAudit(g,"closeDrawPick");
   const fitted=g.filter(r=>r.adaptiveDraw.fit.reason==="FIT_PRIOR_ONLY").length;
-  const common=g.length>=80&&fitted>=80&&days>=28&&adaptive.brier<=market.brier&&adaptive.logLoss<=market.logLoss&&adaptive.brier<=poisson.brier&&adaptive.logLoss<=poisson.logLoss;
-  const eligible=(m,d)=>common&&m.accuracy>=market.accuracy&&m.accuracy-base.accuracy>=.03&&d.drawHit>baseDraw.drawHit&&d.drawHit>=d.falseDraw;
-  return {locks:locksN,verifiedFixtures:g.length,fittedFixtures:fitted,spanDays:days,base,market,poisson,adaptive,closeDraw,draw:{base:baseDraw,market:drawAudit(g,"marketPick"),adaptive:modelDraw,closeDraw:closeDrawStats},pairedVsOfficial:{adaptive:paired(g,"adaptivePick","officialPick"),closeDraw:paired(g,"closeDrawPick","officialPick")},pairedVsMarket:{adaptive:paired(g,"adaptivePick","marketPick"),closeDraw:paired(g,"closeDrawPick","marketPick")},manualReviewReady:eligible(adaptive,modelDraw),closeDrawManualReviewReady:eligible(closeDraw,closeDrawStats),requiredFixtures:80,requiredFittedFixtures:80,requiredDays:28,marketBenchmarkRequired:true,officialChanged:false,autoPromote:false};
+  const coverage={integrityOk:!excluded.DUPLICATE_SHADOW_LOCK&&!excluded.SHADOW_LOCK_INTEGRITY&&!excluded.SHADOW_GRADE_CONFLICT&&F(campaignStart)&&campaignStart<=now,expectedFixtures:source.length,expectedMarkets:allExpected.size,lockedMarkets:activeLocks.length,missingMarkets:allExpected.size-activeLocks.length,conflictingFixtures,invalidMarkets,unusableFixtures,expectedRepresentativeFixtures:reps.size,lockedRepresentativeFixtures:representativeLocks.length,missingRepresentativeFixtures:reps.size-representativeLocks.length+unusableFixtures,verifiedRepresentativeFixtures:g.length,pendingRepresentativeFixtures:pendingRep.length,overdueRepresentativeFixtures:pendingRep.filter(l=>l.startMs<=now-6*60*M).length,representativePolicy:"FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"};
+  const report={locks:activeLocks.length,verifiedFixtures:g.length,fittedFixtures:fitted,spanDays:days,base,market,poisson,adaptive,closeDraw,draw:{base:baseDraw,market:drawAudit(g,"marketPick"),adaptive:modelDraw,closeDraw:closeDrawStats},pairedVsOfficial:{adaptive:paired(g,"adaptivePick","officialPick"),closeDraw:paired(g,"closeDrawPick","officialPick")},pairedVsMarket:{adaptive:paired(g,"adaptivePick","marketPick"),closeDraw:paired(g,"closeDrawPick","marketPick")},requiredFixtures:80,requiredFittedFixtures:80,requiredDays:28,marketBenchmarkRequired:true,officialChanged:false,autoPromote:false};
+  const goals=drawGoalProgress(report,coverage);
+  return {...report,manualReviewReady:goals.adaptive.manualReviewReady,closeDrawManualReviewReady:goals.closeDraw.manualReviewReady,goalProgress:goals};
  };
  const retrospective=g=>{
   const hist=g.filter(r=>r.poisson);
@@ -215,6 +239,7 @@ export function handicapReview(state,ledger,now){
  // Do not label ordinary draws as handicap draws in the public summary.
  const {actualHandicapDraw,missOnHandicapDraw,byLine,...regularStats}=regular;
  return {version:V,at:now,officialChanged:false,autoPromote:false,
+  drawCampaign:{startedAt:campaignStart,requiredFixturesPerCohort:80,requiredSpanDays:28,sourceOpportunityCoverage:opportunitySummary(ledger,rows,now,campaignStart,{fixtureIdentity:r=>key(r)&&norm(r.league)?exact(r):null,blocked:identityAudit(ledger?.records??[],now).blocked})},
   historical:{...retrospective(historical.filter(r=>r.line!==0)),adaptiveWalkForward:walkForward(false)},prospective:prospective(false),
   matchResult:{historical:{...regularStats,adaptiveWalkForward:walkForward(true)},prospective:prospective(true)},excluded};
 }

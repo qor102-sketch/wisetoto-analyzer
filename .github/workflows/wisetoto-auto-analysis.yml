@@ -166,6 +166,30 @@ jobs:
             if(!integrity.ok||integrity.shadowIntegrity.previous<11||r.prospective.locks<11||r.prospective.verifiedFixtures<8||h.all.raw.n<20||m.all.raw.n<19||h.fittedFixtures<1||m.fittedFixtures<1||r.officialChanged||r.autoPromote||r.prospective.adaptiveDraw.locks!==0||r.matchResult.prospective.adaptiveDraw.locks!==0)throw Error("REAL_ADAPTIVE_DRAW_AUDIT_INCOMPLETE");
             console.log("REAL_ADAPTIVE_DRAW_AUDIT_CONFIRMED",JSON.stringify({integrity,handicap:h,matchResult:m,fits}));
           '
+      - name: Verify live draw campaign goals and observed PRE coverage (read-only)
+        if: github.head_ref == 'fix/draw-validation-goals-20261220'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/official-handicap-shadow.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/goals.log"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            const d=process.env.WISETOTO_STATE_ROOT, read=n=>JSON.parse(fs.readFileSync(d+"/"+n,"utf8"));
+            const integrity=assessTrackerRestore(read("state.json"),read("prior-public-history.json"));
+            const line=fs.readFileSync(d+"/goals.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_HANDICAP_REVIEW "));
+            const r=JSON.parse(line.slice("OFFICIAL_HANDICAP_REVIEW ".length)),h=r.prospective.adaptiveDraw,m=r.matchResult.prospective.adaptiveDraw,c=r.drawCampaign.sourceOpportunityCoverage;
+            if(!integrity.ok||integrity.shadowIntegrity.previous<11||r.prospective.locks<11||!c||c.allIssuedGamesProven!==false||r.autoPromote||r.officialChanged)throw Error("DRAW_CAMPAIGN_INTEGRITY_UNCONFIRMED");
+            for(const x of [h,m]){const g=x.goalProgress;if(!g||g.sample.verified.value!==x.verifiedFixtures||g.coverage.verifiedRepresentativeFixtures!==x.verifiedFixtures||g.sample.verified.target!==80||g.sample.spanDays.target!==28||x.verifiedFixtures<80&&(x.manualReviewReady||x.closeDrawManualReviewReady)||x.verifiedFixtures===0&&g.adaptive.goals.accuracyGainPp.value!==null)throw Error("DRAW_CAMPAIGN_SAMPLE_INCONSISTENT");}
+            console.log("REAL_DRAW_CAMPAIGN_GOALS_CONFIRMED",JSON.stringify({integrity,campaign:r.drawCampaign,handicap:h.goalProgress,matchResult:m.goalProgress}));
+          '
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
