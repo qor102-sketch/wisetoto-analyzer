@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T10:31:48.827Z",
+  "scannedAt": "2026-12-20T10:41:50.825Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,14 +10,14 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 2,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 2,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 1,
+  "awaitingPostmatch": 0,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -29,54 +29,54 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": true,
+    "browserNeeded": false,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 66,
-      "restoredCount": 66,
+      "publishedCount": 68,
+      "restoredCount": 68,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 19,
-        "restored": 19,
+        "previous": 23,
+        "restored": 23,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 66,
-        "restoredCount": 66,
+        "publishedCount": 68,
+        "restoredCount": 68,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 19,
-          "restored": 19,
+          "previous": 23,
+          "restored": 23,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17360324565,
-        "createdAt": "2026-12-20T10:22:42Z",
-        "workflowRunId": 50612782281,
+        "artifactId": 17361027764,
+        "createdAt": "2026-12-20T10:33:31Z",
+        "workflowRunId": 50613745959,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17360324565,
-            "createdAt": "2026-12-20T10:22:42Z",
+            "artifactId": 17361027764,
+            "createdAt": "2026-12-20T10:33:31Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 66,
+            "restoredCount": 68,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 19,
-              "restored": 19,
+              "previous": 23,
+              "restored": 23,
               "missing": 0,
               "mismatch": 0
             }
@@ -85,140 +85,32 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 2,
-    "runnerDue": 2,
-    "selected": 2,
-    "saved": 2,
-    "published": 2,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 2,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "analysisCoveragePct": 100,
-    "publicationCoveragePct": 100,
-    "independentForm": {
-      "version": "official-espn-form-v1",
-      "requested": 2,
-      "eligible": 2,
-      "ready": 2,
-      "diagnosticOnly": false,
-      "results": [
-        {
-          "key": "축구|1797773400000|sc캄뷔르|흐로닝언",
-          "home": "SC캄뷔르",
-          "away": "흐로닝언",
-          "league": "네덜란드 에레디비시",
-          "homeCount": 9,
-          "awayCount": 9,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 60,
-          "extraHistoryDaysAttempted": 36,
-          "expansionStatus": "EXPANDED"
-        },
-        {
-          "key": "축구|1797773400000|페예노르트|트벤테",
-          "home": "페예노르트",
-          "away": "트벤테",
-          "league": "네덜란드 에레디비시",
-          "homeCount": 8,
-          "awayCount": 7,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 60,
-          "extraHistoryDaysAttempted": 36,
-          "expansionStatus": "EXPANDED"
-        }
-      ]
-    },
-    "handicapCapture": {
-      "attemptedFixtures": 2,
-      "newLocks": 2,
-      "moneylineNewLocks": 2,
-      "eligibleHandicapMarkets": 2,
-      "eligibleMoneylineMarkets": 2,
-      "reasons": {},
-      "moneylineReasons": {}
-    },
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 67226,
-      "idleMs": 3639,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 25255,
-          "processed": 0,
-          "saved": 1
-        },
-        {
-          "atMs": 63587,
-          "processed": 1,
-          "saved": 2
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797762718075,
-    "eligible": 1,
-    "settled": 1,
-    "marketHit": 3,
-    "marketMiss": 1,
+    "at": 1797763317192,
+    "eligible": 0,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {},
-    "matches": [
-      {
-        "id": "live:betman:애들레이드유나이티드|뉴캐슬제츠|1797753600000|축구:1797753600000",
-        "home": "애들레이드 유나이티드",
-        "away": "뉴캐슬 제츠",
-        "startMs": 1797753600000,
-        "score": [
-          1,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401892118",
-        "hits": 3,
-        "misses": 1,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797762718288,
+    "at": 1797763317378,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -234,7 +126,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797762809031,
+    "at": 1797763330881,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -1181,19 +1073,19 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 2,
-    "newLocks": 2,
-    "eligibleMarkets": 2,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 2,
-    "newLocks": 2,
-    "eligibleMarkets": 2,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   }
 }
