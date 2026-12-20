@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T16:07:00.171Z",
+  "scannedAt": "2026-12-20T16:17:06.097Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -12,7 +12,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 7,
+  "awaitingPostmatch": 5,
   "feedOrigin": "none",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17375020250,
-        "createdAt": "2026-12-20T15:58:01Z",
-        "workflowRunId": 50646957730,
+        "artifactId": 17375221823,
+        "createdAt": "2026-12-20T16:08:22Z",
+        "workflowRunId": 50648048642,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17375020250,
-            "createdAt": "2026-12-20T15:58:01Z",
+            "artifactId": 17375221823,
+            "createdAt": "2026-12-20T16:08:22Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 78,
             "missing": 0,
@@ -93,102 +93,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797782833818,
-    "eligible": 10,
-    "settled": 2,
-    "marketHit": 3,
-    "marketMiss": 5,
+    "at": 1797783440614,
+    "eligible": 8,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 8
     },
-    "matches": [
-      {
-        "id": "live:betman:페예노르트|트벤테|1797773400000|축구:1797773400000",
-        "home": "페예노르트",
-        "away": "트벤테",
-        "startMs": 1797773400000,
-        "score": [
-          1,
-          4
-        ],
-        "source": "ESPN",
-        "providerGameId": "401875509",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:캄뷔르|흐로닝언|1797773400000|축구:1797773400000",
-        "home": "SC캄뷔르",
-        "away": "흐로닝언",
-        "startMs": 1797773400000,
-        "score": [
-          1,
-          2
-        ],
-        "source": "ESPN",
-        "providerGameId": "401875504",
-        "hits": 1,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "H +1",
-            "pick": "승",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "오버",
-            "actual": "언더",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797782833992,
+    "at": 1797783440765,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -204,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797782900882,
+    "at": 1797783506860,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
