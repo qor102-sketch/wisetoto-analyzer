@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T15:37:02.458Z",
+  "scannedAt": "2026-12-20T15:46:58.152Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -12,7 +12,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 3,
+  "awaitingPostmatch": 2,
   "feedOrigin": "none",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17372888904,
-        "createdAt": "2026-12-20T15:28:32Z",
-        "workflowRunId": 50643746778,
+        "artifactId": 17374060697,
+        "createdAt": "2026-12-20T15:38:23Z",
+        "workflowRunId": 50644841215,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17372888904,
-            "createdAt": "2026-12-20T15:28:32Z",
+            "artifactId": 17374060697,
+            "createdAt": "2026-12-20T15:38:23Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 78,
             "missing": 0,
@@ -93,62 +93,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797781038963,
+    "at": 1797781631712,
     "eligible": 10,
-    "settled": 1,
-    "marketHit": 2,
-    "marketMiss": 2,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 9
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 10
     },
-    "matches": [
-      {
-        "id": "live:betman:라요바예카노|말라가|1797771600000|축구:1797771600000",
-        "home": "라요 바예카노",
-        "away": "말라가",
-        "startMs": 1797771600000,
-        "score": [
-          3,
-          2
-        ],
-        "source": "ESPN",
-        "providerGameId": "401882759",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797781039208,
+    "at": 1797781631895,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -164,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797781100185,
+    "at": 1797781690452,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
