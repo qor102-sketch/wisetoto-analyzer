@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T00:01:25.382Z",
+  "scannedAt": "2026-12-20T00:11:30.295Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17337456768,
-        "createdAt": "2026-12-19T23:55:47Z",
-        "workflowRunId": 50555976314,
+        "artifactId": 17337088302,
+        "createdAt": "2026-12-20T00:01:41Z",
+        "workflowRunId": 50556907206,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17337456768,
-            "createdAt": "2026-12-19T23:55:47Z",
+            "artifactId": 17337088302,
+            "createdAt": "2026-12-20T00:01:41Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 62,
             "missing": 0,
@@ -98,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797724889442,
+    "at": 1797725494334,
     "eligible": 0,
     "settled": 0,
     "marketHit": 0,
@@ -110,7 +110,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797724889587,
+    "at": 1797725494511,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -126,7 +126,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797724900053,
+    "at": 1797725505869,
     "officialChanged": false,
     "autoPromote": false,
     "historical": {
@@ -198,6 +198,84 @@
           "miss": 4,
           "accuracy": 0.7142857142857143
         }
+      },
+      "adaptiveWalkForward": {
+        "diagnosticOnly": true,
+        "strictPriorVerified": true,
+        "marketComparisonAvailable": false,
+        "all": {
+          "raw": {
+            "n": 52,
+            "hit": 24,
+            "miss": 28,
+            "accuracy": 0.46153846153846156,
+            "brier": 0.6741584502572556,
+            "logLoss": 1.1067065477472513
+          },
+          "adjusted": {
+            "n": 52,
+            "hit": 24,
+            "miss": 28,
+            "accuracy": 0.46153846153846156,
+            "brier": 0.6758286983582773,
+            "logLoss": 1.1122291329619245
+          },
+          "rawDraw": {
+            "actualDraw": 15,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 15,
+            "falseDraw": 0
+          },
+          "adjustedDraw": {
+            "actualDraw": 15,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 15,
+            "falseDraw": 0
+          },
+          "paired": {
+            "candidateOnly": 0,
+            "baselineOnly": 0
+          }
+        },
+        "fittedOnly": {
+          "raw": {
+            "n": 10,
+            "hit": 5,
+            "miss": 5,
+            "accuracy": 0.5,
+            "brier": 0.662751516579697,
+            "logLoss": 1.093451856124387
+          },
+          "adjusted": {
+            "n": 10,
+            "hit": 5,
+            "miss": 5,
+            "accuracy": 0.5,
+            "brier": 0.67143680670501,
+            "logLoss": 1.1221692992406875
+          },
+          "rawDraw": {
+            "actualDraw": 1,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 1,
+            "falseDraw": 0
+          },
+          "adjustedDraw": {
+            "actualDraw": 1,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 1,
+            "falseDraw": 0
+          },
+          "paired": {
+            "candidateOnly": 0,
+            "baselineOnly": 0
+          }
+        },
+        "fittedFixtures": 10
       }
     },
     "prospective": {
@@ -282,6 +360,106 @@
         }
       },
       "changedSelection": 1,
+      "adaptiveDraw": {
+        "locks": 0,
+        "verifiedFixtures": 0,
+        "fittedFixtures": 0,
+        "spanDays": 0,
+        "base": {
+          "n": 0,
+          "hit": 0,
+          "miss": 0,
+          "accuracy": null
+        },
+        "market": {
+          "n": 0,
+          "hit": 0,
+          "miss": 0,
+          "accuracy": null,
+          "brier": null,
+          "logLoss": null
+        },
+        "poisson": {
+          "n": 0,
+          "hit": 0,
+          "miss": 0,
+          "accuracy": null,
+          "brier": null,
+          "logLoss": null
+        },
+        "adaptive": {
+          "n": 0,
+          "hit": 0,
+          "miss": 0,
+          "accuracy": null,
+          "brier": null,
+          "logLoss": null
+        },
+        "closeDraw": {
+          "n": 0,
+          "hit": 0,
+          "miss": 0,
+          "accuracy": null
+        },
+        "draw": {
+          "base": {
+            "actualDraw": 0,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 0,
+            "falseDraw": 0
+          },
+          "market": {
+            "actualDraw": 0,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 0,
+            "falseDraw": 0
+          },
+          "adaptive": {
+            "actualDraw": 0,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 0,
+            "falseDraw": 0
+          },
+          "closeDraw": {
+            "actualDraw": 0,
+            "predictedDraw": 0,
+            "drawHit": 0,
+            "drawMiss": 0,
+            "falseDraw": 0
+          }
+        },
+        "pairedVsOfficial": {
+          "adaptive": {
+            "candidateOnly": 0,
+            "baselineOnly": 0
+          },
+          "closeDraw": {
+            "candidateOnly": 0,
+            "baselineOnly": 0
+          }
+        },
+        "pairedVsMarket": {
+          "adaptive": {
+            "candidateOnly": 0,
+            "baselineOnly": 0
+          },
+          "closeDraw": {
+            "candidateOnly": 0,
+            "baselineOnly": 0
+          }
+        },
+        "manualReviewReady": false,
+        "closeDrawManualReviewReady": false,
+        "requiredFixtures": 80,
+        "requiredFittedFixtures": 80,
+        "requiredDays": 28,
+        "marketBenchmarkRequired": true,
+        "officialChanged": false,
+        "autoPromote": false
+      },
       "requiredFixtures": 80,
       "requiredDays": 28,
       "manualReviewReady": false,
@@ -329,6 +507,84 @@
             "miss": 27,
             "accuracy": 0.4807692307692308
           }
+        },
+        "adaptiveWalkForward": {
+          "diagnosticOnly": true,
+          "strictPriorVerified": true,
+          "marketComparisonAvailable": false,
+          "all": {
+            "raw": {
+              "n": 52,
+              "hit": 25,
+              "miss": 27,
+              "accuracy": 0.4807692307692308,
+              "brier": 0.6587642381328579,
+              "logLoss": 1.0894824923241513
+            },
+            "adjusted": {
+              "n": 52,
+              "hit": 25,
+              "miss": 27,
+              "accuracy": 0.4807692307692308,
+              "brier": 0.6586796708202829,
+              "logLoss": 1.0895266564691075
+            },
+            "rawDraw": {
+              "actualDraw": 16,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 16,
+              "falseDraw": 0
+            },
+            "adjustedDraw": {
+              "actualDraw": 16,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 16,
+              "falseDraw": 0
+            },
+            "paired": {
+              "candidateOnly": 0,
+              "baselineOnly": 0
+            }
+          },
+          "fittedOnly": {
+            "raw": {
+              "n": 10,
+              "hit": 4,
+              "miss": 6,
+              "accuracy": 0.4,
+              "brier": 0.6665807966547639,
+              "logLoss": 1.0960190463833248
+            },
+            "adjusted": {
+              "n": 10,
+              "hit": 4,
+              "miss": 6,
+              "accuracy": 0.4,
+              "brier": 0.6661410466293736,
+              "logLoss": 1.0962486999370964
+            },
+            "rawDraw": {
+              "actualDraw": 2,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 2,
+              "falseDraw": 0
+            },
+            "adjustedDraw": {
+              "actualDraw": 2,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 2,
+              "falseDraw": 0
+            },
+            "paired": {
+              "candidateOnly": 0,
+              "baselineOnly": 0
+            }
+          },
+          "fittedFixtures": 10
         }
       },
       "prospective": {
@@ -428,6 +684,106 @@
           }
         },
         "changedSelection": 0,
+        "adaptiveDraw": {
+          "locks": 0,
+          "verifiedFixtures": 0,
+          "fittedFixtures": 0,
+          "spanDays": 0,
+          "base": {
+            "n": 0,
+            "hit": 0,
+            "miss": 0,
+            "accuracy": null
+          },
+          "market": {
+            "n": 0,
+            "hit": 0,
+            "miss": 0,
+            "accuracy": null,
+            "brier": null,
+            "logLoss": null
+          },
+          "poisson": {
+            "n": 0,
+            "hit": 0,
+            "miss": 0,
+            "accuracy": null,
+            "brier": null,
+            "logLoss": null
+          },
+          "adaptive": {
+            "n": 0,
+            "hit": 0,
+            "miss": 0,
+            "accuracy": null,
+            "brier": null,
+            "logLoss": null
+          },
+          "closeDraw": {
+            "n": 0,
+            "hit": 0,
+            "miss": 0,
+            "accuracy": null
+          },
+          "draw": {
+            "base": {
+              "actualDraw": 0,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 0,
+              "falseDraw": 0
+            },
+            "market": {
+              "actualDraw": 0,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 0,
+              "falseDraw": 0
+            },
+            "adaptive": {
+              "actualDraw": 0,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 0,
+              "falseDraw": 0
+            },
+            "closeDraw": {
+              "actualDraw": 0,
+              "predictedDraw": 0,
+              "drawHit": 0,
+              "drawMiss": 0,
+              "falseDraw": 0
+            }
+          },
+          "pairedVsOfficial": {
+            "adaptive": {
+              "candidateOnly": 0,
+              "baselineOnly": 0
+            },
+            "closeDraw": {
+              "candidateOnly": 0,
+              "baselineOnly": 0
+            }
+          },
+          "pairedVsMarket": {
+            "adaptive": {
+              "candidateOnly": 0,
+              "baselineOnly": 0
+            },
+            "closeDraw": {
+              "candidateOnly": 0,
+              "baselineOnly": 0
+            }
+          },
+          "manualReviewReady": false,
+          "closeDrawManualReviewReady": false,
+          "requiredFixtures": 80,
+          "requiredFittedFixtures": 80,
+          "requiredDays": 28,
+          "marketBenchmarkRequired": true,
+          "officialChanged": false,
+          "autoPromote": false
+        },
         "requiredFixtures": 80,
         "requiredDays": 28,
         "manualReviewReady": false,
