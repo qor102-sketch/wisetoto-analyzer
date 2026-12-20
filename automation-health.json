@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T16:37:13.083Z",
+  "scannedAt": "2026-12-20T16:46:58.919Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -12,7 +12,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 6,
+  "awaitingPostmatch": 1,
   "feedOrigin": "none",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17376485030,
-        "createdAt": "2026-12-20T16:28:41Z",
-        "workflowRunId": 50650207727,
+        "artifactId": 17375653354,
+        "createdAt": "2026-12-20T16:38:37Z",
+        "workflowRunId": 50651291334,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17376485030,
-            "createdAt": "2026-12-20T16:28:41Z",
+            "artifactId": 17375653354,
+            "createdAt": "2026-12-20T16:38:37Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 78,
             "missing": 0,
@@ -93,246 +93,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797784653722,
-    "eligible": 10,
-    "settled": 5,
-    "marketHit": 12,
-    "marketMiss": 12,
+    "at": 1797785231484,
+    "eligible": 5,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 5
     },
-    "matches": [
-      {
-        "id": "live:betman:베네치아|ac몬차|1797775200000|축구:1797775200000",
-        "home": "베네치아",
-        "away": "AC몬차",
-        "startMs": 1797775200000,
-        "score": [
-          1,
-          2
-        ],
-        "source": "ESPN",
-        "providerGameId": "401875118",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:토리노|칼리아리|1797775200000|축구:1797775200000",
-        "home": "토리노",
-        "away": "칼리아리",
-        "startMs": 1797775200000,
-        "score": [
-          1,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401874785",
-        "hits": 1,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "언더",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:선덜랜드|크리스털팰리스|1797775200000|축구:1797775200000",
-        "home": "선덜랜드",
-        "away": "크리스털 팰리스",
-        "startMs": 1797775200000,
-        "score": [
-          2,
-          2
-        ],
-        "source": "ESPN",
-        "providerGameId": "401878738",
-        "hits": 4,
-        "misses": 1,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:노팅엄포리스트|에버턴|1797775200000|축구:1797775200000",
-        "home": "노팅엄 포리스트",
-        "away": "에버턴",
-        "startMs": 1797775200000,
-        "score": [
-          2,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401879198",
-        "hits": 3,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:브라이턴호브앨비언|입스위치타운|1797775200000|축구:1797775200000",
-        "home": "브라이턴&호브 앨비언",
-        "away": "입스위치 타운",
-        "startMs": 1797775200000,
-        "score": [
-          4,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401878739",
-        "hits": 2,
-        "misses": 4,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -3.5",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797784653921,
+    "at": 1797785231663,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -348,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797784715358,
+    "at": 1797785301398,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
