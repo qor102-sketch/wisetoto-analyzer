@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T17:07:07.999Z",
+  "scannedAt": "2026-12-20T17:17:10.915Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17375964603,
-        "createdAt": "2026-12-20T16:58:25Z",
-        "workflowRunId": 50653416335,
+        "artifactId": 17377512225,
+        "createdAt": "2026-12-20T17:07:50Z",
+        "workflowRunId": 50654491871,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17375964603,
-            "createdAt": "2026-12-20T16:58:25Z",
+            "artifactId": 17377512225,
+            "createdAt": "2026-12-20T17:07:50Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 78,
             "missing": 0,
@@ -93,68 +93,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797786442572,
-    "eligible": 5,
-    "settled": 1,
-    "marketHit": 3,
-    "marketMiss": 2,
+    "at": 1797787044422,
+    "eligible": 4,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 4
     },
-    "matches": [
-      {
-        "id": "live:betman:프라이부르크|vfb슈투트가르트|1797777000000|축구:1797777000000",
-        "home": "SC프라이부르크",
-        "away": "VfB슈투트가르트",
-        "startMs": 1797777000000,
-        "score": [
-          2,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401884697",
-        "hits": 3,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797786442765,
+    "at": 1797787044608,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -170,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797786467579,
+    "at": 1797787111264,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
