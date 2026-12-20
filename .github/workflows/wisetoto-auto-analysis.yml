@@ -139,6 +139,33 @@ jobs:
             if(!integrity.ok||integrity.shadowIntegrity.previous<11||r.prospective.locks<11||r.prospective.verifiedFixtures<8||r.matchResult.historical.n<19||r.matchResult.historical.draw.drawMiss<5||r.matchResult.prospective.locks!==0||r.officialChanged||r.autoPromote)throw Error("REAL_OVERNIGHT_SHADOW_AUDIT_INCOMPLETE");
             console.log("REAL_OVERNIGHT_SHADOW_AUDIT_CONFIRMED",JSON.stringify({integrity,handicap:r.prospective,matchResult:r.matchResult}));
           '
+      - name: Audit adaptive draw calibration on genuine frozen PRE history (read-only)
+        if: github.head_ref == 'fix/official-adaptive-draw-20261220'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/official-handicap-shadow.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/adaptive.log"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            import {buildDrawCalibrationHistory} from "./automation/official-handicap-shadow.mjs";
+            import {getRecords} from "./automation/logic.mjs";
+            import {fitDrawPrior} from "./automation/official-draw-adaptive.mjs";
+            const d=process.env.WISETOTO_STATE_ROOT, read=n=>JSON.parse(fs.readFileSync(d+"/"+n,"utf8"));
+            const state=read("state.json"),ledger=read("collect-first-state.json"),integrity=assessTrackerRestore(state,read("prior-public-history.json"));
+            const line=fs.readFileSync(d+"/adaptive.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_HANDICAP_REVIEW "));
+            const r=JSON.parse(line.slice("OFFICIAL_HANDICAP_REVIEW ".length)),h=r.historical.adaptiveWalkForward,m=r.matchResult.historical.adaptiveWalkForward;
+            const now=Date.now(),prior=buildDrawCalibrationHistory(getRecords(state),ledger,now),fits=[0,1,2,3].map(l=>fitDrawPrior(prior,l,now));
+            if(!integrity.ok||integrity.shadowIntegrity.previous<11||r.prospective.locks<11||r.prospective.verifiedFixtures<8||h.all.raw.n<20||m.all.raw.n<19||h.fittedFixtures<1||m.fittedFixtures<1||r.officialChanged||r.autoPromote||r.prospective.adaptiveDraw.locks!==0||r.matchResult.prospective.adaptiveDraw.locks!==0)throw Error("REAL_ADAPTIVE_DRAW_AUDIT_INCOMPLETE");
+            console.log("REAL_ADAPTIVE_DRAW_AUDIT_CONFIRMED",JSON.stringify({integrity,handicap:h,matchResult:m,fits}));
+          '
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json

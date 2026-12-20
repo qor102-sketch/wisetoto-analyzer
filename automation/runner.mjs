@@ -7,7 +7,7 @@ import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport
 import {auditSelectedLocks} from "./official-pre-audit.mjs";
 import {createPreWatchdog,preBatchBudget,unresolvedPreFixtures} from "./pre-watchdog.mjs";
 import {prepareOfficialForm} from "./official-form.mjs";
-import {lockHandicapShadows} from "./official-handicap-shadow.mjs";
+import {lockHandicapShadows,buildDrawCalibrationHistory} from "./official-handicap-shadow.mjs";
 
 const base=(process.env.WISETOTO_URL||"https://wisetoto-analyzer.vercel.app").replace(/\/+$/,"");
 await fs.mkdir(path.dirname(STATE_FILE),{recursive:true});
@@ -60,6 +60,7 @@ if(process.argv.includes("--preflight")){
   const browserRows=[...previous].sort((a,b)=>Number(b.startMs>=now||dueVerifications([b],now).length>0)-Number(a.startMs>=now||dueVerifications([a],now).length>0)||Number(b.capturedAt)-Number(a.capturedAt)).slice(0,300);
   const browserSeed={[TRACKER_KEY]:JSON.stringify(browserRows)};
   let runReport={runnerDue:due.length,selected:0,savedIds:[],rejected:0,analysisCompleted:0,analysisFailed:0,reason:"PRE_NOT_STARTED"};
+  let priorDrawHistory=[];
   const shadowLock=rows=>{
     if(!rows.length||verifyOnly)return;
     const summary=runReport.handicapCapture??{attemptedFixtures:0,newLocks:0,moneylineNewLocks:0,eligibleHandicapMarkets:0,eligibleMoneylineMarkets:0,reasons:{},moneylineReasons:{}};
@@ -69,7 +70,7 @@ if(process.argv.includes("--preflight")){
     if(!soccer.length)return;
     if(!feedPayload){summary.reasons.FEED_UNAVAILABLE=(summary.reasons.FEED_UNAVAILABLE??0)+soccer.length;summary.moneylineReasons.FEED_UNAVAILABLE=(summary.moneylineReasons.FEED_UNAVAILABLE??0)+soccer.length;return;}
     try{
-      const s=lockHandicapShadows(old.meta?.officialHandicapShadow,rows,feedPayload,feedObservedAt,Date.now());
+      const s=lockHandicapShadows(old.meta?.officialHandicapShadow,rows,feedPayload,feedObservedAt,Date.now(),priorDrawHistory);
       old.meta={...old.meta,officialHandicapShadow:s.state};
       for(const k of ["newLocks","moneylineNewLocks","eligibleHandicapMarkets","eligibleMoneylineMarkets"])summary[k]+=s.report[k];
       for(const k of ["reasons","moneylineReasons"])for(const [reason,count] of Object.entries(s.report[k]))summary[k][reason]=(summary[k][reason]??0)+count;
@@ -86,6 +87,11 @@ if(process.argv.includes("--preflight")){
   // unavailable source gracefully retains the existing model/quality gate.
   if(!verifyOnly&&due.length){
     const ledger=await fs.readFile("automation-state/collect-first-state.json","utf8").then(JSON.parse).catch(()=>null);
+    // This is the immutable original tracker, not the current batch. Only
+    // results verified before the exact preflight quote may train the model.
+    try{priorDrawHistory=buildDrawCalibrationHistory(previous,ledger,feedObservedAt);console.log("OFFICIAL_DRAW_PRIOR_HISTORY "+JSON.stringify({rows:priorDrawHistory.length,asOf:feedObservedAt}));}
+    catch(e){console.error("OFFICIAL_DRAW_PRIOR_HELD",String(e.message).slice(0,120));}
+
     const enriched=await prepareOfficialForm(due,ledger?.records??[]);
     await context.addInitScript(value=>{window.__wisetotoRecentFormV1=value;},enriched.entries);
     runReport.independentForm=enriched.report;await saveRun();

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {handicapGrid,lockHandicapShadows,handicapReview} from "./official-handicap-shadow.mjs";
+import {handicapGrid,lockHandicapShadows,handicapReview,buildDrawCalibrationHistory} from "./official-handicap-shadow.mjs";
 import {TRACKER_KEY} from "./logic.mjs";
 import {fixtureKey,SCHEMA} from "./research/collect-first.mjs";
 const D=86400000,M=60000,start=Date.parse("2026-12-19T15:00:00Z"),captured=start-30*M,now=captured+1000;
@@ -99,4 +99,32 @@ test("moneyline requires exact full-time 3-way self-consistent original odds and
  }
  const duplicate={...ordinary,key:"seq:124"};
  assert.equal(lockHandicapShadows(null,[{...row,marketResults:[ordinary,duplicate]}],bothFeed,observe,now).report.moneylineNewLocks,0);
+});
+
+test("adaptive candidate is genuinely frozen before kickoff, isolated from legacy cohorts and refuses a modified draw lock",()=>{
+ const legacy=lockHandicapShadows(null,[row],feed,observe,now).state;
+ // Simulate an existing v1 lock created before adaptive candidates existed.
+ delete legacy.locks[0].adaptiveDraw;
+ const original=JSON.stringify(legacy.locks[0]);
+ const added=lockHandicapShadows(legacy,[both],bothFeed,observe,now).state;
+ assert.equal(JSON.stringify(added.locks[0]),original);
+ const m=added.locks.find(l=>l.line===0);
+ assert.ok(m.adaptiveDraw);assert.equal(m.adaptiveDraw.fit.cutoff,observe);
+ const r={...final,marketResults:[{...ordinary,actualLabel:"승",resultStatus:ordinary.pick==="승"?"HIT":"MISS"},...final.marketResults]};
+ const report=handicapReview(state(r,added),ledger,start+4*3600000);
+ assert.equal(report.prospective.verifiedFixtures,1);
+ assert.equal(report.prospective.adaptiveDraw.locks,0);
+ assert.equal(report.matchResult.prospective.adaptiveDraw.verifiedFixtures,1);
+ assert.equal(report.matchResult.prospective.adaptiveDraw.manualReviewReady,false);
+ assert.equal(report.matchResult.historical.adaptiveWalkForward.fittedFixtures,0);
+ const altered=structuredClone(added);altered.locks.find(l=>l.line===0).adaptiveDraw.fit.cutoff=now;
+ assert.equal(handicapReview(state(r,altered),ledger,start+4*3600000).matchResult.prospective.adaptiveDraw.verifiedFixtures,0);
+});
+
+test("prior history never uses results verified after the offer snapshot or unconfirmed independent scores",()=>{
+ const early=start+2*3600000,late=start+4*3600000;
+ assert.equal(buildDrawCalibrationHistory([final],ledger,early).length,0);
+ assert.equal(buildDrawCalibrationHistory([final],ledger,late).length,1);
+ assert.equal(buildDrawCalibrationHistory([final],{schema:SCHEMA,records:[]},late).length,0);
+ assert.equal(buildDrawCalibrationHistory([final],{...ledger,records:[{...ledger.records[0],final:{homeScore:3,awayScore:0}}]},late).length,0);
 });
