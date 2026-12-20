@@ -111,14 +111,14 @@ test("adaptive candidate is genuinely frozen before kickoff, isolated from legac
  const m=added.locks.find(l=>l.line===0);
  assert.ok(m.adaptiveDraw);assert.equal(m.adaptiveDraw.fit.cutoff,observe);
  const r={...final,marketResults:[{...ordinary,actualLabel:"승",resultStatus:ordinary.pick==="승"?"HIT":"MISS"},...final.marketResults]};
- const report=handicapReview(state(r,added),ledger,start+4*3600000);
+ const report=handicapReview(state(r,added),ledger,start+4*3600000,{campaignStart:captured-1});
  assert.equal(report.prospective.verifiedFixtures,1);
  assert.equal(report.prospective.adaptiveDraw.locks,0);
  assert.equal(report.matchResult.prospective.adaptiveDraw.verifiedFixtures,1);
  assert.equal(report.matchResult.prospective.adaptiveDraw.manualReviewReady,false);
  assert.equal(report.matchResult.historical.adaptiveWalkForward.fittedFixtures,0);
  const altered=structuredClone(added);altered.locks.find(l=>l.line===0).adaptiveDraw.fit.cutoff=now;
- assert.equal(handicapReview(state(r,altered),ledger,start+4*3600000).matchResult.prospective.adaptiveDraw.verifiedFixtures,0);
+ assert.equal(handicapReview(state(r,altered),ledger,start+4*3600000,{campaignStart:captured-1}).matchResult.prospective.adaptiveDraw.verifiedFixtures,0);
 });
 
 test("prior history never uses results verified after the offer snapshot or unconfirmed independent scores",()=>{
@@ -127,4 +127,21 @@ test("prior history never uses results verified after the offer snapshot or unco
  assert.equal(buildDrawCalibrationHistory([final],ledger,late).length,1);
  assert.equal(buildDrawCalibrationHistory([final],{schema:SCHEMA,records:[]},late).length,0);
  assert.equal(buildDrawCalibrationHistory([final],{...ledger,records:[{...ledger.records[0],final:{homeScore:3,awayScore:0}}]},late).length,0);
+});
+
+test("a settled alternative handicap line may not replace the original missing representative for goal progress",()=>{
+ const second={...pick,key:"seq:124",marketSnapshot:{...pick.marketSnapshot,matchSeq:124}};
+ const different={...offer.markets[0],matchSeq:124};
+ const original={...row,marketResults:[pick,second]};
+ const one=lockHandicapShadows(null,[original],{games:[{...offer,markets:[different]}]},observe,now).state;
+ assert.equal(one.locks.length,1);assert.equal(one.locks[0].marketKey,second.key);
+ const y={...final,marketResults:[final.marketResults[0],{...second,resultStatus:final.marketResults[0].resultStatus,actualLabel:"무"}]};
+ const result=handicapReview(state(y,one),ledger,start+4*3600000,{campaignStart:captured-1});
+ assert.equal(result.prospective.verifiedFixtures,1);
+ const a=result.prospective.adaptiveDraw;
+ assert.equal(a.verifiedFixtures,0);
+ assert.equal(a.goalProgress.coverage.missingRepresentativeFixtures,1);
+ assert.equal(a.goalProgress.coverage.missingMarkets,1);
+ assert.equal(a.goalProgress.status,"COVERAGE_HOLD");
+ assert.equal(a.manualReviewReady,false);
 });
