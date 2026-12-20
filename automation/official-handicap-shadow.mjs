@@ -5,6 +5,7 @@ import {pathToFileURL} from "node:url";
 import {getRecords,sportName} from "./logic.mjs";
 import {fixtureKey,SCHEMA} from "./research/collect-first.mjs";
 import {identityAudit,retainedIdentity,directLeague} from "./research/fixture-integrity.mjs";
+import {fitDrawPrior,applyDrawPrior,freezeAdaptiveDraw,verifyAdaptiveDraw} from "./official-draw-adaptive.mjs";
 import {validReviewedOfficialFinal} from "./reviewed-official-final.mjs";
 import {gradeOfficialSoccerPick} from "../WisetotoAnalyzer-LiveFree/src/lib/official-soccer-settlement.mjs";
 const V="official-handicap-three-way-v1",F=Number.isFinite,M=60000,D=86400000,S=["승","무","패"];
@@ -57,7 +58,7 @@ const gridFor=(r,p)=>handicapGrid(r.footballPre?.expectedHome,r.footballPre?.exp
 const coherent=(p,g)=>g&&F(p.modelSnapshot?.rawProbability)&&Math.abs(g[p.pick]*100-p.modelSnapshot.rawProbability)<=.11&&g[p.pick]>=Math.max(...Object.values(g))-.0011;
 // Append only genuinely new records accepted by the official PRE audit; use
 // precisely the Betman snapshot served to the browser, not a later quote.
-export function lockHandicapShadows(previous,accepted,feed,observedAt,now){
+export function lockHandicapShadows(previous,accepted,feed,observedAt,now,history=[]){
  const old=previous??{version:V,locks:[]};
  if(old.version!==V||!Array.isArray(old.locks)||new Set(old.locks.map(sid)).size!==old.locks.length)throw Error("HANDICAP_SHADOW_STATE_INVALID");
  const report={newLocks:0,moneylineNewLocks:0,eligibleHandicapMarkets:0,eligibleMoneylineMarkets:0,reasons:{},moneylineReasons:{}};
@@ -85,7 +86,7 @@ export function lockHandicapShadows(previous,accepted,feed,observedAt,now){
    const calibrated=mix(g,q.market,w),draw15=scaleDraw(calibrated,1.15);
    // Keep historical handicap commitments byte-for-byte unchanged. The
    // regulation 1X2 candidate has line=0 and an independent cohort.
-   const entry={version:V,recordId:r.id,marketKey:p.key,identity:exact(r),startMs:r.startMs,capturedAt:r.capturedAt,observedAt,lockedAt:now,line:lm,officialPick:p.pick,officialProbability:p.probability/100,weight:w,odds:q.odds,poisson:g,market:q.market,calibrated,draw15,...lm===0?{draw30:scaleDraw(calibrated,1.30)}:{}};
+   const entry={version:V,recordId:r.id,marketKey:p.key,identity:exact(r),startMs:r.startMs,capturedAt:r.capturedAt,observedAt,lockedAt:now,line:lm,officialPick:p.pick,officialProbability:p.probability/100,weight:w,odds:q.odds,poisson:g,market:q.market,calibrated,draw15,...lm===0?{draw30:scaleDraw(calibrated,1.30)}:{},adaptiveDraw:freezeAdaptiveDraw(g,q.market,lm,observedAt,history,r.id)};
    added.push(entry);ids.add(id);
   }
  }
@@ -122,6 +123,25 @@ function independentResults(rows,ledger,now){
  }
  return claims;
 }
+// Only original coherent PRE and exact independent regulation results can
+// enter calibration. The later of ledger and official verification is used.
+function historyRows(rows,truth){
+ const out=[];
+ for(const r of rows){
+  const y=truth.get(r.id);if(!y)continue;
+  for(const p of (r.marketResults??[]).filter(x=>lineOf(x)!==null)){
+   if(!validMarket(p)||(r.marketResults??[]).filter(x=>x.key===p.key).length!==1)continue;
+   const g=gridFor(r,p),grade=gradeOfficialSoccerPick(p,{homeScore:y.h,awayScore:y.a});
+   if(!coherent(p,g)||!grade||grade.resultStatus!==p.resultStatus||!S.includes(grade.actualLabel))continue;
+   out.push({recordId:r.id,marketKey:p.key,line:lineOf(p),startMs:r.startMs,capturedAt:r.capturedAt,verifiedAt:y.verifiedAt,pDraw:g["무"],raw:g,actual:grade.actualLabel});
+  }
+ }
+ return out;
+}
+export function buildDrawCalibrationHistory(rows,ledger,cutoff){
+ if(!F(cutoff)||!Array.isArray(rows))return [];
+ return historyRows(rows,independentResults(rows,ledger,cutoff));
+}
 const summary=(g,k)=>{
  const hit=g.filter(r=>r[k]===r.actual).length;
  return {n:g.length,hit,miss:g.length-hit,accuracy:g.length?hit/g.length:null};
@@ -134,6 +154,7 @@ const metrics=(g,k)=>{
 export function handicapReview(state,ledger,now){
  const rows=getRecords(state),truth=independentResults(rows,ledger,now),historical=[],byId=new Map(rows.map(r=>[r.id,r])),excluded={};
  const skip=x=>excluded[x]=(excluded[x]??0)+1;
+ const priorHistory=historyRows(rows,truth);
  for(const r of rows){
   const y=truth.get(r.id);if(!y)continue;
   for(const p of (r.marketResults??[]).filter(x=>lineOf(x)!==null)){
@@ -150,16 +171,35 @@ export function handicapReview(state,ledger,now){
  for(const l of locks){
   if(seen.has(sid(l))){skip("DUPLICATE_SHADOW_LOCK");continue;}seen.add(sid(l));
   const r=byId.get(l.recordId),p=r?.marketResults?.find(x=>x.key===l.marketKey),y=truth.get(l.recordId);
-  if(l.version!==V||!r||!p||!validMarket(p)||l.identity!==exact(r)||l.startMs!==r.startMs||l.capturedAt!==r.capturedAt||![l.observedAt,l.lockedAt].every(F)||l.observedAt>l.capturedAt||l.lockedAt<l.capturedAt||l.lockedAt>=l.startMs||l.lockedAt>now||l.line!==lineOf(p)||l.officialPick!==p.pick||l.officialProbability!==p.probability/100||!["poisson","market","calibrated","draw15"].every(k=>validProb(l[k]))||!same(l.poisson,gridFor(r,p))||!same(l.calibrated,mix(l.poisson,l.market,l.weight))||!same(l.draw15,scaleDraw(l.calibrated,1.15))||(l.line===0&&(!validProb(l.draw30)||!same(l.draw30,scaleDraw(l.calibrated,1.30))))){skip("SHADOW_LOCK_INTEGRITY");continue;}
+  if(l.version!==V||!r||!p||!validMarket(p)||l.identity!==exact(r)||l.startMs!==r.startMs||l.capturedAt!==r.capturedAt||![l.observedAt,l.lockedAt].every(F)||l.observedAt>l.capturedAt||l.lockedAt<l.capturedAt||l.lockedAt>=l.startMs||l.lockedAt>now||l.line!==lineOf(p)||l.officialPick!==p.pick||l.officialProbability!==p.probability/100||!["poisson","market","calibrated","draw15"].every(k=>validProb(l[k]))||!same(l.poisson,gridFor(r,p))||!same(l.calibrated,mix(l.poisson,l.market,l.weight))||!same(l.draw15,scaleDraw(l.calibrated,1.15))||(l.line===0&&(!validProb(l.draw30)||!same(l.draw30,scaleDraw(l.calibrated,1.30))))||(l.adaptiveDraw!==undefined&&!verifyAdaptiveDraw(l.adaptiveDraw,l.poisson,l.market,l.line,l.observedAt))){skip("SHADOW_LOCK_INTEGRITY");continue;}
   if(!y){pending.push(l);continue;}
   const grade=gradeOfficialSoccerPick(p,{homeScore:y.h,awayScore:y.a});
   if(!grade||grade.resultStatus!==p.resultStatus){skip("SHADOW_GRADE_CONFLICT");continue;}
-  shadow.push({...l,actual:grade.actualLabel,poissonPick:top(l.poisson),marketPick:top(l.market),calibratedPick:top(l.calibrated),draw15Pick:top(l.draw15),...l.line===0?{draw30Pick:top(l.draw30)}:{}});
+  shadow.push({...l,actual:grade.actualLabel,poissonPick:top(l.poisson),marketPick:top(l.market),calibratedPick:top(l.calibrated),draw15Pick:top(l.draw15),...l.line===0?{draw30Pick:top(l.draw30)}:{},...l.adaptiveDraw?{adaptive:l.adaptiveDraw.probabilities,adaptivePick:l.adaptiveDraw.pick,closeDrawPick:l.adaptiveDraw.closeDrawPick}:{}});
  }
  // Multiple lines on one fixture cannot artificially inflate a paired
  // sample. The full-time result cohort is never mixed into handicap.
  const distinct=g=>[...new Map([...g].sort((a,b)=>a.marketKey.localeCompare(b.marketKey)).reverse().map(r=>[r.recordId,r])).values()];
  const drawAudit=(g,k)=>({actualDraw:g.filter(r=>r.actual==="무").length,predictedDraw:g.filter(r=>r[k]==="무").length,drawHit:g.filter(r=>r.actual==="무"&&r[k]==="무").length,drawMiss:g.filter(r=>r.actual==="무"&&r[k]!=="무").length,falseDraw:g.filter(r=>r.actual!=="무"&&r[k]==="무").length});
+ const paired=(g,a,b)=>({candidateOnly:g.filter(r=>r[a]===r.actual&&r[b]!==r.actual).length,baselineOnly:g.filter(r=>r[a]!==r.actual&&r[b]===r.actual).length});
+ const walkForward=isMoneyline=>{
+  const rows=priorHistory.filter(r=>isMoneyline?r.line===0:r.line!==0);
+  const g=distinct(rows).map(r=>{const fit=fitDrawPrior(priorHistory,r.line,r.capturedAt,r.recordId),adjusted=applyDrawPrior(r.raw,fit);return {...r,fit,rawPick:top(r.raw),adjusted,adjustedPick:top(adjusted)};});
+  const fitted=g.filter(r=>r.fit.reason==="FIT_PRIOR_ONLY");
+  const report=x=>({raw:metrics(x,"raw"),adjusted:metrics(x,"adjusted"),rawDraw:drawAudit(x,"rawPick"),adjustedDraw:drawAudit(x,"adjustedPick"),paired:paired(x,"adjustedPick","rawPick")});
+  return {diagnosticOnly:true,strictPriorVerified:true,marketComparisonAvailable:false,all:report(g),fittedOnly:report(fitted),fittedFixtures:fitted.length};
+ };
+ const adaptiveReport=(isMoneyline,rows)=>{
+  const belongs=l=>isMoneyline?l.line===0:l.line!==0;
+  const g=distinct(rows.filter(r=>r.adaptiveDraw)),locksN=locks.filter(l=>belongs(l)&&l.adaptiveDraw).length;
+  const days=g.length?Math.floor((Math.max(...g.map(r=>r.startMs))-Math.min(...g.map(r=>r.startMs)))/D):0;
+  const base=summary(g,"officialPick"),market=metrics(g,"market"),poisson=metrics(g,"poisson"),adaptive=metrics(g,"adaptive"),closeDraw=summary(g,"closeDrawPick");
+  const baseDraw=drawAudit(g,"officialPick"),modelDraw=drawAudit(g,"adaptivePick"),closeDrawStats=drawAudit(g,"closeDrawPick");
+  const fitted=g.filter(r=>r.adaptiveDraw.fit.reason==="FIT_PRIOR_ONLY").length;
+  const common=g.length>=80&&fitted>=80&&days>=28&&adaptive.brier<=market.brier&&adaptive.logLoss<=market.logLoss&&adaptive.brier<=poisson.brier&&adaptive.logLoss<=poisson.logLoss;
+  const eligible=(m,d)=>common&&m.accuracy>=market.accuracy&&m.accuracy-base.accuracy>=.03&&d.drawHit>baseDraw.drawHit&&d.drawHit>=d.falseDraw;
+  return {locks:locksN,verifiedFixtures:g.length,fittedFixtures:fitted,spanDays:days,base,market,poisson,adaptive,closeDraw,draw:{base:baseDraw,market:drawAudit(g,"marketPick"),adaptive:modelDraw,closeDraw:closeDrawStats},pairedVsOfficial:{adaptive:paired(g,"adaptivePick","officialPick"),closeDraw:paired(g,"closeDrawPick","officialPick")},pairedVsMarket:{adaptive:paired(g,"adaptivePick","marketPick"),closeDraw:paired(g,"closeDrawPick","marketPick")},manualReviewReady:eligible(adaptive,modelDraw),closeDrawManualReviewReady:eligible(closeDraw,closeDrawStats),requiredFixtures:80,requiredFittedFixtures:80,requiredDays:28,marketBenchmarkRequired:true,officialChanged:false,autoPromote:false};
+ };
  const retrospective=g=>{
   const hist=g.filter(r=>r.poisson);
   return {...summary(g,"official"),fixtures:new Set(g.map(r=>r.recordId)).size,actualHandicapDraw:g.filter(r=>r.drawBoundary).length,missOnHandicapDraw:g.filter(r=>r.drawBoundary&&r.official!=="무").length,oneGoalMargin:g.filter(r=>Math.abs(r.margin)===1).length,coherentPoisson:hist.length,diagnosticOnly:true,draw:drawAudit(g,"official"),scoreOnly:{official:summary(hist,"official"),poisson:summary(hist,"poisson"),draw15:summary(hist,"draw15"),draw30:summary(hist,"draw30")},byLine:Object.fromEntries([...new Set(g.map(r=>r.line))].map(line=>[line,summary(g.filter(r=>r.line===line),"official")]))};
@@ -168,15 +208,15 @@ export function handicapReview(state,ledger,now){
   const belongs=l=>isMoneyline?l.line===0:l.line!==0,rows=shadow.filter(belongs),unique=distinct(rows);
   const days=unique.length?Math.floor((Math.max(...unique.map(r=>r.startMs))-Math.min(...unique.map(r=>r.startMs)))/D):0;
   const base=summary(unique,"officialPick"),poisson=metrics(unique,"poisson"),market=metrics(unique,"market"),calibrated=metrics(unique,"calibrated"),draw15=metrics(unique,"draw15");
-  const promotionReady=unique.length>=80&&days>=28&&calibrated.accuracy-base.accuracy>=.03&&calibrated.brier<=poisson.brier&&calibrated.logLoss<=poisson.logLoss;
-  return {locks:locks.filter(belongs).length,pending:pending.filter(belongs).length,verifiedMarkets:rows.length,verifiedFixtures:unique.length,spanDays:days,base,poisson,market,calibrated,draw15,...isMoneyline?{draw30:metrics(unique,"draw30")}: {},draw:{base:drawAudit(unique,"officialPick"),poisson:drawAudit(unique,"poissonPick"),market:drawAudit(unique,"marketPick"),calibrated:drawAudit(unique,"calibratedPick"),draw15:drawAudit(unique,"draw15Pick"),...isMoneyline?{draw30:drawAudit(unique,"draw30Pick")}:{}},changedSelection:unique.filter(r=>r.officialPick!==r.calibratedPick).length,requiredFixtures:80,requiredDays:28,manualReviewReady:promotionReady,status:promotionReady?"MANUAL_REVIEW_ONLY":"HOLD_OFFICIAL_MODEL"};
+  const promotionReady=unique.length>=80&&days>=28&&calibrated.accuracy-base.accuracy>=.03&&calibrated.brier<=poisson.brier&&calibrated.logLoss<=poisson.logLoss&&calibrated.accuracy>=market.accuracy&&calibrated.brier<=market.brier&&calibrated.logLoss<=market.logLoss&&drawAudit(unique,"calibratedPick").drawHit>drawAudit(unique,"officialPick").drawHit;
+  return {locks:locks.filter(belongs).length,pending:pending.filter(belongs).length,verifiedMarkets:rows.length,verifiedFixtures:unique.length,spanDays:days,base,poisson,market,calibrated,draw15,...isMoneyline?{draw30:metrics(unique,"draw30")}: {},draw:{base:drawAudit(unique,"officialPick"),poisson:drawAudit(unique,"poissonPick"),market:drawAudit(unique,"marketPick"),calibrated:drawAudit(unique,"calibratedPick"),draw15:drawAudit(unique,"draw15Pick"),...isMoneyline?{draw30:drawAudit(unique,"draw30Pick")}:{}},changedSelection:unique.filter(r=>r.officialPick!==r.calibratedPick).length,adaptiveDraw:adaptiveReport(isMoneyline,rows),requiredFixtures:80,requiredDays:28,manualReviewReady:promotionReady,status:promotionReady?"MANUAL_REVIEW_ONLY":"HOLD_OFFICIAL_MODEL"};
  };
  const regular=retrospective(historical.filter(r=>r.line===0));
  // Do not label ordinary draws as handicap draws in the public summary.
  const {actualHandicapDraw,missOnHandicapDraw,byLine,...regularStats}=regular;
  return {version:V,at:now,officialChanged:false,autoPromote:false,
-  historical:retrospective(historical.filter(r=>r.line!==0)),prospective:prospective(false),
-  matchResult:{historical:regularStats,prospective:prospective(true)},excluded};
+  historical:{...retrospective(historical.filter(r=>r.line!==0)),adaptiveWalkForward:walkForward(false)},prospective:prospective(false),
+  matchResult:{historical:{...regularStats,adaptiveWalkForward:walkForward(true)},prospective:prospective(true)},excluded};
 }
 async function run(){
  const root=process.env.WISETOTO_STATE_ROOT??"automation-state",read=name=>fs.readFile(root+"/"+name,"utf8").then(JSON.parse);
