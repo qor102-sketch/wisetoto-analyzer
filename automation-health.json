@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T02:28:42.079Z",
+  "scannedAt": "2026-12-20T02:34:30.929Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17342522682,
-        "createdAt": "2026-12-20T02:19:02Z",
-        "workflowRunId": 50569611323,
+        "artifactId": 17342534170,
+        "createdAt": "2026-12-20T02:29:01Z",
+        "workflowRunId": 50570137527,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17342522682,
-            "createdAt": "2026-12-20T02:19:02Z",
+            "artifactId": 17342534170,
+            "createdAt": "2026-12-20T02:29:01Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 62,
             "missing": 0,
@@ -98,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797733727091,
+    "at": 1797734074553,
     "eligible": 0,
     "settled": 0,
     "marketHit": 0,
@@ -110,7 +110,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797733727299,
+    "at": 1797734074702,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -126,9 +126,31 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797733738991,
+    "at": 1797734085573,
     "officialChanged": false,
     "autoPromote": false,
+    "drawCampaign": {
+      "startedAt": 1797725485000,
+      "requiredFixturesPerCohort": 80,
+      "requiredSpanDays": 28,
+      "sourceOpportunityCoverage": {
+        "status": "NO_WITNESSED_OPPORTUNITIES",
+        "scope": "WITNESSED_ELIGIBLE_OFFERS_ONLY",
+        "observed": 0,
+        "covered": 0,
+        "deadlineCovered": 0,
+        "alreadySavedBeforeCampaign": 0,
+        "newSaved": 0,
+        "retryable": 0,
+        "nearKickoff": 0,
+        "missedAfterKickoff": 0,
+        "identityConflict": 0,
+        "observedCoveragePct": null,
+        "deadlineCoveragePct": null,
+        "campaignAgeDays": 0,
+        "allIssuedGamesProven": false
+      }
+    },
     "historical": {
       "n": 67,
       "hit": 35,
@@ -451,14 +473,143 @@
             "baselineOnly": 0
           }
         },
-        "manualReviewReady": false,
-        "closeDrawManualReviewReady": false,
         "requiredFixtures": 80,
         "requiredFittedFixtures": 80,
         "requiredDays": 28,
         "marketBenchmarkRequired": true,
         "officialChanged": false,
-        "autoPromote": false
+        "autoPromote": false,
+        "manualReviewReady": false,
+        "closeDrawManualReviewReady": false,
+        "goalProgress": {
+          "version": 1,
+          "status": "WAITING_FIRST_PRE",
+          "officialChanged": false,
+          "autoPromote": false,
+          "sample": {
+            "verified": {
+              "value": 0,
+              "target": 80,
+              "status": "UNMET"
+            },
+            "fitted": {
+              "value": 0,
+              "target": 80,
+              "status": "UNMET"
+            },
+            "spanDays": {
+              "value": 0,
+              "target": 28,
+              "status": "UNMET"
+            },
+            "progressPct": 0
+          },
+          "coverage": {
+            "integrityOk": true,
+            "expectedFixtures": 0,
+            "expectedMarkets": 0,
+            "lockedMarkets": 0,
+            "missingMarkets": 0,
+            "conflictingFixtures": 0,
+            "invalidMarkets": 0,
+            "unusableFixtures": 0,
+            "expectedRepresentativeFixtures": 0,
+            "lockedRepresentativeFixtures": 0,
+            "missingRepresentativeFixtures": 0,
+            "verifiedRepresentativeFixtures": 0,
+            "pendingRepresentativeFixtures": 0,
+            "overdueRepresentativeFixtures": 0,
+            "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
+          },
+          "adaptive": {
+            "goals": {
+              "accuracyGainPp": {
+                "value": null,
+                "target": 3,
+                "status": "WAITING_EVIDENCE"
+              },
+              "marketAccuracy": {
+                "value": null,
+                "target": 0,
+                "status": "WAITING_EVIDENCE"
+              },
+              "drawHits": {
+                "value": 0,
+                "target": 1,
+                "status": "WAITING_EVIDENCE"
+              },
+              "drawRecallPct": {
+                "value": null,
+                "target": null,
+                "status": "WAITING_EVIDENCE"
+              },
+              "drawPrecisionPct": {
+                "value": null,
+                "minimum": 50
+              },
+              "brierVsMarket": {
+                "value": null,
+                "target": "STRICTLY_LOWER",
+                "status": "WAITING_EVIDENCE"
+              },
+              "logLossVsMarket": {
+                "value": null,
+                "target": "STRICTLY_LOWER",
+                "status": "WAITING_EVIDENCE"
+              },
+              "probabilityVsRaw": {
+                "value": null,
+                "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
+                "status": "WAITING_EVIDENCE"
+              }
+            },
+            "manualReviewReady": false
+          },
+          "closeDraw": {
+            "goals": {
+              "accuracyGainPp": {
+                "value": null,
+                "target": 3,
+                "status": "WAITING_EVIDENCE"
+              },
+              "marketAccuracy": {
+                "value": null,
+                "target": 0,
+                "status": "WAITING_EVIDENCE"
+              },
+              "drawHits": {
+                "value": 0,
+                "target": 1,
+                "status": "WAITING_EVIDENCE"
+              },
+              "drawRecallPct": {
+                "value": null,
+                "target": null,
+                "status": "WAITING_EVIDENCE"
+              },
+              "drawPrecisionPct": {
+                "value": null,
+                "minimum": 50
+              },
+              "brierVsMarket": {
+                "value": null,
+                "target": "STRICTLY_LOWER",
+                "status": "WAITING_EVIDENCE"
+              },
+              "logLossVsMarket": {
+                "value": null,
+                "target": "STRICTLY_LOWER",
+                "status": "WAITING_EVIDENCE"
+              },
+              "probabilityVsRaw": {
+                "value": null,
+                "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
+                "status": "WAITING_EVIDENCE"
+              }
+            },
+            "manualReviewReady": false
+          }
+        }
       },
       "requiredFixtures": 80,
       "requiredDays": 28,
@@ -775,14 +926,143 @@
               "baselineOnly": 0
             }
           },
-          "manualReviewReady": false,
-          "closeDrawManualReviewReady": false,
           "requiredFixtures": 80,
           "requiredFittedFixtures": 80,
           "requiredDays": 28,
           "marketBenchmarkRequired": true,
           "officialChanged": false,
-          "autoPromote": false
+          "autoPromote": false,
+          "manualReviewReady": false,
+          "closeDrawManualReviewReady": false,
+          "goalProgress": {
+            "version": 1,
+            "status": "WAITING_FIRST_PRE",
+            "officialChanged": false,
+            "autoPromote": false,
+            "sample": {
+              "verified": {
+                "value": 0,
+                "target": 80,
+                "status": "UNMET"
+              },
+              "fitted": {
+                "value": 0,
+                "target": 80,
+                "status": "UNMET"
+              },
+              "spanDays": {
+                "value": 0,
+                "target": 28,
+                "status": "UNMET"
+              },
+              "progressPct": 0
+            },
+            "coverage": {
+              "integrityOk": true,
+              "expectedFixtures": 0,
+              "expectedMarkets": 0,
+              "lockedMarkets": 0,
+              "missingMarkets": 0,
+              "conflictingFixtures": 0,
+              "invalidMarkets": 0,
+              "unusableFixtures": 0,
+              "expectedRepresentativeFixtures": 0,
+              "lockedRepresentativeFixtures": 0,
+              "missingRepresentativeFixtures": 0,
+              "verifiedRepresentativeFixtures": 0,
+              "pendingRepresentativeFixtures": 0,
+              "overdueRepresentativeFixtures": 0,
+              "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
+            },
+            "adaptive": {
+              "goals": {
+                "accuracyGainPp": {
+                  "value": null,
+                  "target": 3,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "marketAccuracy": {
+                  "value": null,
+                  "target": 0,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "drawHits": {
+                  "value": 0,
+                  "target": 1,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "drawRecallPct": {
+                  "value": null,
+                  "target": null,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "drawPrecisionPct": {
+                  "value": null,
+                  "minimum": 50
+                },
+                "brierVsMarket": {
+                  "value": null,
+                  "target": "STRICTLY_LOWER",
+                  "status": "WAITING_EVIDENCE"
+                },
+                "logLossVsMarket": {
+                  "value": null,
+                  "target": "STRICTLY_LOWER",
+                  "status": "WAITING_EVIDENCE"
+                },
+                "probabilityVsRaw": {
+                  "value": null,
+                  "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
+                  "status": "WAITING_EVIDENCE"
+                }
+              },
+              "manualReviewReady": false
+            },
+            "closeDraw": {
+              "goals": {
+                "accuracyGainPp": {
+                  "value": null,
+                  "target": 3,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "marketAccuracy": {
+                  "value": null,
+                  "target": 0,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "drawHits": {
+                  "value": 0,
+                  "target": 1,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "drawRecallPct": {
+                  "value": null,
+                  "target": null,
+                  "status": "WAITING_EVIDENCE"
+                },
+                "drawPrecisionPct": {
+                  "value": null,
+                  "minimum": 50
+                },
+                "brierVsMarket": {
+                  "value": null,
+                  "target": "STRICTLY_LOWER",
+                  "status": "WAITING_EVIDENCE"
+                },
+                "logLossVsMarket": {
+                  "value": null,
+                  "target": "STRICTLY_LOWER",
+                  "status": "WAITING_EVIDENCE"
+                },
+                "probabilityVsRaw": {
+                  "value": null,
+                  "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
+                  "status": "WAITING_EVIDENCE"
+                }
+              },
+              "manualReviewReady": false
+            }
+          }
         },
         "requiredFixtures": 80,
         "requiredDays": 28,
