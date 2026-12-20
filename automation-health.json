@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T08:14:48.341Z",
+  "scannedAt": "2026-12-20T08:24:52.823Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -29,7 +29,7 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": false,
+    "browserNeeded": true,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17354749739,
-        "createdAt": "2026-12-20T08:05:18Z",
-        "workflowRunId": 50599724685,
+        "artifactId": 17355397091,
+        "createdAt": "2026-12-20T08:15:05Z",
+        "workflowRunId": 50600650472,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17354749739,
-            "createdAt": "2026-12-20T08:05:18Z",
+            "artifactId": 17355397091,
+            "createdAt": "2026-12-20T08:15:05Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 63,
             "missing": 0,
@@ -85,20 +85,70 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_SAVED",
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 0,
+    "analysisCoveragePct": 100,
+    "publicationCoveragePct": 100,
+    "independentForm": {
+      "version": "official-espn-form-v1",
+      "requested": 1,
+      "eligible": 1,
+      "ready": 1,
+      "diagnosticOnly": false,
+      "results": [
+        {
+          "key": "축구|1797765300000|nec네이메헌|ado덴하흐",
+          "home": "NEC네이메헌",
+          "away": "ADO덴하흐",
+          "league": "네덜란드 에레디비시",
+          "homeCount": 8,
+          "awayCount": 8,
+          "reason": "FORM_READY",
+          "historyDaysAttempted": 60,
+          "extraHistoryDaysAttempted": 36,
+          "expansionStatus": "EXPANDED"
+        }
+      ]
+    },
+    "handicapCapture": {
+      "attemptedFixtures": 1,
+      "newLocks": 1,
+      "moneylineNewLocks": 1,
+      "eligibleHandicapMarkets": 1,
+      "eligibleMoneylineMarkets": 1,
+      "reasons": {},
+      "moneylineReasons": {}
+    },
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 20760,
+      "idleMs": 3627,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 17133,
+          "processed": 0,
+          "saved": 1
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797754492455,
+    "at": 1797755100685,
     "eligible": 1,
     "settled": 0,
     "marketHit": 0,
@@ -112,7 +162,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797754492613,
+    "at": 1797755100835,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +178,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797754503559,
+    "at": 1797755145500,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -303,8 +353,8 @@
       }
     },
     "prospective": {
-      "locks": 12,
-      "pending": 1,
+      "locks": 13,
+      "pending": 2,
       "verifiedMarkets": 11,
       "verifiedFixtures": 8,
       "spanDays": 0,
@@ -385,7 +435,7 @@
       },
       "changedSelection": 1,
       "adaptiveDraw": {
-        "locks": 1,
+        "locks": 2,
         "verifiedFixtures": 0,
         "fittedFixtures": 0,
         "spanDays": 0,
@@ -508,18 +558,18 @@
           },
           "coverage": {
             "integrityOk": true,
-            "expectedFixtures": 1,
-            "expectedMarkets": 1,
-            "lockedMarkets": 1,
+            "expectedFixtures": 2,
+            "expectedMarkets": 2,
+            "lockedMarkets": 2,
             "missingMarkets": 0,
             "conflictingFixtures": 0,
             "invalidMarkets": 0,
             "unusableFixtures": 0,
-            "expectedRepresentativeFixtures": 1,
-            "lockedRepresentativeFixtures": 1,
+            "expectedRepresentativeFixtures": 2,
+            "lockedRepresentativeFixtures": 2,
             "missingRepresentativeFixtures": 0,
             "verifiedRepresentativeFixtures": 0,
-            "pendingRepresentativeFixtures": 1,
+            "pendingRepresentativeFixtures": 2,
             "overdueRepresentativeFixtures": 0,
             "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
           },
@@ -741,8 +791,8 @@
         }
       },
       "prospective": {
-        "locks": 1,
-        "pending": 1,
+        "locks": 2,
+        "pending": 2,
         "verifiedMarkets": 0,
         "verifiedFixtures": 0,
         "spanDays": 0,
@@ -838,7 +888,7 @@
         },
         "changedSelection": 0,
         "adaptiveDraw": {
-          "locks": 1,
+          "locks": 2,
           "verifiedFixtures": 0,
           "fittedFixtures": 0,
           "spanDays": 0,
@@ -961,18 +1011,18 @@
             },
             "coverage": {
               "integrityOk": true,
-              "expectedFixtures": 1,
-              "expectedMarkets": 1,
-              "lockedMarkets": 1,
+              "expectedFixtures": 2,
+              "expectedMarkets": 2,
+              "lockedMarkets": 2,
               "missingMarkets": 0,
               "conflictingFixtures": 0,
               "invalidMarkets": 0,
               "unusableFixtures": 0,
-              "expectedRepresentativeFixtures": 1,
-              "lockedRepresentativeFixtures": 1,
+              "expectedRepresentativeFixtures": 2,
+              "lockedRepresentativeFixtures": 2,
               "missingRepresentativeFixtures": 0,
               "verifiedRepresentativeFixtures": 0,
-              "pendingRepresentativeFixtures": 1,
+              "pendingRepresentativeFixtures": 2,
               "overdueRepresentativeFixtures": 0,
               "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
             },
@@ -1075,19 +1125,19 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "NO_DUE_GAMES",
-    "attemptedFixtures": 0,
-    "newLocks": 0,
-    "eligibleMarkets": null,
-    "coveragePct": null,
+    "status": "SHADOW_LOCKED",
+    "attemptedFixtures": 1,
+    "newLocks": 1,
+    "eligibleMarkets": 1,
+    "coveragePct": 100,
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "NO_DUE_GAMES",
-    "attemptedFixtures": 0,
-    "newLocks": 0,
-    "eligibleMarkets": null,
-    "coveragePct": null,
+    "status": "SHADOW_LOCKED",
+    "attemptedFixtures": 1,
+    "newLocks": 1,
+    "eligibleMarkets": 1,
+    "coveragePct": 100,
     "reasons": {}
   }
 }
