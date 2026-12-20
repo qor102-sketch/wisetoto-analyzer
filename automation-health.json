@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-20T18:17:21.142Z",
+  "scannedAt": "2026-12-20T18:27:13.494Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -12,7 +12,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 1,
+  "awaitingPostmatch": 0,
   "feedOrigin": "none",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -24,7 +24,7 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": true,
+    "browserNeeded": false,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17379913422,
-        "createdAt": "2026-12-20T18:08:41Z",
-        "workflowRunId": 50660924744,
+        "artifactId": 17380652686,
+        "createdAt": "2026-12-20T18:18:03Z",
+        "workflowRunId": 50662021395,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17379913422,
-            "createdAt": "2026-12-20T18:08:41Z",
+            "artifactId": 17380652686,
+            "createdAt": "2026-12-20T18:18:03Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 78,
             "missing": 0,
@@ -93,62 +93,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797790656874,
-    "eligible": 3,
-    "settled": 1,
-    "marketHit": 3,
-    "marketMiss": 1,
+    "at": 1797791245644,
+    "eligible": 2,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 2
     },
-    "matches": [
-      {
-        "id": "live:betman:고어헤드이글스|afc아약스|1797781500000|축구:1797781500000",
-        "home": "고어헤드 이글스",
-        "away": "AFC아약스",
-        "startMs": 1797781500000,
-        "score": [
-          0,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401875507",
-        "hits": 3,
-        "misses": 1,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "H +1",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797790657049,
+    "at": 1797791245833,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -164,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797790681725,
+    "at": 1797791256020,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
