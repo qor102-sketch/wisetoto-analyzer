@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-21T22:20:26.424Z",
+  "scannedAt": "2026-12-21T22:30:34.947Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -22,8 +22,8 @@
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
-    "verified": 959,
-    "rawVerified": 962,
+    "verified": 961,
+    "rawVerified": 964,
     "excludedFromSample": 3,
     "required": 40,
     "sampleReady": true,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17485472003,
-        "createdAt": "2026-12-21T22:11:44Z",
-        "workflowRunId": 50911212542,
+        "artifactId": 17485884437,
+        "createdAt": "2026-12-21T22:21:12Z",
+        "workflowRunId": 50913091439,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17485472003,
-            "createdAt": "2026-12-21T22:11:44Z",
+            "artifactId": 17485884437,
+            "createdAt": "2026-12-21T22:21:12Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 81,
             "missing": 0,
@@ -98,21 +98,112 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797891633178,
+    "at": 1797892242715,
     "eligible": 2,
-    "settled": 0,
-    "marketHit": 0,
-    "marketMiss": 0,
+    "settled": 2,
+    "marketHit": 8,
+    "marketMiss": 2,
     "top1Hit": 0,
     "top1Miss": 0,
-    "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 2
-    },
-    "matches": []
+    "reasons": {},
+    "matches": [
+      {
+        "id": "live:betman:아틀레틱빌바오|레알베티스|1797883200000|축구:1797883200000",
+        "home": "아틀레틱 빌바오",
+        "away": "레알 베티스",
+        "startMs": 1797883200000,
+        "score": [
+          2,
+          1
+        ],
+        "source": "ESPN",
+        "providerGameId": "401882765",
+        "hits": 3,
+        "misses": 2,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "승",
+            "actual": "승",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "무",
+            "status": "MISS"
+          },
+          {
+            "market": "H -2",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 2.5",
+            "pick": "오버",
+            "actual": "오버",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "홀",
+            "status": "MISS"
+          }
+        ]
+      },
+      {
+        "id": "live:betman:첼시|애스턴빌라|1797883200000|축구:1797883200000",
+        "home": "첼시",
+        "away": "애스턴 빌라",
+        "startMs": 1797883200000,
+        "score": [
+          0,
+          2
+        ],
+        "source": "ESPN",
+        "providerGameId": "401879202",
+        "hits": 5,
+        "misses": 0,
+        "markets": [
+          {
+            "market": "승무패",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "H -1",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "H -2",
+            "pick": "패",
+            "actual": "패",
+            "status": "HIT"
+          },
+          {
+            "market": "U/O 3.5",
+            "pick": "언더",
+            "actual": "언더",
+            "status": "HIT"
+          },
+          {
+            "market": "SUM",
+            "pick": "짝",
+            "actual": "짝",
+            "status": "HIT"
+          }
+        ]
+      }
+    ]
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797891633409,
+    "at": 1797892242976,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +219,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797891670723,
+    "at": 1797892270251,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -154,47 +245,47 @@
       }
     },
     "historical": {
-      "n": 90,
-      "hit": 46,
-      "miss": 44,
-      "accuracy": 0.5111111111111111,
-      "fixtures": 69,
-      "actualHandicapDraw": 22,
-      "missOnHandicapDraw": 22,
-      "oneGoalMargin": 32,
-      "coherentPoisson": 90,
+      "n": 94,
+      "hit": 49,
+      "miss": 45,
+      "accuracy": 0.5212765957446809,
+      "fixtures": 71,
+      "actualHandicapDraw": 23,
+      "missOnHandicapDraw": 23,
+      "oneGoalMargin": 34,
+      "coherentPoisson": 94,
       "diagnosticOnly": true,
       "draw": {
-        "actualDraw": 22,
+        "actualDraw": 23,
         "predictedDraw": 0,
         "drawHit": 0,
-        "drawMiss": 22,
+        "drawMiss": 23,
         "falseDraw": 0
       },
       "scoreOnly": {
         "official": {
-          "n": 90,
-          "hit": 46,
-          "miss": 44,
-          "accuracy": 0.5111111111111111
+          "n": 94,
+          "hit": 49,
+          "miss": 45,
+          "accuracy": 0.5212765957446809
         },
         "poisson": {
-          "n": 90,
-          "hit": 46,
-          "miss": 44,
-          "accuracy": 0.5111111111111111
+          "n": 94,
+          "hit": 49,
+          "miss": 45,
+          "accuracy": 0.5212765957446809
         },
         "draw15": {
-          "n": 90,
-          "hit": 46,
-          "miss": 44,
-          "accuracy": 0.5111111111111111
+          "n": 94,
+          "hit": 49,
+          "miss": 45,
+          "accuracy": 0.5212765957446809
         },
         "draw30": {
-          "n": 90,
-          "hit": 46,
-          "miss": 44,
-          "accuracy": 0.5111111111111111
+          "n": 94,
+          "hit": 49,
+          "miss": 45,
+          "accuracy": 0.5212765957446809
         }
       },
       "byLine": {
@@ -211,16 +302,16 @@
           "accuracy": 0.5
         },
         "-1": {
-          "n": 55,
-          "hit": 26,
-          "miss": 29,
-          "accuracy": 0.4727272727272727
+          "n": 57,
+          "hit": 27,
+          "miss": 30,
+          "accuracy": 0.47368421052631576
         },
         "-2": {
-          "n": 19,
-          "hit": 14,
+          "n": 21,
+          "hit": 16,
           "miss": 5,
-          "accuracy": 0.7368421052631579
+          "accuracy": 0.7619047619047619
         }
       },
       "adaptiveWalkForward": {
@@ -229,33 +320,33 @@
         "marketComparisonAvailable": false,
         "all": {
           "raw": {
-            "n": 69,
-            "hit": 31,
-            "miss": 38,
-            "accuracy": 0.4492753623188406,
-            "brier": 0.6755923773268988,
-            "logLoss": 1.1125333527082875
+            "n": 71,
+            "hit": 32,
+            "miss": 39,
+            "accuracy": 0.4507042253521127,
+            "brier": 0.6738148436540834,
+            "logLoss": 1.1102292880036229
           },
           "adjusted": {
-            "n": 69,
-            "hit": 31,
-            "miss": 38,
-            "accuracy": 0.4492753623188406,
-            "brier": 0.6735817340488062,
-            "logLoss": 1.1112522935640778
+            "n": 71,
+            "hit": 32,
+            "miss": 39,
+            "accuracy": 0.4507042253521127,
+            "brier": 0.6707713746788102,
+            "logLoss": 1.1067638012099337
           },
           "rawDraw": {
-            "actualDraw": 21,
+            "actualDraw": 22,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 21,
+            "drawMiss": 22,
             "falseDraw": 0
           },
           "adjustedDraw": {
-            "actualDraw": 21,
+            "actualDraw": 22,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 21,
+            "drawMiss": 22,
             "falseDraw": 0
           },
           "paired": {
@@ -265,33 +356,33 @@
         },
         "fittedOnly": {
           "raw": {
-            "n": 27,
-            "hit": 12,
-            "miss": 15,
-            "accuracy": 0.4444444444444444,
-            "brier": 0.6735981402953958,
-            "logLoss": 1.11668812649106
+            "n": 29,
+            "hit": 13,
+            "miss": 16,
+            "accuracy": 0.4482758620689655,
+            "brier": 0.6693837810986063,
+            "logLoss": 1.110760604367035
           },
           "adjusted": {
-            "n": 27,
-            "hit": 12,
-            "miss": 15,
-            "accuracy": 0.4444444444444444,
-            "brier": 0.6684598296958254,
-            "logLoss": 1.1134143086780792
+            "n": 29,
+            "hit": 13,
+            "miss": 16,
+            "accuracy": 0.4482758620689655,
+            "brier": 0.6619325294694892,
+            "logLoss": 1.1022761366997273
           },
           "rawDraw": {
-            "actualDraw": 7,
+            "actualDraw": 8,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 7,
+            "drawMiss": 8,
             "falseDraw": 0
           },
           "adjustedDraw": {
-            "actualDraw": 7,
+            "actualDraw": 8,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 7,
+            "drawMiss": 8,
             "falseDraw": 0
           },
           "paired": {
@@ -299,159 +390,159 @@
             "baselineOnly": 0
           }
         },
-        "fittedFixtures": 27
+        "fittedFixtures": 29
       }
     },
     "prospective": {
       "locks": 38,
-      "pending": 4,
-      "verifiedMarkets": 34,
-      "verifiedFixtures": 25,
-      "spanDays": 1,
+      "pending": 0,
+      "verifiedMarkets": 38,
+      "verifiedFixtures": 27,
+      "spanDays": 2,
       "base": {
-        "n": 25,
-        "hit": 11,
-        "miss": 14,
-        "accuracy": 0.44
+        "n": 27,
+        "hit": 12,
+        "miss": 15,
+        "accuracy": 0.4444444444444444
       },
       "poisson": {
-        "n": 25,
-        "hit": 11,
-        "miss": 14,
-        "accuracy": 0.44,
-        "brier": 0.6742757635768857,
-        "logLoss": 1.1172968011165754
+        "n": 27,
+        "hit": 12,
+        "miss": 15,
+        "accuracy": 0.4444444444444444,
+        "brier": 0.6696990353076311,
+        "logLoss": 1.1108851162703623
       },
       "market": {
-        "n": 25,
-        "hit": 14,
-        "miss": 11,
-        "accuracy": 0.56,
-        "brier": 0.5791910283049709,
-        "logLoss": 0.97727875147232
+        "n": 27,
+        "hit": 15,
+        "miss": 12,
+        "accuracy": 0.5555555555555556,
+        "brier": 0.5815537071936697,
+        "logLoss": 0.9808671158507724
       },
       "calibrated": {
-        "n": 25,
-        "hit": 12,
-        "miss": 13,
-        "accuracy": 0.48,
-        "brier": 0.6358375931567867,
-        "logLoss": 1.060068536292733
+        "n": 27,
+        "hit": 13,
+        "miss": 14,
+        "accuracy": 0.48148148148148145,
+        "brier": 0.6339216691868008,
+        "logLoss": 1.0576027295910493
       },
       "draw15": {
-        "n": 25,
-        "hit": 12,
-        "miss": 13,
-        "accuracy": 0.48,
-        "brier": 0.6316245083171925,
-        "logLoss": 1.0533011186033552
+        "n": 27,
+        "hit": 13,
+        "miss": 14,
+        "accuracy": 0.48148148148148145,
+        "brier": 0.6286098999590357,
+        "logLoss": 1.0484500700342136
       },
       "draw": {
         "base": {
-          "actualDraw": 7,
+          "actualDraw": 8,
           "predictedDraw": 0,
           "drawHit": 0,
-          "drawMiss": 7,
+          "drawMiss": 8,
           "falseDraw": 0
         },
         "poisson": {
-          "actualDraw": 7,
+          "actualDraw": 8,
           "predictedDraw": 0,
           "drawHit": 0,
-          "drawMiss": 7,
+          "drawMiss": 8,
           "falseDraw": 0
         },
         "market": {
-          "actualDraw": 7,
+          "actualDraw": 8,
           "predictedDraw": 0,
           "drawHit": 0,
-          "drawMiss": 7,
+          "drawMiss": 8,
           "falseDraw": 0
         },
         "calibrated": {
-          "actualDraw": 7,
+          "actualDraw": 8,
           "predictedDraw": 0,
           "drawHit": 0,
-          "drawMiss": 7,
+          "drawMiss": 8,
           "falseDraw": 0
         },
         "draw15": {
-          "actualDraw": 7,
+          "actualDraw": 8,
           "predictedDraw": 0,
           "drawHit": 0,
-          "drawMiss": 7,
+          "drawMiss": 8,
           "falseDraw": 0
         }
       },
       "changedSelection": 2,
       "adaptiveDraw": {
         "locks": 27,
-        "verifiedFixtures": 17,
-        "fittedFixtures": 17,
+        "verifiedFixtures": 19,
+        "fittedFixtures": 19,
         "spanDays": 1,
         "base": {
-          "n": 17,
-          "hit": 7,
-          "miss": 10,
-          "accuracy": 0.4117647058823529
+          "n": 19,
+          "hit": 8,
+          "miss": 11,
+          "accuracy": 0.42105263157894735
         },
         "market": {
-          "n": 17,
-          "hit": 9,
-          "miss": 8,
-          "accuracy": 0.5294117647058824,
-          "brier": 0.6203007165774379,
-          "logLoss": 1.032483316370597
+          "n": 19,
+          "hit": 10,
+          "miss": 9,
+          "accuracy": 0.5263157894736842,
+          "brier": 0.6193308720221714,
+          "logLoss": 1.0317715641822636
         },
         "poisson": {
-          "n": 17,
-          "hit": 7,
-          "miss": 10,
-          "accuracy": 0.4117647058823529,
-          "brier": 0.6799785071869833,
-          "logLoss": 1.1303565208243966
+          "n": 19,
+          "hit": 8,
+          "miss": 11,
+          "accuracy": 0.42105263157894735,
+          "brier": 0.6728744466348746,
+          "logLoss": 1.1198704718631654
         },
         "adaptive": {
-          "n": 17,
-          "hit": 8,
-          "miss": 9,
-          "accuracy": 0.47058823529411764,
-          "brier": 0.6303052281358251,
-          "logLoss": 1.0489498144092375
+          "n": 19,
+          "hit": 9,
+          "miss": 10,
+          "accuracy": 0.47368421052631576,
+          "brier": 0.6265394860352882,
+          "logLoss": 1.043545214542515
         },
         "closeDraw": {
-          "n": 17,
-          "hit": 8,
-          "miss": 9,
-          "accuracy": 0.47058823529411764
+          "n": 19,
+          "hit": 9,
+          "miss": 10,
+          "accuracy": 0.47368421052631576
         },
         "draw": {
           "base": {
-            "actualDraw": 6,
+            "actualDraw": 7,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 6,
+            "drawMiss": 7,
             "falseDraw": 0
           },
           "market": {
-            "actualDraw": 6,
+            "actualDraw": 7,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 6,
+            "drawMiss": 7,
             "falseDraw": 0
           },
           "adaptive": {
-            "actualDraw": 6,
+            "actualDraw": 7,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 6,
+            "drawMiss": 7,
             "falseDraw": 0
           },
           "closeDraw": {
-            "actualDraw": 6,
+            "actualDraw": 7,
             "predictedDraw": 0,
             "drawHit": 0,
-            "drawMiss": 6,
+            "drawMiss": 7,
             "falseDraw": 0
           }
         },
@@ -490,12 +581,12 @@
           "autoPromote": false,
           "sample": {
             "verified": {
-              "value": 17,
+              "value": 19,
               "target": 80,
               "status": "UNMET"
             },
             "fitted": {
-              "value": 17,
+              "value": 19,
               "target": 80,
               "status": "UNMET"
             },
@@ -504,7 +595,7 @@
               "target": 28,
               "status": "UNMET"
             },
-            "progressPct": 21.25
+            "progressPct": 23.75
           },
           "coverage": {
             "integrityOk": true,
@@ -518,20 +609,20 @@
             "expectedRepresentativeFixtures": 19,
             "lockedRepresentativeFixtures": 19,
             "missingRepresentativeFixtures": 0,
-            "verifiedRepresentativeFixtures": 17,
-            "pendingRepresentativeFixtures": 2,
+            "verifiedRepresentativeFixtures": 19,
+            "pendingRepresentativeFixtures": 0,
             "overdueRepresentativeFixtures": 0,
             "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
           },
           "adaptive": {
             "goals": {
               "accuracyGainPp": {
-                "value": 5.882352941176471,
+                "value": 5.2631578947368425,
                 "target": 3,
                 "status": "MET"
               },
               "marketAccuracy": {
-                "value": -5.882352941176471,
+                "value": -5.2631578947368425,
                 "target": 0,
                 "status": "UNMET"
               },
@@ -550,17 +641,17 @@
                 "minimum": 50
               },
               "brierVsMarket": {
-                "value": 0.010004511558387219,
+                "value": 0.0072086140131167875,
                 "target": "STRICTLY_LOWER",
                 "status": "UNMET"
               },
               "logLossVsMarket": {
-                "value": 0.01646649803864042,
+                "value": 0.011773650360251464,
                 "target": "STRICTLY_LOWER",
                 "status": "UNMET"
               },
               "probabilityVsRaw": {
-                "value": -0.04967327905115815,
+                "value": -0.04633496059958642,
                 "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
                 "status": "MET"
               }
@@ -570,12 +661,12 @@
           "closeDraw": {
             "goals": {
               "accuracyGainPp": {
-                "value": 5.882352941176471,
+                "value": 5.2631578947368425,
                 "target": 3,
                 "status": "MET"
               },
               "marketAccuracy": {
-                "value": -5.882352941176471,
+                "value": -5.2631578947368425,
                 "target": 0,
                 "status": "UNMET"
               },
@@ -594,17 +685,17 @@
                 "minimum": 50
               },
               "brierVsMarket": {
-                "value": 0.010004511558387219,
+                "value": 0.0072086140131167875,
                 "target": "STRICTLY_LOWER",
                 "status": "UNMET"
               },
               "logLossVsMarket": {
-                "value": 0.01646649803864042,
+                "value": 0.011773650360251464,
                 "target": "STRICTLY_LOWER",
                 "status": "UNMET"
               },
               "probabilityVsRaw": {
-                "value": -0.04967327905115815,
+                "value": -0.04633496059958642,
                 "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
                 "status": "MET"
               }
@@ -620,13 +711,13 @@
     },
     "matchResult": {
       "historical": {
-        "n": 69,
-        "hit": 36,
+        "n": 71,
+        "hit": 38,
         "miss": 33,
-        "accuracy": 0.5217391304347826,
-        "fixtures": 69,
-        "oneGoalMargin": 25,
-        "coherentPoisson": 69,
+        "accuracy": 0.5352112676056338,
+        "fixtures": 71,
+        "oneGoalMargin": 26,
+        "coherentPoisson": 71,
         "diagnosticOnly": true,
         "draw": {
           "actualDraw": 19,
@@ -637,28 +728,28 @@
         },
         "scoreOnly": {
           "official": {
-            "n": 69,
-            "hit": 36,
+            "n": 71,
+            "hit": 38,
             "miss": 33,
-            "accuracy": 0.5217391304347826
+            "accuracy": 0.5352112676056338
           },
           "poisson": {
-            "n": 69,
-            "hit": 36,
+            "n": 71,
+            "hit": 38,
             "miss": 33,
-            "accuracy": 0.5217391304347826
+            "accuracy": 0.5352112676056338
           },
           "draw15": {
-            "n": 69,
-            "hit": 36,
+            "n": 71,
+            "hit": 38,
             "miss": 33,
-            "accuracy": 0.5217391304347826
+            "accuracy": 0.5352112676056338
           },
           "draw30": {
-            "n": 69,
-            "hit": 36,
+            "n": 71,
+            "hit": 38,
             "miss": 33,
-            "accuracy": 0.5217391304347826
+            "accuracy": 0.5352112676056338
           }
         },
         "adaptiveWalkForward": {
@@ -667,20 +758,20 @@
           "marketComparisonAvailable": false,
           "all": {
             "raw": {
-              "n": 69,
-              "hit": 36,
+              "n": 71,
+              "hit": 38,
               "miss": 33,
-              "accuracy": 0.5217391304347826,
-              "brier": 0.6374960110731529,
-              "logLoss": 1.0601770927977583
+              "accuracy": 0.5352112676056338,
+              "brier": 0.6341290490087726,
+              "logLoss": 1.0549299080296148
             },
             "adjusted": {
-              "n": 69,
-              "hit": 36,
+              "n": 71,
+              "hit": 38,
               "miss": 33,
-              "accuracy": 0.5217391304347826,
-              "brier": 0.6396947038353236,
-              "logLoss": 1.063188802984834
+              "accuracy": 0.5352112676056338,
+              "brier": 0.636621599053675,
+              "logLoss": 1.0584569960399548
             },
             "rawDraw": {
               "actualDraw": 19,
@@ -703,20 +794,20 @@
           },
           "fittedOnly": {
             "raw": {
-              "n": 27,
-              "hit": 15,
+              "n": 29,
+              "hit": 17,
               "miss": 12,
-              "accuracy": 0.5555555555555556,
-              "brier": 0.6073071239883926,
-              "logLoss": 1.0170118617045438
+              "accuracy": 0.5862068965517241,
+              "brier": 0.6011458642504103,
+              "logLoss": 1.0071422183820697
             },
             "adjusted": {
-              "n": 27,
-              "hit": 15,
+              "n": 29,
+              "hit": 17,
               "miss": 12,
-              "accuracy": 0.5555555555555556,
-              "brier": 0.6129260054917174,
-              "logLoss": 1.0247084544048486
+              "accuracy": 0.5862068965517241,
+              "brier": 0.6072483143603438,
+              "logLoss": 1.015777502821178
             },
             "rawDraw": {
               "actualDraw": 5,
@@ -737,60 +828,60 @@
               "baselineOnly": 0
             }
           },
-          "fittedFixtures": 27
+          "fittedFixtures": 29
         }
       },
       "prospective": {
         "locks": 19,
-        "pending": 2,
-        "verifiedMarkets": 17,
-        "verifiedFixtures": 17,
+        "pending": 0,
+        "verifiedMarkets": 19,
+        "verifiedFixtures": 19,
         "spanDays": 1,
         "base": {
-          "n": 17,
-          "hit": 11,
+          "n": 19,
+          "hit": 13,
           "miss": 6,
-          "accuracy": 0.6470588235294118
+          "accuracy": 0.6842105263157895
         },
         "poisson": {
-          "n": 17,
-          "hit": 11,
+          "n": 19,
+          "hit": 13,
           "miss": 6,
-          "accuracy": 0.6470588235294118,
-          "brier": 0.5724402577140565,
-          "logLoss": 0.9705370471876139
+          "accuracy": 0.6842105263157895,
+          "brier": 0.5667064261428557,
+          "logLoss": 0.9603649404866722
         },
         "market": {
-          "n": 17,
-          "hit": 10,
-          "miss": 7,
-          "accuracy": 0.5882352941176471,
-          "brier": 0.5412977677983796,
-          "logLoss": 0.9245720692505444
+          "n": 19,
+          "hit": 11,
+          "miss": 8,
+          "accuracy": 0.5789473684210527,
+          "brier": 0.5459585830373402,
+          "logLoss": 0.9300226759197828
         },
         "calibrated": {
-          "n": 17,
-          "hit": 11,
-          "miss": 6,
-          "accuracy": 0.6470588235294118,
-          "brier": 0.5576992363347553,
-          "logLoss": 0.9499133821734437
+          "n": 19,
+          "hit": 12,
+          "miss": 7,
+          "accuracy": 0.631578947368421,
+          "brier": 0.5558990302228377,
+          "logLoss": 0.9453324829991319
         },
         "draw15": {
-          "n": 17,
-          "hit": 11,
-          "miss": 6,
-          "accuracy": 0.6470588235294118,
-          "brier": 0.5653150625660348,
-          "logLoss": 0.9601736754556816
+          "n": 19,
+          "hit": 12,
+          "miss": 7,
+          "accuracy": 0.631578947368421,
+          "brier": 0.5649046742863505,
+          "logLoss": 0.9581658900126984
         },
         "draw30": {
-          "n": 17,
-          "hit": 11,
-          "miss": 6,
-          "accuracy": 0.6470588235294118,
-          "brier": 0.5743245508960283,
-          "logLoss": 0.9722786334499723
+          "n": 19,
+          "hit": 12,
+          "miss": 7,
+          "accuracy": 0.631578947368421,
+          "brier": 0.575207153656617,
+          "logLoss": 0.9725272220013632
         },
         "draw": {
           "base": {
@@ -836,47 +927,47 @@
             "falseDraw": 0
           }
         },
-        "changedSelection": 0,
+        "changedSelection": 1,
         "adaptiveDraw": {
           "locks": 19,
-          "verifiedFixtures": 17,
-          "fittedFixtures": 17,
+          "verifiedFixtures": 19,
+          "fittedFixtures": 19,
           "spanDays": 1,
           "base": {
-            "n": 17,
-            "hit": 11,
+            "n": 19,
+            "hit": 13,
             "miss": 6,
-            "accuracy": 0.6470588235294118
+            "accuracy": 0.6842105263157895
           },
           "market": {
-            "n": 17,
-            "hit": 10,
-            "miss": 7,
-            "accuracy": 0.5882352941176471,
-            "brier": 0.5412977677983796,
-            "logLoss": 0.9245720692505446
+            "n": 19,
+            "hit": 11,
+            "miss": 8,
+            "accuracy": 0.5789473684210527,
+            "brier": 0.5459585830373402,
+            "logLoss": 0.9300226759197828
           },
           "poisson": {
-            "n": 17,
-            "hit": 11,
+            "n": 19,
+            "hit": 13,
             "miss": 6,
-            "accuracy": 0.6470588235294118,
-            "brier": 0.5724402577140566,
-            "logLoss": 0.9705370471876141
+            "accuracy": 0.6842105263157895,
+            "brier": 0.5667064261428557,
+            "logLoss": 0.9603649404866722
           },
           "adaptive": {
-            "n": 17,
-            "hit": 10,
-            "miss": 7,
-            "accuracy": 0.5882352941176471,
-            "brier": 0.5497328980511885,
-            "logLoss": 0.9375554137865313
+            "n": 19,
+            "hit": 11,
+            "miss": 8,
+            "accuracy": 0.5789473684210527,
+            "brier": 0.5510034262780501,
+            "logLoss": 0.9377786017233303
           },
           "closeDraw": {
-            "n": 17,
-            "hit": 10,
-            "miss": 7,
-            "accuracy": 0.5882352941176471
+            "n": 19,
+            "hit": 11,
+            "miss": 8,
+            "accuracy": 0.5789473684210527
           },
           "draw": {
             "base": {
@@ -911,11 +1002,11 @@
           "pairedVsOfficial": {
             "adaptive": {
               "candidateOnly": 0,
-              "baselineOnly": 1
+              "baselineOnly": 2
             },
             "closeDraw": {
               "candidateOnly": 0,
-              "baselineOnly": 1
+              "baselineOnly": 2
             }
           },
           "pairedVsMarket": {
@@ -943,12 +1034,12 @@
             "autoPromote": false,
             "sample": {
               "verified": {
-                "value": 17,
+                "value": 19,
                 "target": 80,
                 "status": "UNMET"
               },
               "fitted": {
-                "value": 17,
+                "value": 19,
                 "target": 80,
                 "status": "UNMET"
               },
@@ -957,7 +1048,7 @@
                 "target": 28,
                 "status": "UNMET"
               },
-              "progressPct": 21.25
+              "progressPct": 23.75
             },
             "coverage": {
               "integrityOk": true,
@@ -971,15 +1062,15 @@
               "expectedRepresentativeFixtures": 19,
               "lockedRepresentativeFixtures": 19,
               "missingRepresentativeFixtures": 0,
-              "verifiedRepresentativeFixtures": 17,
-              "pendingRepresentativeFixtures": 2,
+              "verifiedRepresentativeFixtures": 19,
+              "pendingRepresentativeFixtures": 0,
               "overdueRepresentativeFixtures": 0,
               "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
             },
             "adaptive": {
               "goals": {
                 "accuracyGainPp": {
-                  "value": -5.882352941176471,
+                  "value": -10.526315789473685,
                   "target": 3,
                   "status": "UNMET"
                 },
@@ -1003,17 +1094,17 @@
                   "minimum": 50
                 },
                 "brierVsMarket": {
-                  "value": 0.008435130252808953,
+                  "value": 0.005044843240709862,
                   "target": "STRICTLY_LOWER",
                   "status": "UNMET"
                 },
                 "logLossVsMarket": {
-                  "value": 0.012983344535986707,
+                  "value": 0.007755925803547448,
                   "target": "STRICTLY_LOWER",
                   "status": "UNMET"
                 },
                 "probabilityVsRaw": {
-                  "value": -0.022707359662868076,
+                  "value": -0.01570299986480561,
                   "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
                   "status": "MET"
                 }
@@ -1023,7 +1114,7 @@
             "closeDraw": {
               "goals": {
                 "accuracyGainPp": {
-                  "value": -5.882352941176471,
+                  "value": -10.526315789473685,
                   "target": 3,
                   "status": "UNMET"
                 },
@@ -1047,17 +1138,17 @@
                   "minimum": 50
                 },
                 "brierVsMarket": {
-                  "value": 0.008435130252808953,
+                  "value": 0.005044843240709862,
                   "target": "STRICTLY_LOWER",
                   "status": "UNMET"
                 },
                 "logLossVsMarket": {
-                  "value": 0.012983344535986707,
+                  "value": 0.007755925803547448,
                   "target": "STRICTLY_LOWER",
                   "status": "UNMET"
                 },
                 "probabilityVsRaw": {
-                  "value": -0.022707359662868076,
+                  "value": -0.01570299986480561,
                   "target": "NOT_WORSE_BRIER_AND_LOGLOSS",
                   "status": "MET"
                 }
