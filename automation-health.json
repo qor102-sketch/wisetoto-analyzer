@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-21T10:35:48.612Z",
+  "scannedAt": "2026-12-21T10:45:56.278Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,7 +17,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 1,
+  "awaitingPostmatch": 0,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -29,7 +29,7 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": true,
+    "browserNeeded": false,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17428975774,
-        "createdAt": "2026-12-21T10:26:40Z",
-        "workflowRunId": 50780009748,
+        "artifactId": 17429107532,
+        "createdAt": "2026-12-21T10:36:21Z",
+        "workflowRunId": 50781693625,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17428975774,
-            "createdAt": "2026-12-21T10:26:40Z",
+            "artifactId": 17429107532,
+            "createdAt": "2026-12-21T10:36:21Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 79,
             "missing": 0,
@@ -98,60 +98,19 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797849352508,
-    "eligible": 1,
-    "settled": 1,
-    "marketHit": 2,
-    "marketMiss": 2,
+    "at": 1797849963804,
+    "eligible": 0,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {},
-    "matches": [
-      {
-        "id": "live:betman:맥아서|센트럴코스트매리너스|1797840000000|축구:1797840000000",
-        "home": "맥아서FC",
-        "away": "센트럴코스트 매리너스",
-        "startMs": 1797840000000,
-        "score": [
-          2,
-          3
-        ],
-        "source": "ESPN",
-        "providerGameId": "401892117",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797849352759,
+    "at": 1797849963984,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -167,7 +126,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797849378926,
+    "at": 1797849976247,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
