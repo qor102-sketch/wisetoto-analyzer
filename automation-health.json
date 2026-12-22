@@ -1,15 +1,10 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-22T01:27:11.416Z",
+  "scannedAt": "2026-12-22T01:37:19.707Z",
   "expectedIntervalMinutes": 10,
-  "sourceOk": true,
-  "sourceError": null,
-  "feedSports": {
-    "축구": 8,
-    "농구": 0,
-    "야구": 0,
-    "배구": 0
-  },
+  "sourceOk": false,
+  "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
+  "feedSports": {},
   "eligibleForPregame": 0,
   "eligibleBySport": {
     "축구": 0,
@@ -18,7 +13,7 @@
     "배구": 0
   },
   "awaitingPostmatch": 0,
-  "feedOrigin": "fresh-fetch-attempt-3",
+  "feedOrigin": "none",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -60,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17497968163,
-        "createdAt": "2026-12-22T01:18:01Z",
-        "workflowRunId": 50943087032,
+        "artifactId": 17499905762,
+        "createdAt": "2026-12-22T01:28:00Z",
+        "workflowRunId": 50944683705,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17497968163,
-            "createdAt": "2026-12-22T01:18:01Z",
+            "artifactId": 17499905762,
+            "createdAt": "2026-12-22T01:28:00Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 81,
             "missing": 0,
@@ -85,7 +80,7 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
+    "status": "SOURCE_UNAVAILABLE",
     "preflightDue": 0,
     "runnerDue": null,
     "selected": 0,
@@ -98,7 +93,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797902866503,
+    "at": 1797903472010,
     "eligible": 0,
     "settled": 0,
     "marketHit": 0,
@@ -110,7 +105,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797902866685,
+    "at": 1797903472171,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -126,7 +121,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797902878058,
+    "at": 1797903482252,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -1073,7 +1068,7 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "NO_DUE_GAMES",
+    "status": "NO_CAPTURE_REPORT",
     "attemptedFixtures": 0,
     "newLocks": 0,
     "eligibleMarkets": null,
@@ -1081,7 +1076,7 @@
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "NO_DUE_GAMES",
+    "status": "NO_CAPTURE_REPORT",
     "attemptedFixtures": 0,
     "newLocks": 0,
     "eligibleMarkets": null,
