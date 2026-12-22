@@ -7,6 +7,7 @@ import {fixtureKey,SCHEMA} from "./research/collect-first.mjs";
 import {identityAudit,retainedIdentity,directLeague} from "./research/fixture-integrity.mjs";
 import {drawGoalProgress,opportunitySummary,DRAW_CAMPAIGN_START} from "./official-draw-goals.mjs";
 import {fitDrawPrior,applyDrawPrior,freezeAdaptiveDraw,verifyAdaptiveDraw} from "./official-draw-adaptive.mjs";
+import {freezeConditionalDraw,verifyConditionalDraw,CONDITIONAL_VERSION} from "./official-draw-conditional.mjs";
 import {validReviewedOfficialFinal} from "./reviewed-official-final.mjs";
 import {gradeOfficialSoccerPick} from "../WisetotoAnalyzer-LiveFree/src/lib/official-soccer-settlement.mjs";
 const V="official-handicap-three-way-v1",F=Number.isFinite,M=60000,D=86400000,S=["승","무","패"];
@@ -88,6 +89,8 @@ export function lockHandicapShadows(previous,accepted,feed,observedAt,now,histor
    // Keep historical handicap commitments byte-for-byte unchanged. The
    // regulation 1X2 candidate has line=0 and an independent cohort.
    const entry={version:V,recordId:r.id,marketKey:p.key,identity:exact(r),startMs:r.startMs,capturedAt:r.capturedAt,observedAt,lockedAt:now,line:lm,officialPick:p.pick,officialProbability:p.probability/100,weight:w,odds:q.odds,poisson:g,market:q.market,calibrated,draw15,...lm===0?{draw30:scaleDraw(calibrated,1.30)}:{},adaptiveDraw:freezeAdaptiveDraw(g,q.market,lm,observedAt,history,r.id)};
+   const conditionalDraw=freezeConditionalDraw(g,q.market,lm,observedAt,history,r.id);
+   if(conditionalDraw)entry.conditionalDraw=conditionalDraw;
    added.push(entry);ids.add(id);
   }
  }
@@ -172,12 +175,12 @@ export function handicapReview(state,ledger,now,{campaignStart=DRAW_CAMPAIGN_STA
  for(const l of locks){
   if(seen.has(sid(l))){skip("DUPLICATE_SHADOW_LOCK");continue;}seen.add(sid(l));
   const r=byId.get(l.recordId),p=r?.marketResults?.find(x=>x.key===l.marketKey),y=truth.get(l.recordId);
-  if(l.version!==V||!r||!p||!validMarket(p)||l.identity!==exact(r)||l.startMs!==r.startMs||l.capturedAt!==r.capturedAt||![l.observedAt,l.lockedAt].every(F)||l.observedAt>l.capturedAt||l.lockedAt<l.capturedAt||l.lockedAt>=l.startMs||l.lockedAt>now||l.line!==lineOf(p)||l.officialPick!==p.pick||l.officialProbability!==p.probability/100||!["poisson","market","calibrated","draw15"].every(k=>validProb(l[k]))||!same(l.poisson,gridFor(r,p))||!same(l.calibrated,mix(l.poisson,l.market,l.weight))||!same(l.draw15,scaleDraw(l.calibrated,1.15))||(l.line===0&&(!validProb(l.draw30)||!same(l.draw30,scaleDraw(l.calibrated,1.30))))||(l.adaptiveDraw!==undefined&&!verifyAdaptiveDraw(l.adaptiveDraw,l.poisson,l.market,l.line,l.observedAt))){skip("SHADOW_LOCK_INTEGRITY");continue;}
+  if(l.version!==V||!r||!p||!validMarket(p)||l.identity!==exact(r)||l.startMs!==r.startMs||l.capturedAt!==r.capturedAt||![l.observedAt,l.lockedAt].every(F)||l.observedAt>l.capturedAt||l.lockedAt<l.capturedAt||l.lockedAt>=l.startMs||l.lockedAt>now||l.line!==lineOf(p)||l.officialPick!==p.pick||l.officialProbability!==p.probability/100||!["poisson","market","calibrated","draw15"].every(k=>validProb(l[k]))||!same(l.poisson,gridFor(r,p))||!same(l.calibrated,mix(l.poisson,l.market,l.weight))||!same(l.draw15,scaleDraw(l.calibrated,1.15))||(l.line===0&&(!validProb(l.draw30)||!same(l.draw30,scaleDraw(l.calibrated,1.30))))||(l.adaptiveDraw!==undefined&&!verifyAdaptiveDraw(l.adaptiveDraw,l.poisson,l.market,l.line,l.observedAt))||(l.conditionalDraw!==undefined&&!verifyConditionalDraw(l.conditionalDraw,l.poisson,l.market,l.line,l.observedAt))){skip("SHADOW_LOCK_INTEGRITY");continue;}
   validLocks.push(l);
   if(!y){pending.push(l);continue;}
   const grade=gradeOfficialSoccerPick(p,{homeScore:y.h,awayScore:y.a});
   if(!grade||grade.resultStatus!==p.resultStatus){skip("SHADOW_GRADE_CONFLICT");continue;}
-  shadow.push({...l,actual:grade.actualLabel,poissonPick:top(l.poisson),marketPick:top(l.market),calibratedPick:top(l.calibrated),draw15Pick:top(l.draw15),...l.line===0?{draw30Pick:top(l.draw30)}:{},...l.adaptiveDraw?{adaptive:l.adaptiveDraw.probabilities,adaptivePick:l.adaptiveDraw.pick,closeDrawPick:l.adaptiveDraw.closeDrawPick}:{}});
+  shadow.push({...l,actual:grade.actualLabel,poissonPick:top(l.poisson),marketPick:top(l.market),calibratedPick:top(l.calibrated),draw15Pick:top(l.draw15),...l.line===0?{draw30Pick:top(l.draw30)}:{},...l.adaptiveDraw?{adaptive:l.adaptiveDraw.probabilities,adaptivePick:l.adaptiveDraw.pick,closeDraw:l.adaptiveDraw.probabilities,closeDrawPick:l.adaptiveDraw.closeDrawPick}:{}});
  }
  // Multiple lines on one fixture cannot artificially inflate a paired
  // sample. The full-time result cohort is never mixed into handicap.
@@ -216,13 +219,20 @@ export function handicapReview(state,ledger,now,{campaignStart=DRAW_CAMPAIGN_STA
   const g=gradedRows.filter(r=>r.adaptiveDraw&&expectedIds.has(sid(r))&&lockIds.has(sid(r))),gradedIds=new Set(g.map(sid));
   const pendingRep=representativeLocks.filter(l=>!gradedIds.has(sid(l)));
   const days=g.length?Math.floor((Math.max(...g.map(r=>r.startMs))-Math.min(...g.map(r=>r.startMs)))/D):0;
-  const base=summary(g,"officialPick"),market=metrics(g,"market"),poisson=metrics(g,"poisson"),adaptive=metrics(g,"adaptive"),closeDraw=summary(g,"closeDrawPick");
+  const base=summary(g,"officialPick"),market=metrics(g,"market"),poisson=metrics(g,"poisson"),adaptive=metrics(g,"adaptive"),closeDraw={...metrics(g,"closeDraw"),probabilitySource:"SAME_FROZEN_VECTOR_AS_ADAPTIVE"};
   const baseDraw=drawAudit(g,"officialPick"),modelDraw=drawAudit(g,"adaptivePick"),closeDrawStats=drawAudit(g,"closeDrawPick");
   const fitted=g.filter(r=>r.adaptiveDraw.fit.reason==="FIT_PRIOR_ONLY").length;
   const coverage={integrityOk:!excluded.DUPLICATE_SHADOW_LOCK&&!excluded.SHADOW_LOCK_INTEGRITY&&!excluded.SHADOW_GRADE_CONFLICT&&F(campaignStart)&&campaignStart<=now,expectedFixtures:source.length,expectedMarkets:allExpected.size,lockedMarkets:activeLocks.length,missingMarkets:allExpected.size-activeLocks.length,conflictingFixtures,invalidMarkets,unusableFixtures,expectedRepresentativeFixtures:reps.size,lockedRepresentativeFixtures:representativeLocks.length,missingRepresentativeFixtures:reps.size-representativeLocks.length+unusableFixtures,verifiedRepresentativeFixtures:g.length,pendingRepresentativeFixtures:pendingRep.length,overdueRepresentativeFixtures:pendingRep.filter(l=>l.startMs<=now-6*60*M).length,representativePolicy:"FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"};
   const report={locks:activeLocks.length,verifiedFixtures:g.length,fittedFixtures:fitted,spanDays:days,base,market,poisson,adaptive,closeDraw,draw:{base:baseDraw,market:drawAudit(g,"marketPick"),adaptive:modelDraw,closeDraw:closeDrawStats},pairedVsOfficial:{adaptive:paired(g,"adaptivePick","officialPick"),closeDraw:paired(g,"closeDrawPick","officialPick")},pairedVsMarket:{adaptive:paired(g,"adaptivePick","marketPick"),closeDraw:paired(g,"closeDrawPick","marketPick")},requiredFixtures:80,requiredFittedFixtures:80,requiredDays:28,marketBenchmarkRequired:true,officialChanged:false,autoPromote:false};
   const goals=drawGoalProgress(report,coverage);
-  return {...report,manualReviewReady:goals.adaptive.manualReviewReady,closeDrawManualReviewReady:goals.closeDraw.manualReviewReady,goalProgress:goals};
+  // Strictly additive research cohort: never retroactively score a new
+  // candidate on old locks or remove them from the ongoing campaign.
+  const candidateLocks=representativeLocks.filter(l=>l.conditionalDraw);
+  const c=g.filter(r=>r.conditionalDraw).map(r=>({...r,conditional:r.conditionalDraw.forecast.probabilities,conditionalPick:r.conditionalDraw.forecast.pick}));
+  const cDays=c.length?Math.floor((Math.max(...c.map(r=>r.startMs))-Math.min(...c.map(r=>r.startMs)))/D):0;
+  const cFitted=c.filter(r=>r.conditionalDraw.forecast.fit.reason==="FIT_PRIOR_ONLY").length;
+  const conditionalResearch={version:CONDITIONAL_VERSION,diagnosticOnly:false,researchOnly:true,legacyRepresentativeLocks:representativeLocks.length-candidateLocks.length,lockedFixtures:candidateLocks.length,verifiedFixtures:c.length,fittedFixtures:cFitted,spanDays:cDays,requiredFixtures:80,requiredFittedFixtures:80,requiredDays:28,sampleAndTimeMet:c.length>=80&&cFitted>=80&&cDays>=28,official:summary(c,"officialPick"),market:metrics(c,"market"),poisson:metrics(c,"poisson"),adaptive:metrics(c,"adaptive"),conditional:metrics(c,"conditional"),draw:{official:drawAudit(c,"officialPick"),conditional:drawAudit(c,"conditionalPick")},pairedVsOfficial:paired(c,"conditionalPick","officialPick"),manualReviewReady:false,autoPromote:false,officialChanged:false};
+  return {...report,conditionalResearch,manualReviewReady:goals.adaptive.manualReviewReady,closeDrawManualReviewReady:goals.closeDraw.manualReviewReady,goalProgress:goals};
  };
  const retrospective=g=>{
   const hist=g.filter(r=>r.poisson);

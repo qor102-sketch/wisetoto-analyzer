@@ -190,6 +190,41 @@ jobs:
             for(const x of [h,m]){const g=x.goalProgress;if(!g||g.sample.verified.value!==x.verifiedFixtures||g.coverage.verifiedRepresentativeFixtures!==x.verifiedFixtures||g.sample.verified.target!==80||g.sample.spanDays.target!==28||x.verifiedFixtures<80&&(x.manualReviewReady||x.closeDrawManualReviewReady)||x.verifiedFixtures===0&&g.adaptive.goals.accuracyGainPp.value!==null)throw Error("DRAW_CAMPAIGN_SAMPLE_INCONSISTENT");}
             console.log("REAL_DRAW_CAMPAIGN_GOALS_CONFIRMED",JSON.stringify({integrity,campaign:r.drawCampaign,handicap:h.goalProgress,matchResult:m.goalProgress}));
           '
+      - name: Audit conditional draw research against immutable production records (read-only)
+        if: github.head_ref == 'research/conditional-draw-20261222'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/official-handicap-shadow.mjs --audit-only | tee "$WISETOTO_STATE_ROOT/conditional.log"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            const d=process.env.WISETOTO_STATE_ROOT, read=n=>JSON.parse(fs.readFileSync(d+"/"+n,"utf8"));
+            const integrity=assessTrackerRestore(read("state.json"),read("prior-public-history.json"));
+            const line=fs.readFileSync(d+"/conditional.log","utf8").split("\n").find(x=>x.startsWith("OFFICIAL_HANDICAP_REVIEW "));
+            const r=JSON.parse(line.slice("OFFICIAL_HANDICAP_REVIEW ".length));
+            assert.ok(integrity.ok);assert.ok(integrity.shadowIntegrity.previous>=57);
+            assert.equal(r.officialChanged,false);assert.equal(r.autoPromote,false);
+            assert.equal(r.drawCampaign.startedAt,Date.parse("2026-12-20T00:11:25Z"));
+            for(const x of [r.prospective.adaptiveDraw,r.matchResult.prospective.adaptiveDraw]){
+              const c=x.conditionalResearch;
+              assert.ok(x.verifiedFixtures>=19);assert.equal(x.requiredDays,28);assert.equal(x.requiredFixtures,80);
+              assert.equal(x.closeDraw.brier,x.adaptive.brier);assert.equal(x.closeDraw.logLoss,x.adaptive.logLoss);
+              assert.equal(c.verifiedFixtures,0);assert.equal(c.lockedFixtures,0);
+              assert.equal(c.legacyRepresentativeLocks,x.goalProgress.coverage.lockedRepresentativeFixtures);
+              assert.equal(c.conditional.brier,null);assert.equal(c.manualReviewReady,false);assert.equal(c.autoPromote,false);
+              assert.equal(c.requiredDays,28);assert.equal(c.requiredFixtures,80);
+            }
+            console.log("CONDITIONAL_RESEARCH_READONLY_CONFIRMED",JSON.stringify({integrity,handicap:r.prospective.adaptiveDraw,matchResult:r.matchResult.prospective.adaptiveDraw}));
+          '
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json

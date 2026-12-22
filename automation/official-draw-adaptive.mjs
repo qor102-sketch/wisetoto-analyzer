@@ -10,13 +10,17 @@ const logit=p=>Math.log(p/(1-p));
 const valid=p=>p&&S.every(s=>F(p[s])&&p[s]>=0&&p[s]<=1)&&Math.abs(S.reduce((n,s)=>n+p[s],0)-1)<1e-6;
 const top=p=>S.slice().sort((a,b)=>p[b]-p[a]||S.indexOf(a)-S.indexOf(b))[0];
 const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
-export function fitDrawPrior(history,line,cutoff,excludeId){
- if(!F(cutoff)||!bucket(line))return null;
+export function eligibleDrawHistory(history,line,cutoff,excludeId){
+ if(!F(cutoff)||!bucket(line))return [];
  const candidates=history.filter(r=>r.recordId!==excludeId&&typeof r.recordId==="string"&&r.recordId&&typeof r.marketKey==="string"&&bucket(r.line)===bucket(line)&&[r.startMs,r.capturedAt,r.verifiedAt,r.pDraw].every(F)&&r.capturedAt>0&&r.capturedAt<r.startMs&&r.verifiedAt>r.startMs&&r.verifiedAt<cutoff&&r.startMs>=cutoff-180*D&&r.pDraw>0&&r.pDraw<1&&S.includes(r.actual))
  .sort((a,b)=>a.recordId.localeCompare(b.recordId)||a.marketKey.localeCompare(b.marketKey));
  // Multiple handicap lines or duplicate ledger rows must not add sample weight.
  const grouped=new Map();for(const r of candidates){const a=grouped.get(r.recordId)??[];a.push(r);grouped.set(r.recordId,a);}
- const rows=[...grouped.values()].filter(g=>new Set(g.map(r=>r.marketKey)).size===g.length).map(g=>g[0]);
+ return [...grouped.values()].filter(g=>new Set(g.map(r=>r.marketKey)).size===g.length).map(g=>g[0]);
+}
+export function fitDrawPrior(history,line,cutoff,excludeId){
+ if(!F(cutoff)||!bucket(line))return null;
+ const rows=eligibleDrawHistory(history,line,cutoff,excludeId);
  const n=rows.length,draws=rows.filter(r=>r.actual==="무").length,expected=rows.reduce((s,r)=>s+r.pDraw,0);
  const reason=n<MIN?"INSUFFICIENT_PRIOR_FIXTURES":draws<MIN_CLASS||n-draws<MIN_CLASS?"INSUFFICIENT_OUTCOME_CLASSES":"FIT_PRIOR_ONLY";
  // Regularized one-parameter log-odds intercept; the remaining two

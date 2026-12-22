@@ -5,7 +5,7 @@ const M=60000,D=86400000,from=DRAW_CAMPAIGN_START,now=from+5*D;
 const coverage={integrityOk:true,missingRepresentativeFixtures:0,overdueRepresentativeFixtures:0,conflictingFixtures:0,lockedRepresentativeFixtures:100};
 const metric=(hit,brier=.50,logLoss=.90,n=100)=>({n,hit,miss:n-hit,accuracy:n?hit/n:null,brier:n?brier:null,logLoss:n?logLoss:null});
 const draw=(hit,called,actual=20)=>({actualDraw:actual,predictedDraw:called,drawHit:hit,drawMiss:actual-hit,falseDraw:called-hit});
-const report={verifiedFixtures:100,fittedFixtures:100,spanDays:28,base:metric(50),market:metric(52),poisson:metric(49,.58,.99),adaptive:metric(53,.48,.87),closeDraw:metric(54),
+const report={verifiedFixtures:100,fittedFixtures:100,spanDays:28,base:metric(50),market:metric(52),poisson:metric(49,.58,.99),adaptive:metric(53,.48,.87),closeDraw:metric(54,.48,.87),
  draw:{base:draw(0,0),adaptive:draw(4,6),closeDraw:draw(5,7)}};
 test("3pp paired gain uses exact counts, requires strict market error gains, draw improvement, enough fitted sample and time",()=>{
  const g=drawGoalProgress(report,coverage);
@@ -44,4 +44,14 @@ test("early quote is valid only inside the official window, with original prekic
  assert.equal(observedOpportunity({...r,earlyMarketQuote:{...q,asOf:start-181*M}},from,now),false);
  assert.equal(observedOpportunity({...r,earlyMarketQuote:{...q,lockedAt:start}},from,now),false);
  assert.equal(observedOpportunity({...r,earlyMarketQuote:{...q,market:{...q.market,choices:q.market.choices.slice(0,2)}}},from,now),false);
+});
+
+test("each probability gate uses its candidate scores, missing scores fail closed",()=>{
+ const badClose=drawGoalProgress({...report,closeDraw:metric(54,.60,1.1)},coverage);
+ assert.equal(badClose.adaptive.manualReviewReady,true);assert.equal(badClose.closeDraw.manualReviewReady,false);
+ assert.ok(badClose.closeDraw.goals.brierVsMarket.value>0);
+ const badAdaptive=drawGoalProgress({...report,adaptive:metric(53,.60,1.1)},coverage);
+ assert.equal(badAdaptive.adaptive.manualReviewReady,false);assert.equal(badAdaptive.closeDraw.manualReviewReady,true);
+ const missing=drawGoalProgress({...report,closeDraw:{n:100,hit:54}},coverage);
+ assert.equal(missing.closeDraw.goals.logLossVsMarket.status,"WAITING_EVIDENCE");assert.equal(missing.closeDraw.manualReviewReady,false);
 });
