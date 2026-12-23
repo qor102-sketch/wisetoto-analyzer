@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-23T07:02:21.529Z",
+  "scannedAt": "2026-12-23T07:12:18.381Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,15 +10,15 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 2,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 2,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
   },
   "awaitingPostmatch": 0,
-  "feedOrigin": "fresh-fetch-attempt-2",
+  "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -29,54 +29,54 @@
     "sampleReady": true,
     "restartApproved": true,
     "predictionReady": true,
-    "browserNeeded": true,
+    "browserNeeded": false,
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 83,
-      "restoredCount": 83,
+      "publishedCount": 85,
+      "restoredCount": 85,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 61,
-        "restored": 61,
+        "previous": 65,
+        "restored": 65,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 83,
-        "restoredCount": 83,
+        "publishedCount": 85,
+        "restoredCount": 85,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 61,
-          "restored": 61,
+          "previous": 65,
+          "restored": 65,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17634894602,
-        "createdAt": "2026-12-23T06:52:31Z",
-        "workflowRunId": 51270053685,
+        "artifactId": 17637081215,
+        "createdAt": "2026-12-23T07:06:38Z",
+        "workflowRunId": 51271710071,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17634894602,
-            "createdAt": "2026-12-23T06:52:31Z",
+            "artifactId": 17637081215,
+            "createdAt": "2026-12-23T07:06:38Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 83,
+            "restoredCount": 85,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 61,
-              "restored": 61,
+              "previous": 65,
+              "restored": 65,
               "missing": 0,
               "mismatch": 0
             }
@@ -85,62 +85,20 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 2,
-    "runnerDue": 2,
-    "selected": 2,
-    "saved": 2,
-    "published": 2,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 2,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "analysisCoveragePct": 100,
-    "publicationCoveragePct": 100,
-    "independentForm": {
-      "version": "official-espn-form-v1",
-      "requested": 2,
-      "eligible": 0,
-      "ready": 0,
-      "diagnosticOnly": false,
-      "results": []
-    },
-    "handicapCapture": {
-      "attemptedFixtures": 2,
-      "newLocks": 2,
-      "moneylineNewLocks": 2,
-      "eligibleHandicapMarkets": 2,
-      "eligibleMoneylineMarkets": 2,
-      "reasons": {},
-      "moneylineReasons": {}
-    },
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 215273,
-      "idleMs": 3577,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 121308,
-          "processed": 0,
-          "saved": 1
-        },
-        {
-          "atMs": 211696,
-          "processed": 1,
-          "saved": 2
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798009352188,
+    "at": 1798009943462,
     "eligible": 0,
     "settled": 0,
     "marketHit": 0,
@@ -152,7 +110,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798009352410,
+    "at": 1798009943689,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -168,7 +126,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798009595482,
+    "at": 1798009956721,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -1115,19 +1073,19 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 2,
-    "newLocks": 2,
-    "eligibleMarkets": 2,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 2,
-    "newLocks": 2,
-    "eligibleMarkets": 2,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   }
 }
