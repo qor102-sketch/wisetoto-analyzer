@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-23T00:04:58.555Z",
+  "scannedAt": "2026-12-23T00:14:56.296Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17608565765,
-        "createdAt": "2026-12-22T23:55:20Z",
-        "workflowRunId": 51202491503,
+        "artifactId": 17608902018,
+        "createdAt": "2026-12-23T00:05:18Z",
+        "workflowRunId": 51204254216,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17608565765,
-            "createdAt": "2026-12-22T23:55:20Z",
+            "artifactId": 17608902018,
+            "createdAt": "2026-12-23T00:05:18Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 81,
             "missing": 0,
@@ -98,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1797984303112,
+    "at": 1797984900447,
     "eligible": 0,
     "settled": 0,
     "marketHit": 0,
@@ -110,7 +110,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1797984303346,
+    "at": 1797984900663,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -126,7 +126,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1797984316029,
+    "at": 1797984913950,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -147,7 +147,7 @@
         "identityConflict": 0,
         "observedCoveragePct": 100,
         "deadlineCoveragePct": 100,
-        "campaignAgeDays": 2,
+        "campaignAgeDays": 3,
         "allIssuedGamesProven": false
       }
     },
