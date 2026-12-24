@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-24T14:26:28.178Z",
+  "scannedAt": "2026-12-24T14:35:11.154Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17775420593,
-        "createdAt": "2026-12-24T14:17:41Z",
-        "workflowRunId": 51602690482,
+        "artifactId": 17775518713,
+        "createdAt": "2026-12-24T14:27:58Z",
+        "workflowRunId": 51604170689,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17775420593,
-            "createdAt": "2026-12-24T14:17:41Z",
+            "artifactId": 17775518713,
+            "createdAt": "2026-12-24T14:27:58Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 85,
             "missing": 0,
@@ -93,7 +93,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798122400227,
+    "at": 1798122923669,
     "eligible": 4,
     "settled": 0,
     "marketHit": 0,
@@ -107,7 +107,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798122400378,
+    "at": 1798122923853,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -123,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798122475514,
+    "at": 1798122999426,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
