@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-26T17:09:31.055Z",
+  "scannedAt": "2026-12-26T17:19:31.917Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -18,7 +18,7 @@
     "배구": 0
   },
   "awaitingPostmatch": 18,
-  "feedOrigin": "fresh-fetch-attempt-1",
+  "feedOrigin": "fresh-fetch-attempt-2",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17924249098,
-        "createdAt": "2026-12-26T17:09:00Z",
-        "workflowRunId": 51978840690,
+        "artifactId": 17924548189,
+        "createdAt": "2026-12-26T17:10:45Z",
+        "workflowRunId": 51980324993,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17924249098,
-            "createdAt": "2026-12-26T17:09:00Z",
+            "artifactId": 17924548189,
+            "createdAt": "2026-12-26T17:10:45Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 105,
             "missing": 0,
@@ -98,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798304975287,
+    "at": 1798305579701,
     "eligible": 18,
     "settled": 0,
     "marketHit": 0,
@@ -112,7 +112,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798304975512,
+    "at": 1798305579890,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798305042276,
+    "at": 1798305640332,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -140,7 +140,7 @@
         "scope": "WITNESSED_ELIGIBLE_OFFERS_ONLY",
         "observed": 37,
         "covered": 37,
-        "deadlineCovered": 36,
+        "deadlineCovered": 37,
         "alreadySavedBeforeCampaign": 0,
         "newSaved": 37,
         "retryable": 0,
