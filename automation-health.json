@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-26T09:31:30.434Z",
+  "scannedAt": "2026-12-26T09:41:37.950Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 3,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 3,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -33,50 +33,50 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 86,
-      "restoredCount": 86,
+      "publishedCount": 89,
+      "restoredCount": 89,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 67,
-        "restored": 67,
+        "previous": 74,
+        "restored": 74,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 86,
-        "restoredCount": 86,
+        "publishedCount": 89,
+        "restoredCount": 89,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 67,
-          "restored": 67,
+          "previous": 74,
+          "restored": 74,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17904461412,
-        "createdAt": "2026-12-26T09:22:48Z",
-        "workflowRunId": 51927494838,
+        "artifactId": 17904672010,
+        "createdAt": "2026-12-26T09:34:43Z",
+        "workflowRunId": 51928572328,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17904461412,
-            "createdAt": "2026-12-26T09:22:48Z",
+            "artifactId": 17904672010,
+            "createdAt": "2026-12-26T09:34:43Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 86,
+            "restoredCount": 89,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 67,
-              "restored": 67,
+              "previous": 74,
+              "restored": 74,
               "missing": 0,
               "mismatch": 0
             }
@@ -85,104 +85,20 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 3,
-    "runnerDue": 3,
-    "selected": 3,
-    "saved": 3,
-    "published": 3,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 3,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "analysisCoveragePct": 100,
-    "publicationCoveragePct": 100,
-    "independentForm": {
-      "version": "official-espn-form-v1",
-      "requested": 3,
-      "eligible": 3,
-      "ready": 3,
-      "diagnosticOnly": false,
-      "results": [
-        {
-          "key": "축구|1798288200000|볼턴원더러스|번리",
-          "home": "볼턴 원더러스",
-          "away": "번리",
-          "league": "잉글랜드 챔피언십",
-          "homeCount": 6,
-          "awayCount": 6,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 24,
-          "extraHistoryDaysAttempted": 0,
-          "expansionStatus": "NOT_REQUIRED"
-        },
-        {
-          "key": "축구|1798288200000|셰필드유나이티드|미들즈브러",
-          "home": "셰필드 유나이티드",
-          "away": "미들즈브러",
-          "league": "잉글랜드 챔피언십",
-          "homeCount": 6,
-          "awayCount": 6,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 24,
-          "extraHistoryDaysAttempted": 0,
-          "expansionStatus": "NOT_REQUIRED"
-        },
-        {
-          "key": "축구|1798288200000|애스턴빌라|리즈유나이티드",
-          "home": "애스턴 빌라",
-          "away": "리즈 유나이티드",
-          "league": "잉글랜드 프리미어리그",
-          "homeCount": 5,
-          "awayCount": 5,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 24,
-          "extraHistoryDaysAttempted": 0,
-          "expansionStatus": "NOT_REQUIRED"
-        }
-      ]
-    },
-    "handicapCapture": {
-      "attemptedFixtures": 3,
-      "newLocks": 4,
-      "moneylineNewLocks": 3,
-      "eligibleHandicapMarkets": 4,
-      "eligibleMoneylineMarkets": 3,
-      "reasons": {},
-      "moneylineReasons": {}
-    },
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 129352,
-      "idleMs": 3582,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 37233,
-          "processed": 0,
-          "saved": 1
-        },
-        {
-          "atMs": 63424,
-          "processed": 2,
-          "saved": 2
-        },
-        {
-          "atMs": 125770,
-          "processed": 2,
-          "saved": 3
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798277496883,
+    "at": 1798278102378,
     "eligible": 5,
     "settled": 0,
     "marketHit": 0,
@@ -196,7 +112,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798277497120,
+    "at": 1798278102539,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -212,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798277681595,
+    "at": 1798278178139,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -1159,19 +1075,19 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 3,
-    "newLocks": 4,
-    "eligibleMarkets": 4,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 3,
-    "newLocks": 3,
-    "eligibleMarkets": 3,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   }
 }
