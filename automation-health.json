@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-26T15:05:19.472Z",
+  "scannedAt": "2026-12-26T15:15:28.306Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,8 +17,8 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 7,
-  "feedOrigin": "fresh-fetch-attempt-1",
+  "awaitingPostmatch": 4,
+  "feedOrigin": "fresh-fetch-attempt-2",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17918526016,
-        "createdAt": "2026-12-26T14:56:33Z",
-        "workflowRunId": 51964286387,
+        "artifactId": 17918568844,
+        "createdAt": "2026-12-26T15:06:32Z",
+        "workflowRunId": 51965456762,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17918526016,
-            "createdAt": "2026-12-26T14:56:33Z",
+            "artifactId": 17918568844,
+            "createdAt": "2026-12-26T15:06:32Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 104,
             "missing": 0,
@@ -98,148 +98,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798297524461,
-    "eligible": 21,
-    "settled": 3,
-    "marketHit": 6,
-    "marketMiss": 7,
+    "at": 1798298136325,
+    "eligible": 18,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 18
     },
-    "matches": [
-      {
-        "id": "live:betman:애스턴빌라|리즈유나이티드|1798288200000|축구:1798288200000",
-        "home": "애스턴 빌라",
-        "away": "리즈 유나이티드",
-        "startMs": 1798288200000,
-        "score": [
-          2,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401878737",
-        "hits": 2,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "언더",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:셰필드유나이티드|미들즈브러|1798288200000|축구:1798288200000",
-        "home": "셰필드 유나이티드",
-        "away": "미들즈브러",
-        "startMs": 1798288200000,
-        "score": [
-          1,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401879681",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H +1",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "언더",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:볼턴원더러스|번리|1798288200000|축구:1798288200000",
-        "home": "볼턴 원더러스",
-        "away": "번리",
-        "startMs": 1798288200000,
-        "score": [
-          2,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401880075",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798297524699,
+    "at": 1798298136509,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -255,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798297590087,
+    "at": 1798298196439,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
