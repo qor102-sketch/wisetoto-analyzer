@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-26T11:11:41.974Z",
+  "scannedAt": "2026-12-26T11:21:42.488Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,7 +17,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 5,
+  "awaitingPostmatch": 4,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17908900220,
-        "createdAt": "2026-12-26T11:02:52Z",
-        "workflowRunId": 51938255202,
+        "artifactId": 17908368656,
+        "createdAt": "2026-12-26T11:12:44Z",
+        "workflowRunId": 51939366989,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17908900220,
-            "createdAt": "2026-12-26T11:02:52Z",
+            "artifactId": 17908368656,
+            "createdAt": "2026-12-26T11:12:44Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 89,
             "missing": 0,
@@ -98,62 +98,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798283508179,
-    "eligible": 5,
-    "settled": 1,
-    "marketHit": 2,
-    "marketMiss": 2,
+    "at": 1798284106840,
+    "eligible": 4,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 4
     },
-    "matches": [
-      {
-        "id": "live:betman:웨스턴시드니원더러스|뉴캐슬제츠|1798274400000|축구:1798274400000",
-        "home": "웨스턴시드니 원더러스",
-        "away": "뉴캐슬 제츠",
-        "startMs": 1798274400000,
-        "score": [
-          4,
-          2
-        ],
-        "source": "ESPN",
-        "providerGameId": "401892116",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798283508472,
+    "at": 1798284107069,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -169,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798283562405,
+    "at": 1798284182573,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
