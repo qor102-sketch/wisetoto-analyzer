@@ -225,6 +225,44 @@ jobs:
             }
             console.log("CONDITIONAL_RESEARCH_READONLY_CONFIRMED",JSON.stringify({integrity,handicap:r.prospective.adaptiveDraw,matchResult:r.matchResult.prospective.adaptiveDraw}));
           '
+      - name: Replay four audited Emperor Cup quarter-finals without publishing (read-only)
+        if: github.head_ref == 'research/conditional-draw-20261222'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+            import {isAuditedEmperorQuarter,recoverEmperorQuarter} from "./automation/research/official-cup-recovery.mjs";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            import {settleOfficial} from "./automation/settle-official.mjs";
+            const d=process.env.WISETOTO_STATE_ROOT,read=n=>JSON.parse(fs.readFileSync(d+"/"+n,"utf8"));
+            const tracker=read("state.json"),original=read("collect-first-state.json"),prior=read("prior-public-history.json");
+            assert.ok(assessTrackerRestore(tracker,prior).ok);
+            const targets=original.records.filter(isAuditedEmperorQuarter),official=prior.records.filter(isAuditedEmperorQuarter);
+            assert.equal(targets.length,4);assert.equal(official.length,4);
+            const ids=new Set(official.filter(r=>r.status==="PENDING").map(r=>r.id));
+            let ledger=original;
+            const recovered=[];
+            for(const r of targets.filter(r=>r.verdict==="PENDING")){
+              const next=await recoverEmperorQuarter(ledger,r,Date.now());
+              console.log("EMPEROR_QUARTER_SOURCE_AUDIT",JSON.stringify({home:r.home,away:r.away,ok:next.ok,reason:next.reason,proof:next.proof,score:next.score}));
+              assert.ok(next.ok,next.reason);ledger=next.state;recovered.push(next.gameId);
+            }
+            assert.equal(ledger.records.length,original.records.length);
+            const next=settleOfficial(tracker,ledger,{now:Date.now(),prior,allowedRecordIds:ids});
+            assert.equal(next.report.settled,ids.size);
+            assert.ok(assessTrackerRestore(next.state,prior).ok);
+            assert.equal(recovered.length,targets.filter(r=>r.verdict==="PENDING").length);
+            console.log("EMPEROR_QUARTER_REPLAY_CONFIRMED",JSON.stringify({recovered,report:next.report,integrity:assessTrackerRestore(next.state,prior)}));
+          '
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
