@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-27T15:51:39.197Z",
+  "scannedAt": "2026-12-27T16:01:48.383Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -12,7 +12,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 6,
+  "awaitingPostmatch": 7,
   "feedOrigin": "none",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17984927004,
-        "createdAt": "2026-12-27T15:43:06Z",
-        "workflowRunId": 52131872401,
+        "artifactId": 17985114937,
+        "createdAt": "2026-12-27T15:53:05Z",
+        "workflowRunId": 52133101592,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17984927004,
-            "createdAt": "2026-12-27T15:43:06Z",
+            "artifactId": 17985114937,
+            "createdAt": "2026-12-27T15:53:05Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 112,
             "missing": 0,
@@ -93,21 +93,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798386710924,
-    "eligible": 7,
+    "at": 1798387321314,
+    "eligible": 8,
     "settled": 0,
     "marketHit": 0,
     "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 7
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 8
     },
     "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798386711157,
+    "at": 1798387321472,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -123,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798386783303,
+    "at": 1798387376439,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
