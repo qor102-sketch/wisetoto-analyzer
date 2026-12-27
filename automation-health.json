@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-27T06:28:26.079Z",
+  "scannedAt": "2026-12-27T06:38:21.536Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -18,7 +18,7 @@
     "배구": 0
   },
   "awaitingPostmatch": 5,
-  "feedOrigin": "fresh-fetch-attempt-2",
+  "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
     "version": 1,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17959128551,
-        "createdAt": "2026-12-27T06:19:43Z",
-        "workflowRunId": 52067871461,
+        "artifactId": 17960170755,
+        "createdAt": "2026-12-27T06:29:56Z",
+        "workflowRunId": 52068908453,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17959128551,
-            "createdAt": "2026-12-27T06:19:43Z",
+            "artifactId": 17960170755,
+            "createdAt": "2026-12-27T06:29:56Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 109,
             "missing": 0,
@@ -98,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798352913999,
+    "at": 1798353505365,
     "eligible": 6,
     "settled": 0,
     "marketHit": 0,
@@ -112,7 +112,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798352914223,
+    "at": 1798353505521,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798352993744,
+    "at": 1798353567732,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -138,11 +138,11 @@
       "sourceOpportunityCoverage": {
         "status": "OBSERVED_ONLY",
         "scope": "WITNESSED_ELIGIBLE_OFFERS_ONLY",
-        "observed": 40,
-        "covered": 40,
+        "observed": 41,
+        "covered": 41,
         "deadlineCovered": 40,
         "alreadySavedBeforeCampaign": 0,
-        "newSaved": 40,
+        "newSaved": 41,
         "retryable": 0,
         "nearKickoff": 0,
         "missedAfterKickoff": 0,
