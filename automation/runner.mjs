@@ -29,6 +29,7 @@ if(!verifyOnly)try {
   feedPayload=process.argv.includes("--preflight")?null:await loadFeed(now);
   if(feedPayload){feedOrigin="preflight-fresh-snapshot";}
   else{
+    if(process.env.WISETOTO_ISOLATED_GOAL_CAPTURE==="1")throw Error("RESEARCH_FRESH_FEED_REQUIRED");
     const fetched=await liveFeed(base);
     feedPayload=focusFeed(fetched.payload);
     feedOrigin="fresh-fetch-attempt-"+fetched.attempt;
@@ -41,6 +42,7 @@ if(!verifyOnly)try {
   feedCounts=sportCounts(feedPayload.games);
   due=dueGames(feedPayload.games,previous,now);
 } catch(e){sourceError=String(e); console.error("SOURCE_ERROR: "+sourceError);}
+if(process.env.WISETOTO_ISOLATED_GOAL_CAPTURE==="1"&&sourceError)throw Error(sourceError);
 const pending=dueVerifications(previous,now);
 const verifyDue=pending.length>0; // fair, bounded result check on every scan; never starve overdue fixtures
 const runBrowser=due.length>0||verifyDue;
@@ -78,7 +80,7 @@ if(process.argv.includes("--preflight")){
         const ids=new Map(priorDrawHistory.map(x=>[x.recordId,x.verifiedAt]));
         const history=previous.filter(x=>ids.has(x.id)).map(x=>({id:x.id,league:x.league,startMs:x.startMs,verifiedAt:ids.get(x.id),homeScore:x.result?.homeScore,awayScore:x.result?.awayScore}));
         try{
-          const goal=appendGoalLocks(old.meta.officialGoalInputShadow,rows,goalFormEntries,s.state.locks,history,Date.now());
+          const goal=appendGoalLocks(old.meta.officialGoalInputShadow,rows,goalFormEntries,s.state.locks,history,Date.now(),feedPayload);
           old.meta={...old.meta,officialGoalInputShadow:goal.state};
           console.log("GOAL_INPUT_SHADOW",JSON.stringify({added:goal.added,held:goal.held}));
         }catch(e){console.error("GOAL_INPUT_SHADOW_HELD",String(e.message).slice(0,100));}

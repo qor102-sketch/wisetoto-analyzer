@@ -70,14 +70,14 @@ export function candidateInputs(entry,record,market,history=[]){
 }
 function probs(lambda,market){
  const k=market.match(/^H ([+-]?\d+(?:\.\d+)?)$/),u=market.match(/^U\/O (\d+(?:\.\d+)?)$/);
- if(market!=='승무패'&&!k&&!u)return null;
+ if(market!=='승무패'&&market!=='SUM'&&!k&&!u)return null;
  if(u&&Number(u[1])%1!==.5)return null;
  if(k&&!Number.isInteger(Number(k[1]))&&Math.abs(Number(k[1])%1)!==.5)return null;
  const [h,a]=lambda,pmf=x=>{const p=[Math.exp(-x)];for(let i=1;i<=25;i++)p.push(p[i-1]*x/i);return p;},hp=pmf(h),ap=pmf(a),p={};
- for(let i=0;i<hp.length;i++)for(let j=0;j<ap.length;j++){const d=i+(k?Number(k[1]):0)-j,y=u?i+j>Number(u[1])?'오버':'언더':d>0?'승':d<0?'패':'무';p[y]=(p[y]??0)+hp[i]*ap[j];}
+ for(let i=0;i<hp.length;i++)for(let j=0;j<ap.length;j++){const d=i+(k?Number(k[1]):0)-j,y=market==='SUM'?(i+j)%2===0?'짝':'홀':u?i+j>Number(u[1])?'오버':'언더':d>0?'승':d<0?'패':'무';p[y]=(p[y]??0)+hp[i]*ap[j];}
  const sum=Object.values(p).reduce((x,y)=>x+y,0);return Object.fromEntries(Object.entries(p).map(([key,v])=>[key,v/sum]));
 }
-export function appendGoalLocks(old,accepted,entries,handicapLocks,history,now){
+export function appendGoalLocks(old,accepted,entries,handicapLocks,history,now,feed=null){
  const state=old??{version:V,locks:[]};
  if(state.version!==V||!Array.isArray(state.locks)||new Set(state.locks.map(x=>x.id)).size!==state.locks.length||state.locks.some(l=>digest(l.data)!==l.digest))throw Error('GOAL_SHADOW_INTEGRITY');
  const seen=new Set(state.locks.map(l=>l.id)),locks=[...state.locks],held={};
@@ -86,16 +86,30 @@ export function appendGoalLocks(old,accepted,entries,handicapLocks,history,now){
   const e=entries.filter(x=>x.startMs===r.startMs&&x.home===r.home&&x.away===r.away&&x.league===r.league),q=handicapLocks.filter(x=>x.recordId===r.id&&x.line===0);
   const c=candidateInputs(e.length===1?e[0]:null,r,q.length===1?q[0].market:null,history);
   if(c.reason!=='READY'){held[c.reason]=(held[c.reason]??0)+1;continue;}
-  const markets=(r.marketResults??[]).filter(m=>m.market==='승무패'||/^H [+-]?\d/.test(m.market)||/^U\/O \d/.test(m.market));
+  const markets=(r.marketResults??[]).filter(m=>m.market==='승무패'||m.market==='SUM'||/^H [+-]?\d/.test(m.market)||/^U\/O \d/.test(m.market));
   if(new Set(markets.map(m=>m.key)).size!==markets.length){held.DUPLICATE_MARKET=(held.DUPLICATE_MARKET??0)+1;continue;}
-  const data={...c,recordId:r.id,capturedAt:r.capturedAt,startMs:r.startMs,lockedAt:now,markets:markets.map(m=>{
+  const quotes=(feed?.games??[]).filter(g=>g.home===r.home&&g.away===r.away&&g.league===r.league&&Number(g.gameDateMs??Date.parse(g.gameDate))===r.startMs);
+  const data={...c,modelVersion:V,recordId:r.id,capturedAt:r.capturedAt,startMs:r.startMs,lockedAt:now,markets:markets.map(m=>{
     const probabilities=Object.fromEntries(Object.entries(c.variants).map(([k,v])=>[k,probs(v,m.market)]));
     const refs=handicapLocks.filter(x=>x.recordId===r.id&&x.marketKey===m.key&&x.officialPick===m.pick&&x.officialProbability===m.probability/100);
     const ref=refs[0],raw=probabilities.baseline;
     // Same frozen market vector and weight for old/new (not an optimized weight).
-    const calibrated=refs.length===1&&validMarket(ref.market)&&F(ref.weight)&&ref.weight>=0&&ref.weight<=1&&raw&&validMarket(ref.poisson)&&Object.keys(raw).every(k=>Math.abs(raw[k]-ref.poisson[k])<.001)&&Object.values(probabilities).every(p=>validMarket(p))?
+    let calibrated=refs.length===1&&validMarket(ref.market)&&F(ref.weight)&&ref.weight>=0&&ref.weight<=1&&raw&&validMarket(ref.poisson)&&Object.keys(raw).every(k=>Math.abs(raw[k]-ref.poisson[k])<.001)&&Object.values(probabilities).every(p=>validMarket(p))?
      Object.fromEntries(Object.entries(probabilities).map(([name,p])=>[name,Object.fromEntries(Object.keys(p).map(k=>[k,ref.weight*p[k]+(1-ref.weight)*ref.market[k]]))])):null;
-    return {key:m.key,market:m.market,officialPick:m.pick,officialProbability:m.probability,probabilities,calibrated};
+    // Two-way markets may be compared only with the exact same fresh quote,
+    // selected raw value and original calibration weight. Otherwise raw-only
+    // diagnostics are retained and not labeled as official-model probability.
+    const offered=quotes.length===1?quotes[0].markets?.filter(q=>'seq:'+Number(q.matchSeq??q.gameSeq??q.seq)===m.key):[];
+    const labels=Object.keys(raw??{}),quote=offered?.length===1?offered[0]:null,w=m.modelSnapshot?.calibrationWeight;
+    if(!calibrated&&labels.length===2&&quote?.selections?.length===2&&F(w)&&w>=0&&w<=1&&F(m.modelSnapshot?.rawProbability)&&Math.abs(100*raw[m.pick]-m.modelSnapshot.rawProbability)<=.11){
+     const odds=Object.fromEntries(quote.selections.map(q=>[String(q.label).trim(),Number(q.odds)]));
+     if(labels.every(k=>F(odds[k])&&odds[k]>1.02&&odds[k]<=100)&&odds[m.pick]===m.odds){
+      const sum=labels.reduce((n,k)=>n+1/odds[k],0);
+      const mix=p=>Object.fromEntries(labels.map(k=>[k,w*p[k]+(1-w)/odds[k]/sum]));
+      if(sum>=.99&&sum<=1.35&&Math.abs(100/sum/odds[m.pick]-m.marketProbability)<=.11&&Math.abs(100*mix(raw)[m.pick]-m.probability)<=.8)calibrated=Object.fromEntries(Object.entries(probabilities).map(([k,p])=>[k,mix(p)]));
+     }
+    }
+    return {key:m.key,market:m.market,officialPick:m.pick,officialProbability:m.probability,probabilities,calibrated,choices:Object.fromEntries(Object.entries(probabilities).filter(([,p])=>p).map(([name,p])=>[name,top(p)])),calibratedChoices:calibrated?Object.fromEntries(Object.entries(calibrated).map(([name,p])=>[name,top(p)])):null,calibrationAvailable:!!calibrated};
    }).filter(m=>Object.values(m.probabilities).every(Boolean))};
   locks.push({id:r.id,data,digest:digest(data)});seen.add(r.id);
  }
@@ -118,7 +132,7 @@ export function evaluateGoals(state,rows,independent){
     if(!(y in b)||!(y in c))continue;
     const bucket=m.market==='승무패'?'1X2':m.market;
     if(seenMarket.has(bucket))continue;seenMarket.add(bucket);
-    const arr=z.markets[bucket+' RAW']??=[];const measure=p=>({hit:top(p)===y?1:0,brier:Object.entries(p).reduce((s,[k,v])=>s+(v-(k===y?1:0))**2,0),logLoss:-Math.log(Math.max(1e-12,p[y]))});
+    const arr=z.markets[bucket+' RAW']??=[];const measure=p=>({hit:top(p)===y?1:0,brier:Object.entries(p).reduce((s,[k,v])=>s+(v-(k===y?1:0))**2,0),logLoss:-Math.log(Math.max(1e-12,p[y])),actualDraw:y==='무'?1:0,predictedDraw:top(p)==='무'?1:0,drawHit:y==='무'&&top(p)==='무'?1:0});
     arr.push({baseline:measure(b),candidate:measure(c),officialHit:g.resultStatus==='HIT'?1:0});
     if(m.calibrated?.baseline&&m.calibrated[name]){
      const a=z.markets[bucket+' CALIBRATED']??=[];a.push({baseline:measure(m.calibrated.baseline),candidate:measure(m.calibrated[name]),officialHit:g.resultStatus==='HIT'?1:0});
@@ -126,6 +140,6 @@ export function evaluateGoals(state,rows,independent){
    }
   }
  }
- const report={};for(const [name,c] of Object.entries(cohorts))report[name]={fixtures:c.scores.length,mae:{baseline:[0,1,2,3].map(i=>avg(c.scores.map(x=>x.baseline[i]))),candidate:[0,1,2,3].map(i=>avg(c.scores.map(x=>x.candidate[i])))},markets:Object.fromEntries(Object.entries(c.markets).map(([k,rs])=>[k,{n:rs.length,baseline:Object.fromEntries(['hit','brier','logLoss'].map(p=>[p,avg(rs.map(x=>x.baseline[p]))])),candidate:Object.fromEntries(['hit','brier','logLoss'].map(p=>[p,avg(rs.map(x=>x.candidate[p]))])),officialAccuracy:avg(rs.map(x=>x.officialHit)),improved:rs.filter(x=>x.candidate.hit>x.baseline.hit).length,worsened:rs.filter(x=>x.candidate.hit<x.baseline.hit).length}]))};
+ const report={};for(const [name,c] of Object.entries(cohorts))report[name]={fixtures:c.scores.length,mae:{baseline:[0,1,2,3].map(i=>avg(c.scores.map(x=>x.baseline[i]))),candidate:[0,1,2,3].map(i=>avg(c.scores.map(x=>x.candidate[i])))},markets:Object.fromEntries(Object.entries(c.markets).map(([k,rs])=>[k,{n:rs.length,baseline:Object.fromEntries(['hit','brier','logLoss'].map(p=>[p,avg(rs.map(x=>x.baseline[p]))])),candidate:Object.fromEntries(['hit','brier','logLoss'].map(p=>[p,avg(rs.map(x=>x.candidate[p]))])),officialAccuracy:avg(rs.map(x=>x.officialHit)),draw:Object.fromEntries(['baseline','candidate'].map(k=>{const a=rs.reduce((n,x)=>n+x[k].actualDraw,0),p=rs.reduce((n,x)=>n+x[k].predictedDraw,0),h=rs.reduce((n,x)=>n+x[k].drawHit,0);return [k,{actual:a,predicted:p,hit:h,recall:a?h/a:null,precision:p?h/p:null}]})),improvedVsOfficial:rs.filter(x=>x.candidate.hit>x.officialHit).length,worsenedVsOfficial:rs.filter(x=>x.candidate.hit<x.officialHit).length,improved:rs.filter(x=>x.candidate.hit>x.baseline.hit).length,worsened:rs.filter(x=>x.candidate.hit<x.baseline.hit).length}]))};
  return {version:V,locks:state?.locks?.length??0,cohorts:report,officialChanged:false,autoPromote:false};
 }

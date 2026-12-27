@@ -316,6 +316,79 @@ jobs:
       - name: Verify automation bridge without fabricated game
         run: node automation/smoke.mjs
 
+  goal-live-research:
+    if: github.event_name == 'pull_request' && github.head_ref == 'research/goal-input-quality-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    env:
+      WISETOTO_STATE_ROOT: /tmp/wisetoto-official-readonly
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install exact branch browser and app
+        run: |
+          cd WisetotoAnalyzer-LiveFree && npm install --no-audit --no-fund
+          cd .. && npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Restore original archive and preceding research artifact (read only)
+        run: |
+          set -euo pipefail
+          mkdir -p "$WISETOTO_STATE_ROOT"
+          node automation/restore-tracker.mjs
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' | base64 -d | gzip -dc > "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          prior=$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&name=wisetoto-goal-research-capture" --jq '.artifacts[] | select(.workflow_run.head_branch == "research/goal-input-quality-20261227") | [.id,.expired] | @tsv' | head -1 || true)
+          if [ -n "$prior" ]; then
+            read -r id expired <<< "$prior"
+            test "$expired" = false
+            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/goal-prior.zip
+            unzip -p /tmp/goal-prior.zip goal-research-capture.json > /tmp/previous-goal-research.json
+            test -s /tmp/previous-goal-research.json
+          fi
+      - name: Start isolated browser app
+        run: |
+          cd WisetotoAnalyzer-LiveFree
+          npm run dev -- -p 3100 -H 127.0.0.1 > /tmp/wisetoto-goal-dev.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3100/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/wisetoto-goal-dev.log
+          exit 1
+      - name: Capture fresh pre-kickoff offers and eligible research fixtures
+        id: fresh
+        run: node automation/goal-live-capture.mjs prepare
+      - name: Run same-time baseline and shadow candidates in disposable state
+        if: steps.fresh.outputs.run == 'true'
+        env:
+          WISETOTO_URL: http://127.0.0.1:3100
+          WISETOTO_GOAL_INPUT_RESEARCH: "1"
+          WISETOTO_ISOLATED_GOAL_CAPTURE: "1"
+        run: node automation/runner.mjs
+      - name: Seal research-only artifact and verify unchanged official inputs
+        if: always() && steps.fresh.outcome == 'success'
+        run: |
+          set -euo pipefail
+          node automation/goal-live-capture.mjs finish
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Retain unmodified prospective locks for later independent result review
+        if: always() && steps.fresh.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-goal-research-capture
+          path: /tmp/goal-research-capture.json
+          retention-days: 90
+          if-no-files-found: error
+
   auto-audit:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
