@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-27T09:58:55.995Z",
+  "scannedAt": "2026-12-27T10:08:57.668Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17968042642,
-        "createdAt": "2026-12-27T09:50:10Z",
-        "workflowRunId": 52090410626,
+        "artifactId": 17968931833,
+        "createdAt": "2026-12-27T10:00:18Z",
+        "workflowRunId": 52091508006,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17968042642,
-            "createdAt": "2026-12-27T09:50:10Z",
+            "artifactId": 17968931833,
+            "createdAt": "2026-12-27T10:00:18Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 109,
             "missing": 0,
@@ -98,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798365540396,
+    "at": 1798366141319,
     "eligible": 7,
     "settled": 0,
     "marketHit": 0,
@@ -112,7 +112,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798365540548,
+    "at": 1798366141480,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798365615973,
+    "at": 1798366200950,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -520,7 +520,7 @@
             "missingRepresentativeFixtures": 0,
             "verifiedRepresentativeFixtures": 40,
             "pendingRepresentativeFixtures": 7,
-            "overdueRepresentativeFixtures": 4,
+            "overdueRepresentativeFixtures": 5,
             "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
           },
           "adaptive": {
@@ -973,7 +973,7 @@
               "missingRepresentativeFixtures": 0,
               "verifiedRepresentativeFixtures": 40,
               "pendingRepresentativeFixtures": 7,
-              "overdueRepresentativeFixtures": 4,
+              "overdueRepresentativeFixtures": 5,
               "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
             },
             "adaptive": {
