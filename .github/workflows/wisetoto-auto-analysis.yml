@@ -190,6 +190,26 @@ jobs:
             for(const x of [h,m]){const g=x.goalProgress;if(!g||g.sample.verified.value!==x.verifiedFixtures||g.coverage.verifiedRepresentativeFixtures!==x.verifiedFixtures||g.sample.verified.target!==80||g.sample.spanDays.target!==28||x.verifiedFixtures<80&&(x.manualReviewReady||x.closeDrawManualReviewReady)||x.verifiedFixtures===0&&g.adaptive.goals.accuracyGainPp.value!==null)throw Error("DRAW_CAMPAIGN_SAMPLE_INCONSISTENT");}
             console.log("REAL_DRAW_CAMPAIGN_GOALS_CONFIRMED",JSON.stringify({integrity,campaign:r.drawCampaign,handicap:h.goalProgress,matchResult:m.goalProgress}));
           '
+      - name: Review independently confirmed historical score discrepancies (read only)
+        if: github.head_ref == 'audit/legacy-score-review-20261227'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/legacy-score-review.mjs "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-legacy-score-review.json "$WISETOTO_STATE_ROOT/state.json"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Upload score review candidate (not an approval)
+        if: github.head_ref == 'audit/legacy-score-review-20261227'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-legacy-score-review
+          path: /tmp/wisetoto-legacy-score-review.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
