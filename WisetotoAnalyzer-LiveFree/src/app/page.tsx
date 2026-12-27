@@ -4382,23 +4382,23 @@ function matchBetmanGame(games: BetmanMatch[], home:string, away:string) {
   return score>=0.62 ? {game,score} : {game:null,score};
 }
 
-function marketNumber(m:any) {
+function marketNumber(m:any): number | null {
   return consistentNumber([m?.line,m?.handicap,m?.baseValue,m?.value,m?.standard,m?.criterion,m?.point]);
 }
 
-function chooseBetmanHandicap(g:BetmanMatch|null|undefined) {
+function chooseBetmanHandicap(g:BetmanMatch|null|undefined): {line:number;market:any} | null {
   if(!g) return null;
   const a=Array.isArray(g.handicaps)?g.handicaps:
     Array.isArray(g.markets)?g.markets.filter((m:any)=>/handi|핸디/i.test(String(m?.type??m?.marketType??m?.name??""))):[];
-  for(const market of a){ const line=marketNumber(market); if(line!==null) return {line,market}; }
+  for(const market of a){ const line=marketNumber(market); if(typeof line==="number") return {line,market}; }
   return null;
 }
 
-function chooseBetmanTotal(g:BetmanMatch|null|undefined) {
+function chooseBetmanTotal(g:BetmanMatch|null|undefined): {line:number;market:any} | null {
   if(!g) return null;
   const a=Array.isArray(g.totals)?g.totals:
     Array.isArray(g.markets)?g.markets.filter((m:any)=>/total|over|under|u\/o|언더|오버/i.test(String(m?.type??m?.marketType??m?.name??""))):[];
-  for(const market of a){ const line=marketNumber(market); if(line!==null) return {line,market}; }
+  for(const market of a){ const line=marketNumber(market); if(typeof line==="number") return {line,market}; }
   return null;
 }
 
