@@ -5,6 +5,7 @@ import {directLeague,normalizeDirect,same,identityAudit,retainedIdentity,fetchDi
 import {fixtureKey} from "./research/collect-first.mjs";
 import {parseEspnFinal} from "./research/espn-fast-final.mjs";
 import {sportName} from "./logic.mjs";
+import {opponentElo} from "./opponent-elo-research.mjs";
 
 const D=86400000,M=60000,VERSION="official-espn-form-v1";
 const sparseLeagues=new Set(["jpn.1","aus.1","esp.1","ita.1","ger.1","ned.1"]);
@@ -48,7 +49,7 @@ function recentFor(events,target,position,cutoff,league,name){
  const sum=a=>a.reduce((x,y)=>x+y,0);
  return {count:fixtures.length,team:{teamName:name,source:VERSION,fixtures,form:{played:5,wins,draws,losses,scored:sum(scored),conceded:sum(allowed),goalDifference:sum(scored)-sum(allowed),points:wins*3+draws,formPercent:(wins*3+draws)/15*100}}};
 }
-export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagnosticOnly=false,cutoff=observedAt}={}){
+export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagnosticOnly=false,cutoff=observedAt,researchElo=false}={}){
  const startMs=Number(game.startMs??game.gameDateMs??Date.parse(game.gameDate)),r={...game,sport:sportName(game.sport),startMs};
  const league=directLeague(r),key=exactKey(r);
  const fail=reason=>({key,reason,homeCount:0,awayCount:0,entry:null});
@@ -76,11 +77,21 @@ export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagn
   if(ids.some(x=>x!==target.id)||ledgerRows.some(x=>x.key!==key&&retainedIdentity(x,observedAt).some(p=>p.provider==="ESPN"&&p.scope==="축구:"+league&&p.id===target.id)))return fail("PROVIDER_ID_CONFLICT");
  }
  const h=recentFor(safe,target,"home",cutoff,league,r.home),a=recentFor(safe,target,"away",cutoff,league,r.away);
+ let rating=null;
+ if(researchElo&&!diagnosticOnly){
+  const completed=safe.filter(e=>e.id!==target.id&&time(e)>=observedAt-90*D&&time(e)<=observedAt-2*60*M&&["STATUS_FULL_TIME","STATUS_FINAL"].includes(e.statusName)).flatMap(e=>{
+   const h=side(e,"home"),a=side(e,"away"),proof=parseEspnFinal({ok:true,league,events:[e]},{sport:"축구",league,home:h.name,away:a.name,startMs:time(e)},{now:observedAt,league});
+   if(!proof.ok||proof.gameId!==e.id||proof.sourceEvidence!=="ESPN_SCOREBOARD_FINAL")return [];
+   return [{league,id:e.id,homeId:String(h.teamId),awayId:String(a.teamId),homeScore:proof.result.homeScore,awayScore:proof.result.awayScore,startMs:time(e),observedAt,evidence:proof.sourceEvidence,source:"https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?dates="+day(time(e))}];
+  });
+  rating=opponentElo(completed,{league,targetId:target.id,homeId:String(side(target,"home").teamId),awayId:String(side(target,"away").teamId),observedAt,startMs});
+ }
+
  // A full five-match form is required on BOTH sides. Avoid a biased one-sided
  // model and do not fabricate missing matches or lineup/fixture linkage.
  const ok=h.team&&a.team,entry=ok?{version:VERSION,key,league:r.league,sport:r.sport,home:r.home,away:r.away,startMs,observedAt,providerLeague:league,providerGameId:target.id,
-  providerHomeId:String(side(target,"home").teamId),providerAwayId:String(side(target,"away").teamId),recentSummary:{home:h.team,away:a.team}}:null;
- return {key,home:r.home,away:r.away,league:r.league,homeCount:h.count,awayCount:a.count,reason:ok?"FORM_READY":"TEAM_SAMPLE_LT5",entry:diagnosticOnly?null:entry};
+  providerHomeId:String(side(target,"home").teamId),providerAwayId:String(side(target,"away").teamId),recentSummary:{home:h.team,away:a.team},...(rating?{opponentRating:rating}:{})}:null;
+ return {key,home:r.home,away:r.away,league:r.league,homeCount:h.count,awayCount:a.count,reason:ok?"FORM_READY":"TEAM_SAMPLE_LT5",...(rating?{opponentRatingDiagnostic:{status:rating.status,counts:rating.counts,trainingFixtures:rating.trainingFixtures,conflicts:rating.conflicts}}:{}),entry:diagnosticOnly?null:entry};
 }
 // The direct provider accepts individual competition dates reliably. Try the
 // compact range first without a nonstandard limit parameter, then a bounded
@@ -98,8 +109,8 @@ export function formDatePlan(from,to,knownDates=[],maxDays=24){
 }
 // Additional bounded dates only for the observed sparse leagues. Cover
 // older match weeks and omitted midweek rounds, never repeat a queried day.
-export function expandedFormDatePlan(league,from,to,visited=[],knownDates=[],maxDays=36){
- if(!sparseLeagues.has(league))return [];
+export function expandedFormDatePlan(league,from,to,visited=[],knownDates=[],maxDays=36,allLeagues=false){
+ if(!sparseLeagues.has(league)&&!allLeagues)return [];
  const low=Math.floor(from/D)*D,high=Math.floor(to/D)*D,seen=new Set(visited);
  const eligible=t=>Number.isFinite(t)&&t>=low&&t<=high&&!seen.has(t);
  const known=[...new Set(knownDates.map(t=>Math.floor(t/D)*D))].filter(eligible).sort((a,b)=>b-a);
@@ -150,10 +161,10 @@ export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(
    const knownDates=ledgerRows.filter(r=>r.sport==="축구"&&directLeague(r)===league&&r.startMs<=cutoff).map(r=>r.startMs);
    const from=cutoff-90*D,end=to+D,metadata={visited:[]};
    const events=await fetchFormScoreboard(league,from,end,{fetchFn,knownDates,metadata});
-   const evaluate=()=>{const observedAt=now();return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,cutoff:diagnosticOnly?g.startMs-10*M:observedAt}));};
+   const evaluate=()=>{const observedAt=now();return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,cutoff:diagnosticOnly?g.startMs-10*M:observedAt,researchElo:researchTen}));};
    let results=evaluate(),extraDays=0,expansionStatus="NOT_REQUIRED";
-   if(sparseLeagues.has(league)&&results.some(r=>r.reason==="TEAM_SAMPLE_LT5"||(researchTen&&r.reason==="FORM_READY"&&Math.min(r.homeCount,r.awayCount)<10))){
-    const plan=expandedFormDatePlan(league,from,end,metadata.visited,knownDates),before=metadata.visited.length;
+   if((sparseLeagues.has(league)||researchTen)&&results.some(r=>r.reason==="TEAM_SAMPLE_LT5"||(researchTen&&r.reason==="FORM_READY"&&Math.min(r.homeCount,r.awayCount)<10))){
+    const plan=expandedFormDatePlan(league,from,end,metadata.visited,knownDates,36,researchTen),before=metadata.visited.length;
     try{
      events.push(...await fetchFormDays(league,plan,{fetchFn,metadata}));
      results=evaluate();expansionStatus="EXPANDED";

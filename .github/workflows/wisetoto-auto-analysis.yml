@@ -325,6 +325,7 @@ jobs:
       actions: read
     env:
       WISETOTO_STATE_ROOT: /tmp/wisetoto-official-readonly
+      WISETOTO_RESEARCH_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -346,7 +347,8 @@ jobs:
           gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
           gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' | base64 -d | gzip -dc > "$WISETOTO_STATE_ROOT/collect-first-state.json"
           sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
-          prior=$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&name=wisetoto-goal-research-capture" --jq '.artifacts[] | select(.workflow_run.head_branch == "research/goal-input-quality-20261227") | [.id,.expired] | @tsv' | head -1 || true)
+          gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.name | startswith("wisetoto-goal-research-capture")) | select(.workflow_run.head_branch == "research/goal-input-quality-20261227") | [.id,.expired] | @tsv' > /tmp/goal-prior-artifacts.tsv
+          prior=$(head -1 /tmp/goal-prior-artifacts.tsv)
           if [ -n "$prior" ]; then
             read -r id expired <<< "$prior"
             test "$expired" = false
@@ -384,7 +386,7 @@ jobs:
         if: always() && steps.fresh.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: wisetoto-goal-research-capture
+          name: wisetoto-goal-research-capture-${{ github.run_id }}-${{ github.run_attempt }}
           path: /tmp/goal-research-capture.json
           retention-days: 90
           if-no-files-found: error

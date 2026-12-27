@@ -66,7 +66,7 @@ export function candidateInputs(entry,record,market,history=[]){
  }
  // Opponent adjustment requires separately verified, timestamped provider-
  // scoped opponent rating rows, not a guessed ID mapping. Held for now.
- return {reason:'READY',variants,formCounts:[h.length,a.length],venueCounts:[hs.n,as.n],trainingIds:distinct.map(x=>x.id),source:{provider:'ESPN',league:entry.providerLeague,id:entry.providerGameId,observedAt:entry.observedAt,homeId:entry.providerHomeId,awayId:entry.providerAwayId,home:h,away:a},held:{opponent:'NO_PREOBSERVED_PROVIDER_RATING_SERIES',...(!hv||!av?{venue:'VENUE_SAMPLE_LT3'}:{}),...(!variants.league?{league:'LEAGUE_SAMPLE_LT12'}:{})}};
+ return {reason:'READY',variants,formCounts:[h.length,a.length],venueCounts:[hs.n,as.n],trainingIds:distinct.map(x=>x.id),source:{provider:'ESPN',league:entry.providerLeague,id:entry.providerGameId,observedAt:entry.observedAt,homeId:entry.providerHomeId,awayId:entry.providerAwayId,home:h,away:a},opponentRating:entry.opponentRating??null,held:{opponent:entry.opponentRating?.status==='READY_DIAGNOSTIC'?'RATING_DIAGNOSTIC_ONLY_NOT_VALIDATED':'NO_PREOBSERVED_PROVIDER_RATING_SERIES',...(!hv||!av?{venue:'VENUE_SAMPLE_LT3'}:{}),...(!variants.league?{league:'LEAGUE_SAMPLE_LT12'}:{})}};
 }
 function probs(lambda,market){
  const k=market.match(/^H ([+-]?\d+(?:\.\d+)?)$/),u=market.match(/^U\/O (\d+(?:\.\d+)?)$/);

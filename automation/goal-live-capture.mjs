@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {getRecords,TRACKER_KEY,eligibleAutoGame,dueGames,sportName} from './logic.mjs';
 import {assessTrackerRestore} from './official-pre-audit.mjs';
 import {liveFeed,saveFeed} from './feed.mjs';
+import {prepareOfficialForm} from './official-form.mjs';
 import {independentResults} from './official-handicap-shadow.mjs';
 import {evaluateGoals} from './goal-input-shadow.mjs';
 import {gradeOfficialSoccerPick} from '../WisetotoAnalyzer-LiveFree/src/lib/official-soccer-settlement.mjs';
@@ -22,6 +23,7 @@ const oldFile='/tmp/previous-goal-research.json';
 const old=fs.existsSync(oldFile)?read(oldFile):null;
 if(old&&(old.version!==version||hash(old.payload)!==old.digest||!Array.isArray(old.payload.captures)||new Set(old.payload.captures.map(x=>x.lock.id)).size!==old.payload.captures.length||old.payload.captures.some(x=>hash(x.lock.data)!==x.lock.digest)))throw Error('PRIOR_RESEARCH_INTEGRITY');
 const captures=old?.payload.captures??[];
+if(captures.some(x=>!x.record||x.lock.id!==x.record.id||x.lock.data.capturedAt!==x.record.capturedAt||x.lock.data.lockedAt>=x.record.startMs||x.quoteObservedAt>x.record.capturedAt))throw Error('PRIOR_RESEARCH_TIME_OR_ID');
 const now=Date.now();
 function fixtureKey(r){return JSON.stringify([r.league,r.home,r.away,r.startMs??r.gameDateMs??Date.parse(r.gameDate)]);}
 if(process.argv[2]==='prepare'){
@@ -37,7 +39,11 @@ if(process.argv[2]==='prepare'){
  const games=eligible.filter(g=>!known.has(fixtureKey(g)));
  const payload={...f.payload,games,scopeExcluded:true,scopeOriginalGameCount:f.payload.games.length,scopeExcludedCount:f.payload.games.length-games.length};
  if(games.length)await saveFeed({...f,payload});
- write(dir+'/goal-live-input.json',{observedAt:f.fetchedAt,eligible:eligible.length,alreadySealed:eligible.length-games.length,games,priorCount:captures.length,officialHash:hash(original)});
+ // An already sealed fixture can receive a separate quality diagnostic
+ // before kickoff; never replace its sealed prediction or input conditions.
+ const sealed=eligible.filter(g=>known.has(fixtureKey(g))).slice(0,3);
+ const followup=sealed.length&&!games.length?await prepareOfficialForm(sealed,ledger.records??[],{researchTen:true}):null;
+ write(dir+'/goal-live-input.json',{observedAt:f.fetchedAt,eligible:eligible.length,alreadySealed:eligible.length-games.length,games,followup,priorCount:captures.length,officialHash:hash(original)});
  console.log('GOAL_LIVE_OFFER',JSON.stringify({observedAt:f.fetchedAt,eligible:eligible.length,unsealed:games.length,priorCount:captures.length,fixtures:games.map(g=>[g.league,g.home,g.away,g.gameDateMs??g.gameDate])}));
  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'run='+String(games.length>0)+'\n');
 }else if(process.argv[2]==='finish'){
@@ -47,7 +53,7 @@ if(process.argv[2]==='prepare'){
   const d=lock.data,r=fresh.find(x=>x.id===lock.id),g=input.games.filter(x=>fixtureKey(x)===fixtureKey(r??{}));
   if(!r||g.length!==1||seen.has(lock.id)||keys.has(fixtureKey(r))||hash(d)!==lock.digest||d.lockedAt>=r.startMs||r.capturedAt<input.observedAt||r.capturedAt!==d.capturedAt||r.verificationStatus!=='PENDING'||r.result!=null)throw Error('RESEARCH_CAPTURE_INVALID');
   seen.add(lock.id);keys.add(fixtureKey(r));
-  added.push({lock,record:r,offer:g[0],quoteObservedAt:input.observedAt,modelCommit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT});
+  added.push({lock,record:r,offer:g[0],quoteObservedAt:input.observedAt,modelCommit:process.env.GITHUB_SHA,modelHead:process.env.WISETOTO_RESEARCH_HEAD_SHA??null,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT});
  }
  const all=[...captures,...added];
  // Later runs may match exact research fixtures to independently confirmed
@@ -63,8 +69,8 @@ if(process.argv[2]==='prepare'){
   evalRows.push(r);proof.push({recordId:r.id,verifiedAt:y.verifiedAt});
  }
  const evaluation=evaluateGoals({locks:all.map(x=>x.lock)},evalRows,proof);
- const prior=old?.payload.runs??[],run={runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,modelCommit:process.env.GITHUB_SHA,observedAt:input.observedAt,eligible:input.eligible,alreadySealed:input.alreadySealed,selected:attempt?.selected??0,baselineSaved:attempt?.savedIds?.length??0,form:attempt?.independentForm??null,added:added.length,reason:attempt?.reason??'NO_ELIGIBLE_FIXTURE'};
- const payload={captures:all,runs:[...prior,run],evaluation,verified:evalRows.length,campaign:{required:80,daysRequired:28,spanDays:evalRows.length>1?(Math.max(...evalRows.map(r=>r.startMs))-Math.min(...evalRows.map(r=>r.startMs)))/86400000:0,autoPromote:false},officialChanged:false};
+ const prior=old?.payload.runs??[],run={runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,modelCommit:process.env.GITHUB_SHA,observedAt:input.observedAt,eligible:input.eligible,alreadySealed:input.alreadySealed,selected:attempt?.selected??0,baselineSaved:attempt?.savedIds?.length??0,form:attempt?.independentForm??null,followupForm:input.followup?.report??null,added:added.length,reason:attempt?.reason??'NO_ELIGIBLE_FIXTURE'};
+ const payload={captures:all,runs:[...prior,{...run,followupSourceEntries:input.followup?.entries??[]}],evaluation,verified:evalRows.length,campaign:{required:80,daysRequired:28,spanDays:evalRows.length>1?(Math.max(...evalRows.map(r=>r.startMs))-Math.min(...evalRows.map(r=>r.startMs)))/86400000:0,autoPromote:false},officialChanged:false};
  write('/tmp/goal-research-capture.json',{version,payload,digest:hash(payload)});
  console.log('GOAL_LIVE_RESEARCH',JSON.stringify({run,locks:all.length,verified:evalRows.length,campaign:payload.campaign,evaluation,integrity,officialHashUnchanged:hash(read(root+'/state.json'))===input.officialHash,fixtures:added.map(c=>({id:c.record.id,home:c.record.home,away:c.record.away,league:c.record.league,capturedAt:c.record.capturedAt,startMs:c.record.startMs,variants:c.lock.data.variants,held:c.lock.data.held,formCounts:c.lock.data.formCounts}))}));
 }else throw Error('UNKNOWN_MODE');
