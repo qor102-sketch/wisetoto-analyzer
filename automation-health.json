@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-27T13:21:27.505Z",
+  "scannedAt": "2026-12-27T13:31:32.032Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 0,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 0,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17977693559,
-        "createdAt": "2026-12-27T13:12:47Z",
-        "workflowRunId": 52113569610,
+        "artifactId": 17977494203,
+        "createdAt": "2026-12-27T13:22:53Z",
+        "workflowRunId": 52114767862,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17977693559,
-            "createdAt": "2026-12-27T13:12:47Z",
+            "artifactId": 17977494203,
+            "createdAt": "2026-12-27T13:22:53Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 111,
             "missing": 0,
@@ -85,20 +85,70 @@
       }
     },
     "gateStatus": "READY",
-    "status": "NO_DUE_GAMES",
-    "preflightDue": 0,
-    "runnerDue": null,
-    "selected": 0,
-    "saved": 0,
-    "published": 0,
+    "status": "PRE_SAVED",
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 0,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
-    "excludeRetrospective": true
+    "excludeRetrospective": true,
+    "deferred": 0,
+    "analysisCoveragePct": 100,
+    "publicationCoveragePct": 100,
+    "independentForm": {
+      "version": "official-espn-form-v1",
+      "requested": 1,
+      "eligible": 1,
+      "ready": 1,
+      "diagnosticOnly": false,
+      "results": [
+        {
+          "key": "축구|1798389000000|맨체스터유나이티드|노팅엄포리스트",
+          "home": "맨체스터 유나이티드",
+          "away": "노팅엄 포리스트",
+          "league": "잉글랜드 프리미어리그",
+          "homeCount": 5,
+          "awayCount": 5,
+          "reason": "FORM_READY",
+          "historyDaysAttempted": 24,
+          "extraHistoryDaysAttempted": 0,
+          "expansionStatus": "NOT_REQUIRED"
+        }
+      ]
+    },
+    "handicapCapture": {
+      "attemptedFixtures": 1,
+      "newLocks": 2,
+      "moneylineNewLocks": 1,
+      "eligibleHandicapMarkets": 2,
+      "eligibleMoneylineMarkets": 1,
+      "reasons": {},
+      "moneylineReasons": {}
+    },
+    "watchdog": {
+      "reason": "BATCH_FINISHED",
+      "elapsedMs": 118834,
+      "idleMs": 3552,
+      "budgetMs": 480000,
+      "idleLimitMs": 180000,
+      "events": [
+        {
+          "atMs": 115282,
+          "processed": 0,
+          "saved": 1
+        }
+      ]
+    },
+    "retryEligibleAtFinish": 0,
+    "nearKickoffAtFinish": 0,
+    "kickoffPassedAtFinish": 0
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798377696229,
+    "at": 1798378301100,
     "eligible": 6,
     "settled": 0,
     "marketHit": 0,
@@ -112,7 +162,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798377696461,
+    "at": 1798378301269,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +178,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798377769806,
+    "at": 1798378495998,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -138,11 +188,11 @@
       "sourceOpportunityCoverage": {
         "status": "OBSERVED_ONLY",
         "scope": "WITNESSED_ELIGIBLE_OFFERS_ONLY",
-        "observed": 42,
-        "covered": 42,
+        "observed": 43,
+        "covered": 43,
         "deadlineCovered": 42,
         "alreadySavedBeforeCampaign": 0,
-        "newSaved": 42,
+        "newSaved": 43,
         "retryable": 0,
         "nearKickoff": 0,
         "missedAfterKickoff": 0,
@@ -303,8 +353,8 @@
       }
     },
     "prospective": {
-      "locks": 77,
-      "pending": 10,
+      "locks": 79,
+      "pending": 12,
       "verifiedMarkets": 67,
       "verifiedFixtures": 49,
       "spanDays": 7,
@@ -385,7 +435,7 @@
       },
       "changedSelection": 2,
       "adaptiveDraw": {
-        "locks": 66,
+        "locks": 68,
         "verifiedFixtures": 41,
         "fittedFixtures": 41,
         "spanDays": 7,
@@ -508,18 +558,18 @@
           },
           "coverage": {
             "integrityOk": true,
-            "expectedFixtures": 49,
-            "expectedMarkets": 66,
-            "lockedMarkets": 66,
+            "expectedFixtures": 50,
+            "expectedMarkets": 68,
+            "lockedMarkets": 68,
             "missingMarkets": 0,
             "conflictingFixtures": 0,
             "invalidMarkets": 0,
             "unusableFixtures": 0,
-            "expectedRepresentativeFixtures": 49,
-            "lockedRepresentativeFixtures": 49,
+            "expectedRepresentativeFixtures": 50,
+            "lockedRepresentativeFixtures": 50,
             "missingRepresentativeFixtures": 0,
             "verifiedRepresentativeFixtures": 41,
-            "pendingRepresentativeFixtures": 8,
+            "pendingRepresentativeFixtures": 9,
             "overdueRepresentativeFixtures": 6,
             "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
           },
@@ -741,8 +791,8 @@
         }
       },
       "prospective": {
-        "locks": 49,
-        "pending": 8,
+        "locks": 50,
+        "pending": 9,
         "verifiedMarkets": 41,
         "verifiedFixtures": 41,
         "spanDays": 7,
@@ -838,7 +888,7 @@
         },
         "changedSelection": 6,
         "adaptiveDraw": {
-          "locks": 49,
+          "locks": 50,
           "verifiedFixtures": 41,
           "fittedFixtures": 41,
           "spanDays": 7,
@@ -961,18 +1011,18 @@
             },
             "coverage": {
               "integrityOk": true,
-              "expectedFixtures": 49,
-              "expectedMarkets": 49,
-              "lockedMarkets": 49,
+              "expectedFixtures": 50,
+              "expectedMarkets": 50,
+              "lockedMarkets": 50,
               "missingMarkets": 0,
               "conflictingFixtures": 0,
               "invalidMarkets": 0,
               "unusableFixtures": 0,
-              "expectedRepresentativeFixtures": 49,
-              "lockedRepresentativeFixtures": 49,
+              "expectedRepresentativeFixtures": 50,
+              "lockedRepresentativeFixtures": 50,
               "missingRepresentativeFixtures": 0,
               "verifiedRepresentativeFixtures": 41,
-              "pendingRepresentativeFixtures": 8,
+              "pendingRepresentativeFixtures": 9,
               "overdueRepresentativeFixtures": 6,
               "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
             },
@@ -1075,19 +1125,19 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "NO_DUE_GAMES",
-    "attemptedFixtures": 0,
-    "newLocks": 0,
-    "eligibleMarkets": null,
-    "coveragePct": null,
+    "status": "SHADOW_LOCKED",
+    "attemptedFixtures": 1,
+    "newLocks": 2,
+    "eligibleMarkets": 2,
+    "coveragePct": 100,
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "NO_DUE_GAMES",
-    "attemptedFixtures": 0,
-    "newLocks": 0,
-    "eligibleMarkets": null,
-    "coveragePct": null,
+    "status": "SHADOW_LOCKED",
+    "attemptedFixtures": 1,
+    "newLocks": 1,
+    "eligibleMarkets": 1,
+    "coveragePct": 100,
     "reasons": {}
   }
 }
