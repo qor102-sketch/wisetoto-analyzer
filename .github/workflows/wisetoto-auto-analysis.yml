@@ -201,13 +201,16 @@ jobs:
           gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
           sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
           node automation/legacy-score-review.mjs "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-legacy-score-review.json "$WISETOTO_STATE_ROOT/state.json"
+          node automation/legacy-score-manifest.mjs "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-legacy-score-manifest.json
           sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
       - name: Upload score review candidate (not an approval)
         if: github.head_ref == 'audit/legacy-score-review-20261227'
         uses: actions/upload-artifact@v4
         with:
           name: wisetoto-legacy-score-review
-          path: /tmp/wisetoto-legacy-score-review.json
+          path: |
+            /tmp/wisetoto-legacy-score-review.json
+            /tmp/wisetoto-legacy-score-manifest.json
           retention-days: 7
           if-no-files-found: error
       - name: Audit expanded actual European Form history without creating PRE
