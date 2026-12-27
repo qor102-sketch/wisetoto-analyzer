@@ -2841,6 +2841,38 @@ function validateBacktestMarket(
       actualLabel
     );
 
+  // These markets have exact canonical outcomes. Korean/English display
+  // aliases may differ, but a different handicap line is not the same pick.
+  const explicitTotal = type === "total" || /U\/O|언더|오버|over|under/i.test(combined);
+  const explicitHandicap = type === "handicap" || /핸디|handicap/i.test(combined);
+  const explicitParity = /SUM|홀짝|odd|even/i.test(combined);
+  let exactHit: boolean | null = null;
+  if (!explicitParity && explicitTotal) {
+    const canonical = (v: string) => /^(under|언더)$/.test(v) ? "under" : /^(over|오버)$/.test(v) ? "over" : null;
+    const selection = canonical(predicted);
+    if (selection !== null && canonical(actual) !== null) exactHit = selection === canonical(actual);
+  } else if (!explicitParity && !explicitTotal && explicitHandicap && !/승1패/i.test(combined) && line !== null) {
+    const canonical = (v: string) => {
+      if (/^(승|홈승)$/.test(v)) return "home";
+      if (/^(패|원정승)$/.test(v)) return "away";
+      if (v === "무") return "draw";
+      const m = /^(홈|원정)([+-]?\d+(?:\.\d+)?)$/.exec(v);
+      if (!m) return null;
+      const home = m[1] === "홈";
+      return Number(m[2]) === (home ? line : -line) ? (home ? "home" : "away") : null;
+    };
+    const selection = canonical(predicted);
+    const outcome = canonical(actual);
+    if (selection !== null && outcome !== null) exactHit = selection === outcome;
+  }
+  if (!explicitParity && (explicitTotal || (explicitHandicap && !/승1패/i.test(combined)))) {
+    return {
+      key: pick.key, market: pick.market, predictedPick: pick.pick, actualLabel,
+      status: exactHit === null ? "PENDING" : exactHit ? "HIT" : "MISS",
+      note: exactHit === null ? "동결 정산 선택/기준 불일치" : isFirstHalf ? "5이닝 결과 검증" : "최종 경기결과 검증",
+    };
+  }
+
   const looseHit =
     predicted === actual ||
     (
@@ -4357,6 +4389,8 @@ function matchBetmanGame(games: BetmanMatch[], home:string, away:string) {
 
 function marketNumber(m:any) {
   for(const v of [m?.line,m?.handicap,m?.baseValue,m?.value,m?.standard,m?.criterion,m?.point]){
+    // Missing/blank/boolean values are not numeric market lines. Keep explicit zero.
+    if ((typeof v !== "number" && typeof v !== "string") || (typeof v === "string" && !v.trim())) continue;
     const n=Number(v); if(Number.isFinite(n)) return n;
   }
   return null;
@@ -4400,6 +4434,8 @@ function fixtureTimeMs(fixture: any) {
     fixture?.fixture?.timestamp ??
     null;
 
+  // A missing timestamp is unknown, not 1970-01-01.
+  if ((typeof raw !== "number" && typeof raw !== "string") || (typeof raw === "string" && !raw.trim())) return NaN;
   const n = Number(raw);
   if (Number.isFinite(n) && n > 10_000_000_000) return n;
   if (Number.isFinite(n) && n > 1_000_000_000) return n * 1000;
@@ -4425,6 +4461,7 @@ function scoreNumber(...values: any[]) {
       typeof value === "number" ||
       typeof value === "string"
     ) {
+      if (typeof value === "string" && !value.trim()) return null;
       const n = Number(value);
 
       return (
@@ -10145,8 +10182,9 @@ function bestSelection(
   for (const selection of selections) {
     const identity = selectionIdentity(selection);
     const probability = probabilities[identity];
+    const odds = Number(selection?.odds);
 
-    if (Number.isFinite(probability)) {
+    if (Number.isFinite(probability) && Number.isFinite(odds) && odds > 1) {
       if (!best || probability > best.probability) {
         best = {
           label: selectionLabel(selection) || identity,
@@ -12704,6 +12742,8 @@ function buildActualMarketPicks(
     const isFirstHalf = /전반|1st\s*half|first\s*half/i.test(betName);
     const type = String(market?.type ?? "").toLowerCase();
     const line = marketNumber(market);
+    // Do not silently grade an unknown handicap/total as the zero line or moneyline.
+    if ((type === "handicap" || type === "total") && line === null) continue;
     const label = marketLabelStandalone(market);
     const key = marketStableKey(market, index);
     const marketFair = fairMarketProbabilities(market);

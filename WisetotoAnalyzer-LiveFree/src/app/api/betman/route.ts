@@ -19,6 +19,7 @@ function text(x: any) {
 }
 
 function num(x: any): number | null {
+  if ((typeof x !== "number" && typeof x !== "string") || (typeof x === "string" && !x.trim())) return null;
   const n = Number(x);
   return Number.isFinite(n) ? n : null;
 }
