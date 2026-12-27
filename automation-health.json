@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-27T19:06:27.877Z",
+  "scannedAt": "2026-12-27T19:16:29.456Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -12,7 +12,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 7,
+  "awaitingPostmatch": 6,
   "feedOrigin": "none",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -55,14 +55,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17994288148,
-        "createdAt": "2026-12-27T18:57:58Z",
-        "workflowRunId": 52155858953,
+        "artifactId": 17995167271,
+        "createdAt": "2026-12-27T19:07:40Z",
+        "workflowRunId": 52157093593,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17994288148,
-            "createdAt": "2026-12-27T18:57:58Z",
+            "artifactId": 17995167271,
+            "createdAt": "2026-12-27T19:07:40Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 112,
             "missing": 0,
@@ -93,68 +93,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798398400434,
-    "eligible": 7,
-    "settled": 1,
-    "marketHit": 1,
-    "marketMiss": 4,
+    "at": 1798399001393,
+    "eligible": 6,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 6
     },
-    "matches": [
-      {
-        "id": "live:betman:맨체스터유나이티드|노팅엄포리스트|1798389000000|축구:1798389000000",
-        "home": "맨체스터 유나이티드",
-        "away": "노팅엄 포리스트",
-        "startMs": 1798389000000,
-        "score": [
-          2,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401879195",
-        "hits": 1,
-        "misses": 4,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -2",
-            "pick": "패",
-            "actual": "무",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "언더",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798398400634,
+    "at": 1798399001583,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -170,7 +123,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798398458137,
+    "at": 1798399063570,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
