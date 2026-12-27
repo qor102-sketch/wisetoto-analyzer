@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-27T11:39:04.562Z",
+  "scannedAt": "2026-12-27T11:49:01.146Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,7 +17,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 7,
+  "awaitingPostmatch": 6,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17973102567,
-        "createdAt": "2026-12-27T11:29:53Z",
-        "workflowRunId": 52101715927,
+        "artifactId": 17973099784,
+        "createdAt": "2026-12-27T11:40:28Z",
+        "workflowRunId": 52102847746,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17973102567,
-            "createdAt": "2026-12-27T11:29:53Z",
+            "artifactId": 17973099784,
+            "createdAt": "2026-12-27T11:40:28Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 110,
             "missing": 0,
@@ -98,62 +98,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798371549574,
-    "eligible": 7,
-    "settled": 1,
-    "marketHit": 2,
-    "marketMiss": 2,
+    "at": 1798372145456,
+    "eligible": 6,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 6
     },
-    "matches": [
-      {
-        "id": "live:betman:애들레이드유나이티드|센트럴코스트매리너스|1798362000000|축구:1798362000000",
-        "home": "애들레이드 유나이티드",
-        "away": "센트럴코스트 매리너스",
-        "startMs": 1798362000000,
-        "score": [
-          3,
-          0
-        ],
-        "source": "ESPN",
-        "providerGameId": "401892114",
-        "hits": 2,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "승",
-            "status": "HIT"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "언더",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798371549790,
+    "at": 1798372145646,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -169,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798371625718,
+    "at": 1798372204478,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
