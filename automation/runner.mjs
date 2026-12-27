@@ -6,6 +6,7 @@ import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
 import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
 import {auditSelectedLocks} from "./official-pre-audit.mjs";
 import {createPreWatchdog,preBatchBudget,unresolvedPreFixtures} from "./pre-watchdog.mjs";
+import {appendGoalLocks} from "./goal-input-shadow.mjs";
 import {prepareOfficialForm} from "./official-form.mjs";
 import {lockHandicapShadows,buildDrawCalibrationHistory} from "./official-handicap-shadow.mjs";
 
@@ -60,7 +61,7 @@ if(process.argv.includes("--preflight")){
   const browserRows=[...previous].sort((a,b)=>Number(b.startMs>=now||dueVerifications([b],now).length>0)-Number(a.startMs>=now||dueVerifications([a],now).length>0)||Number(b.capturedAt)-Number(a.capturedAt)).slice(0,300);
   const browserSeed={[TRACKER_KEY]:JSON.stringify(browserRows)};
   let runReport={runnerDue:due.length,selected:0,savedIds:[],rejected:0,analysisCompleted:0,analysisFailed:0,reason:"PRE_NOT_STARTED"};
-  let priorDrawHistory=[];
+  let priorDrawHistory=[],goalFormEntries=[];
   const shadowLock=rows=>{
     if(!rows.length||verifyOnly)return;
     const summary=runReport.handicapCapture??{attemptedFixtures:0,newLocks:0,moneylineNewLocks:0,eligibleHandicapMarkets:0,eligibleMoneylineMarkets:0,reasons:{},moneylineReasons:{}};
@@ -72,6 +73,16 @@ if(process.argv.includes("--preflight")){
     try{
       const s=lockHandicapShadows(old.meta?.officialHandicapShadow,rows,feedPayload,feedObservedAt,Date.now(),priorDrawHistory);
       old.meta={...old.meta,officialHandicapShadow:s.state};
+      // Opt-in research only; never backfill or alter the official PRE/shadow campaigns.
+      if(process.env.WISETOTO_GOAL_INPUT_RESEARCH==="1"){
+        const ids=new Map(priorDrawHistory.map(x=>[x.recordId,x.verifiedAt]));
+        const history=previous.filter(x=>ids.has(x.id)).map(x=>({id:x.id,league:x.league,startMs:x.startMs,verifiedAt:ids.get(x.id),homeScore:x.result?.homeScore,awayScore:x.result?.awayScore}));
+        try{
+          const goal=appendGoalLocks(old.meta.officialGoalInputShadow,rows,goalFormEntries,s.state.locks,history,Date.now());
+          old.meta={...old.meta,officialGoalInputShadow:goal.state};
+          console.log("GOAL_INPUT_SHADOW",JSON.stringify({added:goal.added,held:goal.held}));
+        }catch(e){console.error("GOAL_INPUT_SHADOW_HELD",String(e.message).slice(0,100));}
+      }
       for(const k of ["newLocks","moneylineNewLocks","eligibleHandicapMarkets","eligibleMoneylineMarkets"])summary[k]+=s.report[k];
       for(const k of ["reasons","moneylineReasons"])for(const [reason,count] of Object.entries(s.report[k]))summary[k][reason]=(summary[k][reason]??0)+count;
       console.log("OFFICIAL_HANDICAP_PRE_LOCK "+JSON.stringify(s.report));
@@ -92,7 +103,8 @@ if(process.argv.includes("--preflight")){
     try{priorDrawHistory=buildDrawCalibrationHistory(previous,ledger,feedObservedAt);console.log("OFFICIAL_DRAW_PRIOR_HISTORY "+JSON.stringify({rows:priorDrawHistory.length,asOf:feedObservedAt}));}
     catch(e){console.error("OFFICIAL_DRAW_PRIOR_HELD",String(e.message).slice(0,120));}
 
-    const enriched=await prepareOfficialForm(due,ledger?.records??[]);
+    const enriched=await prepareOfficialForm(due,ledger?.records??[],{researchTen:process.env.WISETOTO_GOAL_INPUT_RESEARCH==="1"});
+    goalFormEntries=enriched.entries;
     await context.addInitScript(value=>{window.__wisetotoRecentFormV1=value;},enriched.entries);
     runReport.independentForm=enriched.report;await saveRun();
     console.log("OFFICIAL_PRE_INDEPENDENT_FORM "+JSON.stringify(enriched.report));

@@ -190,6 +190,27 @@ jobs:
             for(const x of [h,m]){const g=x.goalProgress;if(!g||g.sample.verified.value!==x.verifiedFixtures||g.coverage.verifiedRepresentativeFixtures!==x.verifiedFixtures||g.sample.verified.target!==80||g.sample.spanDays.target!==28||x.verifiedFixtures<80&&(x.manualReviewReady||x.closeDrawManualReviewReady)||x.verifiedFixtures===0&&g.adaptive.goals.accuracyGainPp.value!==null)throw Error("DRAW_CAMPAIGN_SAMPLE_INCONSISTENT");}
             console.log("REAL_DRAW_CAMPAIGN_GOALS_CONFIRMED",JSON.stringify({integrity,campaign:r.drawCampaign,handicap:h.goalProgress,matchResult:m.goalProgress}));
           '
+      - name: Audit goal input source coverage and existing baseline (read only)
+        if: github.head_ref == 'research/goal-input-quality-20261227'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/goal-input-audit.mjs "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" /tmp/wisetoto-goal-input-audit.json
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Upload goal input audit report
+        if: github.head_ref == 'research/goal-input-quality-20261227'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-goal-input-audit
+          path: /tmp/wisetoto-goal-input-audit.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
