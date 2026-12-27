@@ -190,6 +190,27 @@ jobs:
             for(const x of [h,m]){const g=x.goalProgress;if(!g||g.sample.verified.value!==x.verifiedFixtures||g.coverage.verifiedRepresentativeFixtures!==x.verifiedFixtures||g.sample.verified.target!==80||g.sample.spanDays.target!==28||x.verifiedFixtures<80&&(x.manualReviewReady||x.closeDrawManualReviewReady)||x.verifiedFixtures===0&&g.adaptive.goals.accuracyGainPp.value!==null)throw Error("DRAW_CAMPAIGN_SAMPLE_INCONSISTENT");}
             console.log("REAL_DRAW_CAMPAIGN_GOALS_CONFIRMED",JSON.stringify({integrity,campaign:r.drawCampaign,handicap:h.goalProgress,matchResult:m.goalProgress}));
           '
+      - name: Audit goal input source coverage and existing baseline (read only)
+        if: github.head_ref == 'research/goal-input-quality-20261227'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/goal-input-audit.mjs "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" /tmp/wisetoto-goal-input-audit.json
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Upload goal input audit report
+        if: github.head_ref == 'research/goal-input-quality-20261227'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-goal-input-audit
+          path: /tmp/wisetoto-goal-input-audit.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
@@ -294,6 +315,81 @@ jobs:
           exit 1
       - name: Verify automation bridge without fabricated game
         run: node automation/smoke.mjs
+
+  goal-live-research:
+    if: github.event_name == 'pull_request' && github.head_ref == 'research/goal-input-quality-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    env:
+      WISETOTO_STATE_ROOT: /tmp/wisetoto-official-readonly
+      WISETOTO_RESEARCH_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install exact branch browser and app
+        run: |
+          cd WisetotoAnalyzer-LiveFree && npm install --no-audit --no-fund
+          cd .. && npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Restore original archive and preceding research artifact (read only)
+        run: |
+          set -euo pipefail
+          mkdir -p "$WISETOTO_STATE_ROOT"
+          node automation/restore-tracker.mjs
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' | base64 -d | gzip -dc > "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.name | startswith("wisetoto-goal-research-capture")) | select(.workflow_run.head_branch == "research/goal-input-quality-20261227") | [.id,.expired] | @tsv' > /tmp/goal-prior-artifacts.tsv
+          prior=$(head -1 /tmp/goal-prior-artifacts.tsv)
+          if [ -n "$prior" ]; then
+            read -r id expired <<< "$prior"
+            test "$expired" = false
+            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/goal-prior.zip
+            unzip -p /tmp/goal-prior.zip goal-research-capture.json > /tmp/previous-goal-research.json
+            test -s /tmp/previous-goal-research.json
+          fi
+      - name: Start isolated browser app
+        run: |
+          cd WisetotoAnalyzer-LiveFree
+          npm run dev -- -p 3100 -H 127.0.0.1 > /tmp/wisetoto-goal-dev.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3100/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/wisetoto-goal-dev.log
+          exit 1
+      - name: Capture fresh pre-kickoff offers and eligible research fixtures
+        id: fresh
+        run: node automation/goal-live-capture.mjs prepare
+      - name: Run same-time baseline and shadow candidates in disposable state
+        if: steps.fresh.outputs.run == 'true'
+        env:
+          WISETOTO_URL: http://127.0.0.1:3100
+          WISETOTO_GOAL_INPUT_RESEARCH: "1"
+          WISETOTO_ISOLATED_GOAL_CAPTURE: "1"
+        run: node automation/runner.mjs
+      - name: Seal research-only artifact and verify unchanged official inputs
+        if: always() && steps.fresh.outcome == 'success'
+        run: |
+          set -euo pipefail
+          node automation/goal-live-capture.mjs finish
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Retain unmodified prospective locks for later independent result review
+        if: always() && steps.fresh.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-goal-research-capture-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/goal-research-capture.json
+          retention-days: 90
+          if-no-files-found: error
 
   auto-audit:
     if: github.event_name != 'pull_request'

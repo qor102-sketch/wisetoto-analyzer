@@ -96,7 +96,7 @@ export function lockHandicapShadows(previous,accepted,feed,observedAt,now,histor
  return {state:added.length?{...old,locks:[...old.locks,...added]}:old,report};
 }
 const allowed={ESPN:["ESPN_SCOREBOARD_FINAL","ESPN_EXPLICIT_REGULATION_PERIODS_FINAL","ESPN_CUP_SUMMARY_REGULATION_FINAL","ESPN_ID_FIFA_OFFICIAL_ZERO_AFTER_120"],JLEAGUE:["JLEAGUE_OFFICIAL_J2_FULL_TIME","JLEAGUE_CUP_OFFICIAL_REGULATION_FINAL","JLEAGUE_CUP_EXPLICIT_REGULATION_FINAL","JLEAGUE_CUP_OFFICIAL_90MIN_FINAL"],KLEAGUE:["KLEAGUE_OFFICIAL_FE_Y_MATCH","KLEAGUE_PLAYOFF_REGULATION_CROSSCHECK"],API_FOOTBALL:["API_FOOTBALL_EXACT_FT"]};
-function independentResults(rows,ledger,now){
+export function independentResults(rows,ledger,now){
  const active=ledger?.schema===SCHEMA?ledger.records:[],audit=identityAudit(active,now),owner=new Map(),rawBy=new Map();
  for(const r of rows){const id=exact(r),v=rawBy.get(id)??[];v.push(r);rawBy.set(id,v);}
  const claims=new Map();
