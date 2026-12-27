@@ -28,3 +28,15 @@ test('walk-forward history excludes target and future; preserve previous researc
  const v=evaluateGoals(x.state,[final],[{recordId:r.id}]);assert.equal(v.cohorts.noSecondShrink.fixtures,1);assert.equal(v.cohorts.noSecondShrink.markets['1X2 RAW'].n,1);
  const tampered=structuredClone(x.state);tampered.locks[0].data.startMs++;assert.throws(()=>evaluateGoals(tampered,[],[]),/INTEGRITY/);
 });
+
+test('calibrated argmax is separate from fixed original selection rule',async()=>{
+ const {createHash}=await import('node:crypto');
+ const market={key:'seq:2',market:'U/O 3.5',pick:'오버',probability:51,marketSnapshot:{type:'total',line:3.5},resultStatus:'HIT'};
+ const frozen={...r,result:{homeScore:3,awayScore:1},marketResults:[market]};
+ const data={recordId:r.id,startMs:r.startMs,capturedAt:r.capturedAt,lockedAt:t+1,variants:{baseline:[1.8,2],noSecondShrink:[1.5,1.9]},markets:[{key:market.key,market:market.market,officialPick:market.pick,probabilities:{baseline:{오버:.51,언더:.49},noSecondShrink:{오버:.46,언더:.54}},calibrated:{baseline:{오버:.48,언더:.52},noSecondShrink:{오버:.44,언더:.56}}}]};
+ const x=evaluateGoals({locks:[{id:r.id,data,digest:createHash('sha256').update(JSON.stringify(data)).digest('hex')}]},[frozen],[{recordId:r.id}]).cohorts.noSecondShrink.markets;
+ assert.equal(x['U/O 3.5 CALIBRATED'].baseline.hit,0);
+ assert.equal(x['U/O 3.5 CALIBRATED_FIXED_PRE_RULE'].baseline.hit,1);
+ assert.equal(x['U/O 3.5 CALIBRATED_FIXED_PRE_RULE'].candidate.hit,0);
+ assert.equal(x['U/O 3.5 CALIBRATED_FIXED_PRE_RULE'].baseline.logLoss,x['U/O 3.5 CALIBRATED'].baseline.logLoss);
+});

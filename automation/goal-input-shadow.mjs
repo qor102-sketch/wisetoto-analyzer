@@ -132,10 +132,17 @@ export function evaluateGoals(state,rows,independent){
     if(!(y in b)||!(y in c))continue;
     const bucket=m.market==='승무패'?'1X2':m.market;
     if(seenMarket.has(bucket))continue;seenMarket.add(bucket);
-    const arr=z.markets[bucket+' RAW']??=[];const measure=p=>({hit:top(p)===y?1:0,brier:Object.entries(p).reduce((s,[k,v])=>s+(v-(k===y?1:0))**2,0),logLoss:-Math.log(Math.max(1e-12,p[y])),actualDraw:y==='무'?1:0,predictedDraw:top(p)==='무'?1:0,drawHit:y==='무'&&top(p)==='무'?1:0});
+    const arr=z.markets[bucket+' RAW']??=[];const measure=(p,choice=top(p))=>({hit:choice===y?1:0,brier:Object.entries(p).reduce((s,[k,v])=>s+(v-(k===y?1:0))**2,0),logLoss:-Math.log(Math.max(1e-12,p[y])),actualDraw:y==='무'?1:0,predictedDraw:choice==='무'?1:0,drawHit:y==='무'&&choice==='무'?1:0});
     arr.push({baseline:measure(b),candidate:measure(c),officialHit:g.resultStatus==='HIT'?1:0});
     if(m.calibrated?.baseline&&m.calibrated[name]){
      const a=z.markets[bucket+' CALIBRATED']??=[];a.push({baseline:measure(m.calibrated.baseline),candidate:measure(m.calibrated[name]),officialHit:g.resultStatus==='HIT'?1:0});
+     // Calibration can reverse the maximum (observed U/O 3.5). This lane
+     // changes only lambda, preserving the original raw-argmax pick rule.
+     // If the original pick is not reproducible, do not guess its rule.
+     if(top(b)===m.officialPick){
+      const fixed=z.markets[bucket+' CALIBRATED_FIXED_PRE_RULE']??=[];
+      fixed.push({baseline:measure(m.calibrated.baseline,m.officialPick),candidate:measure(m.calibrated[name],top(c)),officialHit:g.resultStatus==='HIT'?1:0});
+     }
     }
    }
   }

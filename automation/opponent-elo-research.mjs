@@ -19,7 +19,7 @@ export function opponentElo(rows,{league,targetId,homeId,awayId,observedAt,start
   for(const x of batch)for(const team of [x.homeId,x.awayId])teamCount.set(team,(teamCount.get(team)??0)+1);
   for(const x of batch){
    if(teamCount.get(x.homeId)>1||teamCount.get(x.awayId)>1)continue;
-   const h=get(x.homeId),a=get(x.awayId),expect=1/(1+10**((a-h)/400)),actual=x.homeScore===x.awayScore?.5:x.homeScore>x.awayScore?1:0;
+   const h=get(x.homeId),a=get(x.awayId),expect=1/(1+10**((a-h)/400)),actual=x.homeScore===x.awayScore ? 0.5 : x.homeScore>x.awayScore ? 1 : 0;
    const nh=count.get(x.homeId)??0,na=count.get(x.awayId)??0;
    before.push({id:x.id,startMs:x.startMs,homeId:x.homeId,awayId:x.awayId,homeBefore:nh>=minMatches?h:null,awayBefore:na>=minMatches?a:null,homeMatchesBefore:nh,awayMatchesBefore:na});
    deltas.set(x.homeId,20*(actual-expect));deltas.set(x.awayId,-20*(actual-expect));
