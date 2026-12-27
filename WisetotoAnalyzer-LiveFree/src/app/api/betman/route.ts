@@ -1,3 +1,4 @@
+import {decimal,consistentNumber,timestamp,marketSequence,present} from "../../../lib/market-input-guard.mjs";
 import {betmanProxyEndpoints,requestBetmanFromProxies} from "../../../lib/betman-proxy-failover.mjs";
 // WISETOTO_ROUTE_DIAG_V4_20260823
 const BETMAN_PROXY_ENDPOINTS=betmanProxyEndpoints(process.env);
@@ -19,9 +20,7 @@ function text(x: any) {
 }
 
 function num(x: any): number | null {
-  if ((typeof x !== "number" && typeof x !== "string") || (typeof x === "string" && !x.trim())) return null;
-  const n = Number(x);
-  return Number.isFinite(n) ? n : null;
+  return decimal(x);
 }
 
 function normalizeName(value: any) {
@@ -63,15 +62,8 @@ function rowAway(
   );
 }
 
-function rowMatchSeq(
-  row: AnyObj
-) {
-  return (
-    num(row?.matchSeq) ??
-    num(row?.gameSeq) ??
-    num(row?.scheduleSeq) ??
-    num(row?.seqNo)
-  );
+function rowMatchSeq(row: AnyObj) {
+  return marketSequence(row);
 }
 
 function rowOdds(
@@ -102,8 +94,10 @@ function rowOdds(
           ];
 
   for (const value of aliases) {
+    if (!present(value)) continue;
     const n = num(value);
-    if (n !== null) return n;
+    // Explicit suspended/invalid primary odds must not fall back to stale aliases.
+    return n !== null && n > 1 ? n : null;
   }
 
   return null;
@@ -243,9 +237,7 @@ function getMarketLine(row: AnyObj) {
 
   if (type === "total") {
     return (
-      num(row?.winHandi) ??
-      num(row?.loseHandi) ??
-      null
+      consistentNumber([row?.winHandi,row?.loseHandi])
     );
   }
 
@@ -322,6 +314,7 @@ function getSelections(row: AnyObj) {
 
 function summarizeRow(row: AnyObj) {
   const type = marketType(row);
+  const start = timestamp(row?.gameDate);
 
   return {
     matchSeq:
@@ -330,11 +323,9 @@ function summarizeRow(row: AnyObj) {
     gameKey: row?.gameKey ?? null,
 
     gameDate:
-      num(row?.gameDate) !== null
-        ? new Date(Number(row.gameDate)).toISOString()
-        : null,
+      start !== null ? new Date(start).toISOString() : null,
 
-    gameDateMs: num(row?.gameDate),
+    gameDateMs: start,
 
     gameDateStr: row?.gameDateStr ?? null,
 
@@ -449,6 +440,7 @@ function groupSchedules(rows: AnyObj[]): AnyObj[] {
 
   for (const raw of rows) {
     const row = summarizeRow(raw);
+    if (!row.home || !row.away || row.gameDateMs === null || row.matchSeq === null || !row.sport) continue;
 
     const key = [
       normalizeName(row.home),
@@ -489,14 +481,16 @@ function groupSchedules(rows: AnyObj[]): AnyObj[] {
       continue;
     }
 
+    if ([["leagueCode",row.leagueCode],["league",row.league],["homeId",row.homeId],["awayId",row.awayId]].some(([k,v]) => v != null && group[String(k)] != null && String(v) !== String(group[String(k)]))) group.identityConflict = true;
     group.markets.push({
       matchSeq: row.matchSeq,
+      sourceIdentity: {gameKey:row.gameKey, gameDate:raw?.gameDate ?? null, leagueCode:row.leagueCode, homeId:row.homeId, awayId:row.awayId, matchSeq:raw?.matchSeq ?? null},
       ...row.market,
       status: row.status,
     });
   }
 
-  return [...groups.values()].map((game: AnyObj): AnyObj => {
+  return [...groups.values()].filter(g=>!g.identityConflict).map((game: AnyObj): AnyObj => {
     const markets = arr(game.markets);
 
     return {

@@ -33,6 +33,7 @@
 // DEPLOY_MARKER_V13_8_41_NAVER_KBO_NPB_RECENT_FORM_FALLBACK_20260904
 // DEPLOY_MARKER_V13_8_34_NAVER_RECENT_BATTING_V1_20260903
 
+import {decimal,consistentNumber,timestamp,quoteReady,uniqueQuote} from "../lib/market-input-guard.mjs";
 import { useEffect, useMemo, useState, useRef } from "react";
 import {gradeOfficialSoccerPick} from "../lib/official-soccer-settlement.mjs";
 import {positiveValueCandidate,scorePlausibility} from "../lib/postmatch-guards.mjs";
@@ -4097,13 +4098,7 @@ function actualGameIdentity(game: BetmanMatch) {
 }
 
 function betmanStartMs(game: BetmanMatch) {
-  const raw = game?.gameDateMs ?? game?.gameDate ?? game?.startTime ?? null;
-  const numeric = Number(raw);
-  if (Number.isFinite(numeric) && numeric > 0) {
-    return numeric < 10_000_000_000 ? numeric * 1000 : numeric;
-  }
-  const parsed = Date.parse(String(raw ?? ""));
-  return Number.isFinite(parsed) ? parsed : null;
+  return timestamp(game?.gameDateMs ?? game?.gameDate ?? game?.startTime ?? null);
 }
 
 function betmanMarketIdentifiers(game: BetmanMatch) {
@@ -4388,12 +4383,7 @@ function matchBetmanGame(games: BetmanMatch[], home:string, away:string) {
 }
 
 function marketNumber(m:any) {
-  for(const v of [m?.line,m?.handicap,m?.baseValue,m?.value,m?.standard,m?.criterion,m?.point]){
-    // Missing/blank/boolean values are not numeric market lines. Keep explicit zero.
-    if ((typeof v !== "number" && typeof v !== "string") || (typeof v === "string" && !v.trim())) continue;
-    const n=Number(v); if(Number.isFinite(n)) return n;
-  }
-  return null;
+  return consistentNumber([m?.line,m?.handicap,m?.baseValue,m?.value,m?.standard,m?.criterion,m?.point]);
 }
 
 function chooseBetmanHandicap(g:BetmanMatch|null|undefined) {
@@ -4426,22 +4416,7 @@ type WeightedProfile = {
 };
 
 function fixtureTimeMs(fixture: any) {
-  const raw =
-    fixture?.startTime ??
-    fixture?.date ??
-    fixture?.fixture?.date ??
-    fixture?.timestamp ??
-    fixture?.fixture?.timestamp ??
-    null;
-
-  // A missing timestamp is unknown, not 1970-01-01.
-  if ((typeof raw !== "number" && typeof raw !== "string") || (typeof raw === "string" && !raw.trim())) return NaN;
-  const n = Number(raw);
-  if (Number.isFinite(n) && n > 10_000_000_000) return n;
-  if (Number.isFinite(n) && n > 1_000_000_000) return n * 1000;
-
-  const parsed = new Date(raw as any).getTime();
-  return Number.isFinite(parsed) ? parsed : NaN;
+  return timestamp(fixture?.startTime ?? fixture?.date ?? fixture?.fixture?.date ?? fixture?.timestamp ?? fixture?.fixture?.timestamp ?? null) ?? NaN;
 }
 
 function scoreNumber(...values: any[]) {
@@ -4462,10 +4437,10 @@ function scoreNumber(...values: any[]) {
       typeof value === "string"
     ) {
       if (typeof value === "string" && !value.trim()) return null;
-      const n = Number(value);
+      const n = decimal(value);
 
       return (
-        Number.isFinite(n) &&
+        n !== null && Number.isSafeInteger(n) &&
         n >= 0
       )
         ? n
@@ -4708,9 +4683,9 @@ function buildWeightedRecentProfile(
   const overallRows: Array<{ scored: number; conceded: number; time: number }> = [];
   const venueRows: Array<{ scored: number; conceded: number; time: number }> = [];
 
-  fixtures.forEach((fixture: any, index: number) => {
+  fixtures.forEach((fixture: any) => {
     const score = fixtureFinalScore(fixture);
-    if (!score) return;
+    if (!score || !Number.isFinite(fixtureTimeMs(fixture))) return;
 
     const explicitVenue = String(
       fixture?.teamSide ?? fixture?.venue ?? ""
@@ -4730,9 +4705,7 @@ function buildWeightedRecentProfile(
     const row = {
       scored: venue === "home" ? score.home : score.away,
       conceded: venue === "home" ? score.away : score.home,
-      time: Number.isFinite(fixtureTimeMs(fixture))
-        ? fixtureTimeMs(fixture)
-        : Date.now() - index * 86_400_000,
+      time: fixtureTimeMs(fixture),
     };
 
     overallRows.push(row);
@@ -5476,9 +5449,9 @@ function fairMoneylineForGame(
     return type !== "handicap" && type !== "total" && !/전반/i.test(name) && /승무패|승패/i.test(name);
   }) ?? null;
 
-  if (!moneyline) return { home: null as number | null, away: null as number | null };
+  if (!moneyline || !uniqueQuote(moneyline, markets)) return { home: null as number | null, away: null as number | null };
 
-  const fair = fairMarketProbabilities(moneyline).probabilities;
+  const fair = fairMarketProbabilities(moneyline, String(game?.sport ?? game?.sportName ?? "")).probabilities;
   return {
     home: Number.isFinite(fair.home) ? Number(fair.home) : null,
     away: Number.isFinite(fair.away) ? Number(fair.away) : null,
@@ -9315,12 +9288,7 @@ function safeBetmanMarketRuntime(
             selection?.name ??
             selection?.title ??
             null,
-          odds:
-            Number.isFinite(
-              Number(selection?.odds)
-            )
-              ? Number(selection.odds)
-              : null,
+          odds: decimal(selection?.odds),
         })
       ),
   };
@@ -10182,9 +10150,9 @@ function bestSelection(
   for (const selection of selections) {
     const identity = selectionIdentity(selection);
     const probability = probabilities[identity];
-    const odds = Number(selection?.odds);
+    const odds = decimal(selection?.odds);
 
-    if (Number.isFinite(probability) && Number.isFinite(odds) && odds > 1) {
+    if (Number.isFinite(probability) && odds !== null && odds > 1) {
       if (!best || probability > best.probability) {
         best = {
           label: selectionLabel(selection) || identity,
@@ -10198,7 +10166,8 @@ function bestSelection(
   return best;
 }
 
-function fairMarketProbabilities(market: any) {
+function fairMarketProbabilities(market: any, sport: string = "") {
+  if (!quoteReady(market, sport, selectionIdentity, marketNumber(market))) return { probabilities: {} as Record<string, number>, overround: 0, usableCount: 0 };
   const selections = Array.isArray(market?.selections) ? market.selections : [];
   const usable = selections
     .map((selection: any) => ({
@@ -10248,6 +10217,7 @@ function buildZeroPickMarketFallback(
       game.markets[
         index
       ];
+    if (!uniqueQuote(market, game.markets) || !quoteReady(market, String(game?.sport ?? game?.sportName ?? ""), selectionIdentity, marketNumber(market))) continue;
 
     const selections =
       Array.isArray(
@@ -10311,7 +10281,7 @@ function buildZeroPickMarketFallback(
      */
     const fair =
       fairMarketProbabilities(
-        market
+        market, String(game?.sport ?? game?.sportName ?? "")
       );
 
     let best:
@@ -10573,10 +10543,10 @@ function buildSignalConflict(
   let marketHome: number | null = null;
   let marketAway: number | null = null;
 
-  if (moneyline) {
+  if (moneyline && uniqueQuote(moneyline, markets)) {
     const fair =
       fairMarketProbabilities(
-        moneyline
+        moneyline, sport
       ).probabilities;
 
     marketHome =
@@ -12079,7 +12049,7 @@ function soccerSportsDataQuality(
     const type = String(market?.type ?? "").toLowerCase();
     return type === "moneyline" || type === "handicap" || type === "total" || /승무패|승패|핸디|U\/O|오버|언더/i.test(name);
   });
-  const fairRows = relevantMarkets.map((market: any) => fairMarketProbabilities(market));
+  const fairRows = relevantMarkets.filter((market: any) => uniqueQuote(market, game?.markets ?? [])).map((market: any) => fairMarketProbabilities(market, String(game?.sport ?? game?.sportName ?? "")));
   const usable = fairRows.filter((row) => row.usableCount >= 2);
   const coverage = clamp(usable.length / 3, 0, 1);
   const avgOverround = usable.length
@@ -12268,7 +12238,7 @@ function courtSportsDataQuality(
     const type = String(market?.type ?? "").toLowerCase();
     return type === "moneyline" || type === "handicap" || type === "total" || /승패|핸디|U\/O|오버|언더/i.test(name);
   });
-  const marketRows = relevantMarkets.map((market: any) => fairMarketProbabilities(market));
+  const marketRows = relevantMarkets.filter((market: any) => uniqueQuote(market, game?.markets ?? [])).map((market: any) => fairMarketProbabilities(market, String(game?.sport ?? game?.sportName ?? "")));
   const usable = marketRows.filter((row) => row.usableCount >= 2);
   const coverage = clamp(usable.length / 3, 0, 1);
   const avgOverround = usable.length
@@ -12736,7 +12706,7 @@ function buildActualMarketPicks(
   for (let index = 0; index < game.markets.length; index++) {
     const market: any = game.markets[index];
     const selections = Array.isArray(market?.selections) ? market.selections : [];
-    if (!selections.some((s: any) => Number(s?.odds) > 1)) continue;
+    if (!uniqueQuote(market, game.markets) || !quoteReady(market, sport, selectionIdentity, marketNumber(market))) continue;
 
     const betName = String(market?.betName ?? market?.displayName ?? market?.betTypeName ?? "");
     const isFirstHalf = /전반|1st\s*half|first\s*half/i.test(betName);
@@ -12746,7 +12716,7 @@ function buildActualMarketPicks(
     if ((type === "handicap" || type === "total") && line === null) continue;
     const label = marketLabelStandalone(market);
     const key = marketStableKey(market, index);
-    const marketFair = fairMarketProbabilities(market);
+    const marketFair = fairMarketProbabilities(market, sport);
 
     const decisionRisk =
       marketDecisionRisk(
@@ -17044,11 +17014,7 @@ export default function Home() {
   }
 
   function gameTimeMs(game: BetmanMatch) {
-    const raw = game?.gameDateMs ?? game?.gameDate ?? game?.startTime ?? null;
-    const n = Number(raw);
-    if (Number.isFinite(n) && n > 10_000_000_000) return n;
-    const parsed = new Date(raw as any).getTime();
-    return Number.isFinite(parsed) ? parsed : NaN;
+    return timestamp(game?.gameDateMs ?? game?.gameDate ?? game?.startTime ?? null) ?? NaN;
   }
 
   function firstMarket(game: BetmanMatch, key: string) {
@@ -17060,7 +17026,7 @@ export default function Home() {
     const market = firstMarket(game, "moneyline");
     const selections = Array.isArray(market?.selections) ? market.selections : [];
     if (!selections.length) return "승패 -";
-    return selections.map((x: any) => `${x?.label ?? "-"} ${Number(x?.odds).toFixed(2)}`).join(" · ");
+    return selections.map((x: any) => `${x?.label ?? "-"} ${decimal(x?.odds)?.toFixed(2) ?? "-"}`).join(" · ");
   }
 
   function handicapText(game: BetmanMatch) {

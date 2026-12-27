@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {stripTypeScriptTypes} from "node:module";
+import * as guard from "../WisetotoAnalyzer-LiveFree/src/lib/market-input-guard.mjs";
 import {rankFrozenVector} from "./pipeline-audit.mjs";
 const root=new URL("../",import.meta.url);
 const source=path=>fs.readFileSync(new URL(path,root),"utf8");
@@ -14,7 +15,7 @@ const fn=(s,name)=>{
  assert.ok(end>start,name);
  return s.slice(start,end+2);
 };
-const extract=(s,names,extra="")=>new Function(stripTypeScriptTypes(extra+"\n"+names.map(n=>fn(s,n)).join("\n"))+"\nreturn {"+names.join(",")+"};")();
+const extract=(s,names,extra="")=>new Function(...Object.keys(guard),stripTypeScriptTypes(extra+"\n"+names.map(n=>fn(s,n)).join("\n"))+"\nreturn {"+names.join(",")+"};")(...Object.values(guard));
 const x=extract(page,["marketNumber","fixtureTimeMs","scoreNumber","selectionLabel","selectionIdentity","bestSelection","fairMarketProbabilities","poissonPmf","soccerScoreGrid","settleBetmanHomeHandicap","settleBetmanMoneyline","calibrateModelProbability","normalizedPickToken","validateBacktestMarket"],"const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));");
 const y=extract(api,["text","num","rowMatchSeq","rowOdds","marketType","getMarketLine"]);
 test("missing lines and aliases never become zero; explicit numeric zero preserved",()=>{
