@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-27T11:09:03.172Z",
+  "scannedAt": "2026-12-27T11:19:04.136Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 1,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 1,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -33,50 +33,50 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 109,
-      "restoredCount": 109,
+      "publishedCount": 110,
+      "restoredCount": 110,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 120,
-        "restored": 120,
+        "previous": 123,
+        "restored": 123,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 109,
-        "restoredCount": 109,
+        "publishedCount": 110,
+        "restoredCount": 110,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 120,
-          "restored": 120,
+          "previous": 123,
+          "restored": 123,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 17971622169,
-        "createdAt": "2026-12-27T11:00:13Z",
-        "workflowRunId": 52098302991,
+        "artifactId": 17972490868,
+        "createdAt": "2026-12-27T11:10:58Z",
+        "workflowRunId": 52099441014,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 17971622169,
-            "createdAt": "2026-12-27T11:00:13Z",
+            "artifactId": 17972490868,
+            "createdAt": "2026-12-27T11:10:58Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 109,
+            "restoredCount": 110,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 120,
-              "restored": 120,
+              "previous": 123,
+              "restored": 123,
               "missing": 0,
               "mismatch": 0
             }
@@ -85,70 +85,20 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 1,
-    "runnerDue": 1,
-    "selected": 1,
-    "saved": 1,
-    "published": 1,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 1,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "analysisCoveragePct": 100,
-    "publicationCoveragePct": 100,
-    "independentForm": {
-      "version": "official-espn-form-v1",
-      "requested": 1,
-      "eligible": 1,
-      "ready": 1,
-      "diagnosticOnly": false,
-      "results": [
-        {
-          "key": "축구|1798380000000|코번트리시티|첼시",
-          "home": "코번트리 시티",
-          "away": "첼시",
-          "league": "잉글랜드 프리미어리그",
-          "homeCount": 5,
-          "awayCount": 5,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 24,
-          "extraHistoryDaysAttempted": 0,
-          "expansionStatus": "NOT_REQUIRED"
-        }
-      ]
-    },
-    "handicapCapture": {
-      "attemptedFixtures": 1,
-      "newLocks": 2,
-      "moneylineNewLocks": 1,
-      "eligibleHandicapMarkets": 2,
-      "eligibleMoneylineMarkets": 1,
-      "reasons": {},
-      "moneylineReasons": {}
-    },
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 38736,
-      "idleMs": 3546,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 35190,
-          "processed": 0,
-          "saved": 1
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798369748256,
+    "at": 1798370350549,
     "eligible": 7,
     "settled": 0,
     "marketHit": 0,
@@ -162,7 +112,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798369748417,
+    "at": 1798370350736,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -178,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798369856855,
+    "at": 1798370409146,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -1125,19 +1075,19 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 1,
-    "newLocks": 2,
-    "eligibleMarkets": 2,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 1,
-    "newLocks": 1,
-    "eligibleMarkets": 1,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   }
 }
