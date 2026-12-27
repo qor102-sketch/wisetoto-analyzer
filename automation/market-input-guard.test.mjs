@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {decimal,timestamp,consistentNumber,marketSequence,quoteReady,uniqueQuote} from '../WisetotoAnalyzer-LiveFree/src/lib/market-input-guard.mjs';
+import {decimal,timestamp,consistentNumber,marketSequence,quoteReady,uniqueQuote,rawMarketFingerprint} from '../WisetotoAnalyzer-LiveFree/src/lib/market-input-guard.mjs';
 const select=(...xs)=>xs.map(side=>({side,odds:2.1}));
 const row=(type,line,selections,other={})=>({type,line,selections,matchSeq:100,...other});
 const q=(m,s='축구')=>quoteReady(m,s,x=>x.side,m.line);
@@ -31,4 +31,10 @@ test('missing, nonnumeric, suspended, duplicated, unexpected quotes all hold',()
  assert.ok(!q(row('moneyline',null,select('home','home','away'))));
  const m=row('handicap',-1,select('home','draw','away'));
  assert.ok(uniqueQuote(m,[m]));assert.ok(!uniqueQuote(m,[m,{...m,line:-2}]));assert.ok(!uniqueQuote({...m,matchSeq:null},[{...m,matchSeq:null}]));
+});
+
+test('raw de-duplication preserves odds updates, suspension and changed line',()=>{
+ const r={matchSeq:123,gameDate:1798330000000,homeId:11,awayId:22,winHandi:-1,winAllot:1.8,buyReject:'N'};
+ assert.equal(rawMarketFingerprint(r),rawMarketFingerprint({...r}));
+ for(const change of [{winHandi:-2},{winAllot:0},{buyReject:'Y'},{homeId:99},{gameDate:1798333600000}])assert.notEqual(rawMarketFingerprint(r),rawMarketFingerprint({...r,...change}));
 });

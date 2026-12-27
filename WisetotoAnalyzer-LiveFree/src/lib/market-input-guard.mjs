@@ -54,3 +54,8 @@ export function uniqueQuote(m,markets){
  const seq=marketSequence(m);
  return seq!==null&&Array.isArray(markets)&&markets.filter(x=>marketSequence(x)===seq).length===1;
 }
+// Deduplicate only identical relevant raw inputs; keep changes in odds, line,
+// status and original identity so a later validator can hold ambiguity.
+export function rawMarketFingerprint(r){
+ return JSON.stringify(['matchSeq','gameSeq','scheduleSeq','seqNo','gameKey','gameDate','gameDateMs','sport','sportCode','itemCode','matchSportId','leagueCode','leagueName','homeId','awayId','homeName','awayName','homeTeamName','awayTeamName','betId','betTypId','betNm','betTypNm','handi','winHandi','drawHandi','loseHandi','winTxt','drawTxt','loseTxt','homeTxt','awayTxt','winAllot','homeAllot','drawAllot','loseAllot','awayAllot','winOdds','homeOdds','drawOdds','loseOdds','awayOdds','live','matchState','protoStatus','gameReject','buyReject','sgl'].map(k=>r?.[k]??null).concat([r?.league?.id??null,r?.league?.code??null,r?.league?.name??null,r?.home?.id??null,r?.home?.name??null,r?.away?.id??null,r?.away?.name??null,r?.homeTeam?.id??null,r?.homeTeam?.name??null,r?.awayTeam?.id??null,r?.awayTeam?.name??null,r?.meetName??null,r?.tournamentName??null]));
+}

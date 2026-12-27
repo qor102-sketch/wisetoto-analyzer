@@ -1,4 +1,4 @@
-import {decimal,consistentNumber,timestamp,marketSequence,present} from "../../../lib/market-input-guard.mjs";
+import {decimal,consistentNumber,timestamp,marketSequence,present,rawMarketFingerprint} from "../../../lib/market-input-guard.mjs";
 import {betmanProxyEndpoints,requestBetmanFromProxies} from "../../../lib/betman-proxy-failover.mjs";
 // WISETOTO_ROUTE_DIAG_V4_20260823
 const BETMAN_PROXY_ENDPOINTS=betmanProxyEndpoints(process.env);
@@ -778,27 +778,8 @@ function collectAllScheduleRows(
   const seenRows =
     new Set<string>();
 
-  function rowKey(
-    row: AnyObj
-  ) {
-    return [
-      row?.matchSeq ?? "",
-      row?.gameDate ?? "",
-      row?.homeId ??
-        rowHome(row) ??
-        "",
-      row?.awayId ??
-        rowAway(row) ??
-        "",
-      row?.betId ?? "",
-      row?.betTypId ?? "",
-      row?.betNm ?? "",
-      row?.betTypNm ?? "",
-      row?.handi ?? "",
-      row?.winHandi ?? "",
-      row?.drawHandi ?? "",
-      row?.loseHandi ?? "",
-    ].join("|");
+  function rowKey(row: AnyObj) {
+    return rawMarketFingerprint(row);
   }
 
   function addRow(
@@ -941,8 +922,7 @@ function rowHasUsableOdds(row: AnyObj) {
 
 function rowIsFuture(row: AnyObj, now = Date.now()) {
   const value =
-    num(row?.gameDate) ??
-    num(row?.gameDateMs);
+    timestamp(row?.gameDate ?? row?.gameDateMs);
 
   return (
     value !== null &&
@@ -960,10 +940,7 @@ function marketHasUsableOdds(market: AnyObj) {
 
 function gameIsFutureWithOdds(game: AnyObj, now = Date.now()) {
   const value =
-    num(game?.gameDateMs) ??
-    (game?.gameDate
-      ? new Date(game.gameDate).getTime()
-      : null);
+    timestamp(game?.gameDateMs ?? game?.gameDate);
 
   return (
     value !== null &&
@@ -1082,32 +1059,13 @@ export async function GET(
     for (
       const row of mergedRows
     ) {
-      const matchSeq =
-        rowMatchSeq(row);
-
       /*
        * matchSeq는 "실제 경기"를 가리키는 값이라 같은 경기의
        * 승패/승1패/핸디/UO/SUM 행에서 반복될 수 있습니다.
        * 따라서 matchSeq 하나만으로 중복 제거하면 서로 다른 마켓이
        * 사라질 수 있으므로, 마켓 식별값과 기준값/배당까지 함께 사용합니다.
        */
-      const key = [
-        matchSeq !== null
-          ? `seq:${matchSeq}`
-          : `teams:${normalizeName(rowHome(row))}:${normalizeName(rowAway(row))}`,
-        row?.gameDate ?? "",
-        row?.betId ?? "",
-        row?.betTypId ?? "",
-        row?.betNm ?? "",
-        row?.betTypNm ?? "",
-        row?.handi ?? "",
-        row?.winHandi ?? "",
-        row?.drawHandi ?? "",
-        row?.loseHandi ?? "",
-        row?.winAllot ?? row?.homeAllot ?? row?.winOdds ?? row?.homeOdds ?? "",
-        row?.drawAllot ?? row?.drawOdds ?? "",
-        row?.loseAllot ?? row?.awayAllot ?? row?.loseOdds ?? row?.awayOdds ?? "",
-      ].join("|");
+      const key = rawMarketFingerprint(row);
 
       /*
        * compSchedules 복원 행을 우선 보존합니다.
@@ -1165,7 +1123,7 @@ export async function GET(
     const days = Number.isFinite(daysRaw) && daysRaw > 0 ? Math.min(daysRaw, 365) : null;
     const scopedGames = games.filter((game: AnyObj) => {
       if (scope === "all") return true;
-      const value = num(game?.gameDateMs) ?? (game?.gameDate ? new Date(game.gameDate).getTime() : null);
+      const value = timestamp(game?.gameDateMs ?? game?.gameDate);
       if (value === null || !Number.isFinite(value)) return false;
       if (scope === "future") return value > now;
       if (scope === "past") {

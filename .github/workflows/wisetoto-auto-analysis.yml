@@ -208,6 +208,9 @@ jobs:
             const r=JSON.parse(fs.readFileSync("/tmp/wisetoto-pipeline-audit.json","utf8"));
             if(!r.integrity.ok||r.public.invalidPregame||r.public.duplicateIds||r.public.duplicateMarkets||r.frozen.verifiedComparable<80||r.frozen.officialChanged||r.frozen.autoPromote)throw Error("PIPELINE_AUDIT_INCOMPLETE");
           '
+      - name: Inspect actual current market quote completeness (read only)
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        run: node automation/market-input-live-audit.mjs
       - name: Upload sanitized pipeline audit report
         if: github.head_ref == 'audit/prediction-pipeline-20261227'
         uses: actions/upload-artifact@v4
