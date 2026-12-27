@@ -481,7 +481,14 @@ function groupSchedules(rows: AnyObj[]): AnyObj[] {
       continue;
     }
 
-    if ([["leagueCode",row.leagueCode],["league",row.league],["homeId",row.homeId],["awayId",row.awayId]].some(([k,v]) => v != null && group[String(k)] != null && String(v) !== String(group[String(k)]))) group.identityConflict = true;
+    // Track the first nonmissing identity. A missing first row must not
+    // hide conflicts between two later source rows.
+    for (const [k,v] of [["leagueCode",row.leagueCode],["league",row.league],["homeId",row.homeId],["awayId",row.awayId]]) {
+      if (v == null || String(v).trim() === "") continue;
+      const prior = group[String(k)];
+      if (prior == null || String(prior).trim() === "") group[String(k)] = v;
+      else if (String(v) !== String(prior)) group.identityConflict = true;
+    }
     group.markets.push({
       matchSeq: row.matchSeq,
       sourceIdentity: {gameKey:row.gameKey, gameDate:raw?.gameDate ?? null, leagueCode:row.leagueCode, homeId:row.homeId, awayId:row.awayId, matchSeq:raw?.matchSeq ?? null},

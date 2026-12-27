@@ -38,3 +38,10 @@ test('raw de-duplication preserves odds updates, suspension and changed line',()
  assert.equal(rawMarketFingerprint(r),rawMarketFingerprint({...r}));
  for(const change of [{winHandi:-2},{winAllot:0},{buyReject:'Y'},{homeId:99},{gameDate:1798333600000}])assert.notEqual(rawMarketFingerprint(r),rawMarketFingerprint({...r,...change}));
 });
+
+test('invalid calendar timestamps and unsupported quarter lines never pass',()=>{
+ for(const v of ['2026-02-30T12:00:00Z','2026-04-31T12:00:00+09:00','2026-12-27T24:00:00Z'])assert.equal(timestamp(v),null);
+ assert.ok(q(row('handicap',0,select('home','draw','away'))));
+ assert.ok(!q(row('handicap',-.25,select('home','away'))));
+ assert.ok(!q(row('total',2.25,select('under','over'))));
+});

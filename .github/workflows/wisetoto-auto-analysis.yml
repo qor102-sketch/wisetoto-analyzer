@@ -211,6 +211,26 @@ jobs:
       - name: Inspect actual current market quote completeness (read only)
         if: github.head_ref == 'audit/prediction-pipeline-20261227'
         run: node automation/market-input-live-audit.mjs
+      - name: Compare archived complete quotes and repeated live snapshots (read only)
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/market-input-deep-audit.mjs "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-market-input-deep-audit.json
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Retain input safety audit
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-market-input-deep-audit
+          path: /tmp/wisetoto-market-input-deep-audit.json
+          retention-days: 14
+          if-no-files-found: error
       - name: Upload sanitized pipeline audit report
         if: github.head_ref == 'audit/prediction-pipeline-20261227'
         uses: actions/upload-artifact@v4

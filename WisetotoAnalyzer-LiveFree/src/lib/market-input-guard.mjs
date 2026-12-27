@@ -13,6 +13,10 @@ export function timestamp(v){
  const n=decimal(v);
  if(n!==null){const ms=n>=1e12?n:n>=1e9?n*1000:NaN;return Number.isSafeInteger(ms)&&ms<=8.64e15?ms:null;}
  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(v.trim()))return null;
+ const m=v.trim().match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?/i);
+ const [,ys,mos,ds,hs,mins,ss='0']=m??[];
+ const [y,mo,d,h,min,sec]=[ys,mos,ds,hs,mins,ss].map(Number);
+ if(mo<1||mo>12||d<1||d>new Date(Date.UTC(y,mo,0)).getUTCDate()||h>23||min>59||sec>59)return null;
  const ms=Date.parse(v);return Number.isFinite(ms)?ms:null;
 }
 export function marketSequence(m){
@@ -31,10 +35,10 @@ export function quoteReady(m,sport,identity,line){
  const soccer=/축구|soccer|football/i.test(String(sport??''));
  let expected;
  if(type==='total'){
-  if(line===null||!Number.isFinite(line)||line<0)return false;
+  if(line===null||!Number.isFinite(line)||line<0||!Number.isInteger(line*2))return false;
   expected=['under','over'];
  }else if(type==='handicap'){
-  if(line===null||!Number.isFinite(line))return false;
+  if(line===null||!Number.isFinite(line)||!Number.isInteger(line*2))return false;
   expected=soccer&&Number.isInteger(line)?['home','draw','away']:['home','away'];
   // A named three-way handicap for another sport is permitted only when explicit.
   if(!soccer&&/승무패|3.?way/i.test(name))expected=['home','draw','away'];
