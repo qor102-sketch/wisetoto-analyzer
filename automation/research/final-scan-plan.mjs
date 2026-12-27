@@ -2,6 +2,7 @@
 // candidate; no clock-based result can become VERIFIED without provider proof.
 import {dueResults} from "./collect-first.mjs";
 import {espnLeague} from "./espn-fast-final.mjs";
+import {isAuditedEmperorQuarter} from "./official-cup-recovery.mjs";
 import {isJleagueJ2} from "./jleague-j2-final.mjs";
 import {hasAuditedJleagueCupFixture,isJleagueCupExtraTimeUnsettleable} from "./jleague-cup-final.mjs";
 import {hasAuditedWkblFixture} from "./wkbl-dual-final.mjs";
@@ -18,7 +19,7 @@ const H=3600000;
 // Healthy group throughput is unchanged and ESPN-supported fixtures never
 // inherit a Naver-only outage cap.
 export function isNaverOnlyOutage(r){
- if(espnLeague(r)||isJleagueJ2(r)||hasAuditedJleagueCupFixture(r)||hasAuditedWkblFixture(r)||officialKLeagueId(r)||isKboFixture(r)||isOfficialKblFixture(r)||isOfficialKovoFixture(r)||hasAuditedOfficialEaslFixture(r)||!["축구","농구","야구"].includes(r.sport))return false;
+ if(espnLeague(r)||isJleagueJ2(r)||(hasAuditedJleagueCupFixture(r)||isAuditedEmperorQuarter(r))||hasAuditedWkblFixture(r)||officialKLeagueId(r)||isKboFixture(r)||isOfficialKblFixture(r)||isOfficialKovoFixture(r)||hasAuditedOfficialEaslFixture(r)||!["축구","농구","야구"].includes(r.sport))return false;
  const reason=String(r.checkReason??"");
  const errors=Array.isArray(r.resultErrors)?r.resultErrors.at(-1)?.reasons??[]:[];
  return /NAVER_CIRCUIT_OPEN|NAVER_(?:FAST|DIRECT|SCHEDULE).*?(?:NETWORK|HTTP_50[24]|TIMEOUT)|NAVER_PROVIDER_NETWORK/.test(
@@ -58,9 +59,9 @@ export function selectFinalAuditRows(state,now=Date.now(),limit=24,{naverEnabled
  // official-source/Naver slot or accept a generic post-extra-time score.
  const pool=dueResults(state,now,Number.MAX_SAFE_INTEGER)
   .filter(r=>!isJleagueCupExtraTimeUnsettleable(r));
- const supported=interleaveRecentAndBacklog(pool.filter(row=>Boolean(espnLeague(row))||isJleagueJ2(row)||hasAuditedJleagueCupFixture(row)||hasAuditedWkblFixture(row)||Boolean(officialKLeagueId(row))||isKboFixture(row)||isOfficialKblFixture(row)||isOfficialKovoFixture(row)||hasAuditedOfficialEaslFixture(row)),now);
+ const supported=interleaveRecentAndBacklog(pool.filter(row=>Boolean(espnLeague(row))||isJleagueJ2(row)||(hasAuditedJleagueCupFixture(row)||isAuditedEmperorQuarter(row))||hasAuditedWkblFixture(row)||Boolean(officialKLeagueId(row))||isKboFixture(row)||isOfficialKblFixture(row)||isOfficialKovoFixture(row)||hasAuditedOfficialEaslFixture(row)),now);
  const others=interleaveRecentAndBacklog(
-  limitFailingNaverGroups(pool.filter(row=>!espnLeague(row)&&!isJleagueJ2(row)&&!hasAuditedJleagueCupFixture(row)&&!hasAuditedWkblFixture(row)&&!officialKLeagueId(row)&&!isKboFixture(row)&&!isOfficialKblFixture(row)&&!isOfficialKovoFixture(row)&&!hasAuditedOfficialEaslFixture(row))),now);
+  limitFailingNaverGroups(pool.filter(row=>!espnLeague(row)&&!isJleagueJ2(row)&&!hasAuditedJleagueCupFixture(row)&&!isAuditedEmperorQuarter(row)&&!hasAuditedWkblFixture(row)&&!officialKLeagueId(row)&&!isKboFixture(row)&&!isOfficialKblFixture(row)&&!isOfficialKovoFixture(row)&&!hasAuditedOfficialEaslFixture(row))),now);
  // Preserve provider-independent ESPN quota and healthy Naver-only access.
  const espnQuota=Math.floor(limit*2/3);
  const otherQuota=limit-espnQuota;
@@ -71,11 +72,11 @@ export function selectFinalAuditRows(state,now=Date.now(),limit=24,{naverEnabled
  const kbl=supported.filter(isOfficialKblFixture);
  const kovo=supported.filter(isOfficialKovoFixture);
  const easl=supported.filter(hasAuditedOfficialEaslFixture);
- const cup=supported.filter(hasAuditedJleagueCupFixture);
+ const cup=supported.filter(r=>hasAuditedJleagueCupFixture(r)||isAuditedEmperorQuarter(r));
  const wkbl=supported.filter(hasAuditedWkblFixture);
  const remainder=supported.filter(r=>!isOfficialKblFixture(r)&&
   !isOfficialKovoFixture(r)&&!hasAuditedOfficialEaslFixture(r)&&
-  !hasAuditedJleagueCupFixture(r)&&!hasAuditedWkblFixture(r));
+  !hasAuditedJleagueCupFixture(r)&&!isAuditedEmperorQuarter(r)&&!hasAuditedWkblFixture(r));
  // Two source-audited WKBL dual-source slots and two Levain Cup slots
  // sit outside Naver's outage circuit. All quotas remain bounded;
  // ESPN gets leftover independent supported capacity, no NBA.
