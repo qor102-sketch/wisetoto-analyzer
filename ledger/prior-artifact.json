@@ -1,0 +1,3179 @@
+Warning: truncated output (original token count: 61163)
+Total output lines: 6270
+
+{
+  "version": "goal-live-capture-v1",
+  "payload": {
+    "captures": [
+      {
+        "lock": {
+          "id": "live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+          "data": {
+            "reason": "READY",
+            "variants": {
+              "baseline": [
+                1.73,
+                2.03
+              ],
+              "noSecondShrink": [
+                1.7596058033413526,
+                2.1771585961008846
+              ],
+              "league": [
+                1.6755568829790408,
+                1.9646865982686346
+              ]
+            },
+            "formCounts": [
+              5,
+              5
+            ],
+            "venueCounts": [
+              2,
+              2
+            ],
+            "trainingIds": [
+              "live:betman:뉴캐슬유나이티드|맨체스터시티|1798315200000|축구:1798315200000",
+              "live:betman:헐시티|리버풀|1798306200000|축구:1798306200000",
+              "live:betman:토트넘홋스퍼|afc본머스|1798297200000|축구:1798297200000",
+              "live:betman:입스위치타운|브렌트퍼드|1798297200000|축구:1798297200000",
+              "live:betman:풀럼|브라이턴호브앨비언|1798297200000|축구:1798297200000",
+              "live:betman:에버턴|선덜랜드|1798297200000|축구:1798297200000",
+              "live:betman:애스턴빌라|리즈유나이티드|1798288200000|축구:1798288200000",
+              "live:betman:첼시|애스턴빌라|1797883200000|축구:1797883200000",
+              "live:betman:아스널|맨체스터유나이티드|1797784200000|축구:1797784200000",
+              "live:betman:선덜랜드|크리스털팰리스|1797775200000|축구:1797775200000",
+              "live:betman:노팅엄포리스트|에버턴|1797775200000|축구:1797775200000",
+              "live:betman:브라이턴호브앨비언|입스위치타운|1797775200000|축구:1797775200000",
+              "live:betman:리버풀|토트넘홋스퍼|1797701400000|축구:1797701400000",
+              "live:betman:맨체스터시티|헐시티|1797692400000|축구:1797692400000",
+              "live:betman:리즈유나이티드|풀럼|1797692400000|축구:1797692400000",
+              "live:betman:afc본머스|코번트리시티|1797692400000|축구:1797692400000",
+              "live:betman:브렌트퍼드|뉴캐슬유나이티드|1797683400000|축구:1797683400000",
+              "live:betman:입스위치타운|노팅엄포리스트|1792782000000|축구:1792782000000"
+            ],
+            "source": {
+              "provider": "ESPN",
+              "league": "eng.1",
+              "id": "401878736",
+              "observedAt": 1798373907022,
+              "homeId": "388",
+              "awayId": "363",
+              "home": [
+                {
+                  "id": "401878740",
+                  "t": 1797692400000,
+                  "venue": "away",
+                  "scored": 1,
+                  "conceded": 1,
+                  "opponent": "349",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+                },
+                {
+                  "id": "401879208",
+                  "t": 1797179400000,
+                  "venue": "home",
+                  "scored": 0,
+                  "conceded": 6,
+                  "opponent": "362",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+                },
+                {
+                  "id": "401879210",
+                  "t": 1796488500000,
+                  "venue": "away",
+                  "scored": 1,
+                  "conceded": 3,
+                  "opponent": "360",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "id": "401879221",
+                  "t": 1796155200000,
+                  "venue": "home",
+                  "scored": 2,
+                  "conceded": 0,
+                  "opponent": "373",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201"
+                },
+                {
+                  "id": "401879227",
+                  "t": 1795878000000,
+                  "venue": "away",
+                  "scored": 0,
+                  "conceded": 3,
+                  "opponent": "357",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261128"
+                }
+              ],
+              "away": [
+                {
+                  "id": "401879202",
+                  "t": 1797883200000,
+                  "venue": "home",
+                  "scored": 0,
+                  "conceded": 2,
+                  "opponent": "362",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261221"
+                },
+                {
+                  "id": "401878742",
+                  "t": 1797096600000,
+                  "venue": "away",
+                  "scored": 3,
+                  "conceded": 3,
+                  "opponent": "382",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212"
+                },
+                {
+                  "id": "401879213",
+                  "t": 1796473800000,
+                  "venue": "home",
+                  "scored": 3,
+                  "conceded": 0,
+                  "opponent": "364",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "id": "401879222",
+                  "t": 1796239800000,
+                  "venue": "home",
+                  "scored": 2,
+                  "conceded": 1,
+                  "opponent": "384",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "id": "401879225",
+                  "t": 1795809600000,
+                  "venue": "away",
+                  "scored": 2,
+                  "conceded": 3,
+                  "opponent": "393",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261127"
+                }
+              ]
+            },
+            "held": {
+              "opponent": "NO_PREOBSERVED_PROVIDER_RATING_SERIES",
+              "venue": "VENUE_SAMPLE_LT3"
+            },
+            "modelVersion": "goal-input-shadow-v1",
+            "recordId": "live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+            "capturedAt": 1798373924412,
+            "startMs": 1798380000000,
+            "lockedAt": 1798373924882,
+            "markets": [
+              {
+                "key": "seq:386",
+                "market": "승무패",
+                "officialPick": "패",
+                "officialProbability": 49.3,
+                "probabilities": {
+                  "baseline": {
+                    "무": 0.21196351578312556,
+                    "패": 0.4533800379049475,
+                    "승": 0.334656446311927
+                  },
+                  "noSecondShrink": {
+                    "무": 0.20485966232132216,
+                    "패": 0.4782463830864801,
+                    "승": 0.3168939545921979
+                  },
+                  "league": {
+                    "무": 0.21588575309601987,
+                    "패": 0.45013434969062094,
+                    "승": 0.3339798972133592
+                  }
+                },
+                "calibrated": {
+                  "baseline": {
+                    "무": 0.21574702698201903,
+                    "패": 0.4933966567709903,
+                    "승": 0.2908563162469907
+                  },
+                  "noSecondShrink": {
+                    "무": 0.21112952223184683,
+                    "패": 0.5095597811389865,
+                    "승": 0.2793106966291668
+                  },
+                  "league": {
+                    "무": 0.21829648123540035,
+                    "패": 0.491286959431678,
+                    "승": 0.29041655933292165
+                  }
+                },
+                "choices": {
+                  "baseline": "패",
+                  "noSecondShrink": "패",
+                  "league": "패"
+                },
+                "calibratedChoices": {
+                  "baseline": "패",
+                  "noSecondShrink": "패",
+                  "league": "패"
+                },
+                "calibrationAvailable": true
+              },
+              {
+                "key": "seq:387",
+                "market": "H +1",
+                "officialPick": "승",
+                "officialProbability": 49.4,
+                "probabilities": {
+                  "baseline": {
+                    "승": 0.5466199620950529,
+                    "무": 0.19587398485593036,
+                    "패": 0.2575060530490167
+                  },
+                  "noSecondShrink": {
+                    "승": 0.5217536169135202,
+                    "무": 0.19600654125645228,
+                    "패": 0.2822398418300275
+                  },
+                  "league": {
+                    "승": 0.549865650309379,
+                    "무": 0.1981341523371897,
+                    "패": 0.25200019735343127
+                  }
+                },
+                "calibrated": {
+                  "baseline": {
+                    "승": 0.49406600209490625,
+                    "무": 0.21533349568422058,
+                    "패": 0.2906005022208731
+                  },
+                  "noSecondShrink": {
+                    "승": 0.47790287772691,
+                    "무": 0.21541965734455984,
+                    "패": 0.3066774649285301
+                  },
+                  "league": {
+                    "승": 0.4961756994342182,
+                    "무": 0.21680260454703917,
+                    "패": 0.28702169601874256
+                  }
+                },
+                "choices": {
+                  "baseline": "승",
+                  "noSecondShrink": "승",
+                  "league": "승"
+                },
+                "calibratedChoices": {
+                  "baseline": "승",
+                  "noSecondShrink": "승",
+                  "league": "승"
+                },
+                "calibrationAvailable": true
+              },
+              {
+                "key": "seq:388",
+                "market": "H +2",
+                "officialPick": "승",
+                "officialProbability": 69.8,
+                "probabilities": {
+                  "baseline": {
+                    "승": 0.7424939469509834,
+                    "무": 0.1354982382565399,
+                    "패": 0.12200781479247676
+                  },
+                  "noSecondShrink": {
+                    "승": 0.7177601581699723,
+                    "무": 0.142080364298639,
+                    "패": 0.14015947753138874
+                  },
+                  "league": {
+                    "승": 0.7479998026465687,
+                    "무": 0.1348887022718398,
+                    "패": 0.11711149508159152
+                  }
+                },
+                "calibrated": {
+                  "baseline": {
+                    "승": 0.6979851014439944,
+                    "무": 0.15575969472916254,
+                    "패": 0.14625520382684312
+                  },
+                  "noSecondShrink": {
+                    "승": 0.6819081387363372,
+                    "무": 0.16003807665652697,
+                    "패": 0.15805378460713593
+                  },
+                  "league": {
+                    "승": 0.7015639076461249,
+                    "무": 0.15536349633910748,
+                    "패": 0.14307259601476774
+                  }
+                },
+                "choices": {
+                  "baseline": "승",
+                  "noSecondShrink": "승",
+                  "league": "승"
+                },
+                "calibratedChoices": {
+                  "baseline": "승",
+                  "noSecondShrink": "승",
+                  "league": "승"
+                },
+                "calibrationAvailable": true
+              },
+              {
+                "key": "seq:389",
+                "market": "U/O 3.5",
+                "officialPick": "오버",
+                "officialProbability": 46.9,
+                "probabilities": {
+                  "baseline": {
+                    "언더": 0.481702465112378,
+                    "오버": 0.518297534887622
+                  },
+                  "noSecondShrink": {
+                    "언더": 0.44592085303116663,
+                    "오버": 0.5540791469688334
+                  },
+                  "league": {
+                    "언더": 0.5066947473117933,
+                    "오버": 0.49330525268820674
+                  }
+                },
+                "calibrated": {
+                  "baseline": {
+                    "언더": 0.5308709953952221,
+                    "오버": 0.4691290046047779
+                  },
+                  "noSecondShrink": {
+                    "언더": 0.5072551314216226,
+                    "오버": 0.49274486857837746
+                  },
+                  "league": {
+                    "언더": 0.5473659016468362,
+                    "오버": 0.4526340983531638
+                  }
+                },
+                "choices": {
+                  "baseline": "오버",
+                  "noSecondShrink": "오버",
+                  "league": "언더"
+                },
+                "calibratedChoices": {
+                  "baseline": "언더",
+                  "noSecondShrink": "언더",
+                  "league": "언더"
+                },
+                "calibrationAvailable": true
+              },
+              {
+                "key": "seq:390",
+                "market": "SUM",
+                "officialPick": "짝",
+                "officialProbability": 50,
+                "probabilities": {
+                  "baseline": {
+                    "짝": 0.500271066282923,
+                    "홀": 0.49972893371707705
+                  },
+                  "noSecondShrink": {
+                    "짝": 0.5001903443077999,
+                    "홀": 0.49980965569220015
+                  },
+                  "league": {
+                    "짝": 0.5003444250189361,
+                    "홀": 0.49965557498106394
+                  }
+                },
+                "calibrated": {
+                  "baseline": {
+                    "짝": 0.5001653504325829,
+                    "홀": 0.499834649567417
+                  },
+                  "noSecondShrink": {
+                    "짝": 0.5001161100277579,
+                    "홀": 0.4998838899722421
+                  },
+                  "league": {
+                    "짝": 0.500210099261551,
+                    "홀": 0.49978990073844903
+                  }
+                },
+                "choices": {
+                  "baseline": "짝",
+                  "noSecondShrink": "짝",
+                  "league": "짝"
+                },
+                "calibratedChoices": {
+                  "baseline": "짝",
+                  "noSecondShrink": "짝",
+                  "league": "짝"
+                },
+                "calibrationAvailable": true
+              }
+            ]
+          },
+          "digest": "1feca27b7db5aab74ce369c8ba0c72f8c534e7447ae2cd1c6691b180c5b9c9b4"
+        },
+        "record": {
+          "id": "live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+          "fixtureId": null,
+          "fixtureKey": "코번트리:첼시",
+          "betmanIdentity": "코번트리시티|첼시|1798380000000|축구",
+          "home": "코번트리 시티",
+          "away": "첼시",
+          "league": "잉글랜드 프리미어리그",
+          "sport": "축구",
+          "startMs": 1798380000000,
+          "capturedAt": 1798373924412,
+          "readyCapturedAt": 1798373924522,
+          "gateVersion": "FALLBACK_GATE_V2",
+          "recommendationEngineVersion": "V13.12.02_MODEL_FIRST_TOP1",
+          "decision": "PASS",
+          "picks": [],
+          "marketResults": [
+            {
+              "key": "seq:386",
+              "market": "승무패",
+              "pick": "패",
+              "probability": 49.3,
+              "odds": 1.55,
+              "marketProbability": 56.8,
+              "edge": -7.5,
+              "expectedValue": -23.6,
+              "grade": "PASS",
+              "confidenceGrade": "B+",
+              "recommendationScore": 36.9,
+              "modelSnapshot": {
+                "key": "seq:386",
+                "market": "승무패",
+                "pick": "패",
+                "rawProbability": 45.3,
+                "probability": 49.3,
+                "odds": 1.55,
+                "marketProbability": 56.8,
+                "edge": -7.5,
+                "top1MarketPriorApplied": false,
+                "breakEvenProbability": 64.5,
+                "expectedValue": -23.6,
+                "valueGrade": "PASS",
+                "valueGradeScore": 42.7,
+                "valueGradeReason": "EV 음수",
+                "calibrationWeight": 0.65,
+                "signalConflictScore": 0,
+                "signalConflictLabel": "충돌 없음",
+                "decisionRiskScore": 3,
+                "decisionRiskReason": "장소표본 적음 2/2",
+                "confidenceScore": 77.8,
+                "confidenceGrade": "B+",
+                "recommendationScore": 36.9,
+                "precisionScore": 45.3,
+                "precisionConsensusFloor": 45.3,
+                "precisionConsensusMean": 47.3,
+                "precisionConsensusSpread": 4,
+                "precisionConsensusCount": 2,
+                "soccerLeagueGroup": "EPL",
+                "soccerDataQuality": 74.5,
+                "soccerRecentQuality": 1,
+                "soccerVenueQuality": 0.4,
+                "soccerScoringQuality": 1,
+                "soccerLineupQuality": 0.45,
+                "soccerMarketQuality": 0.879,
+                "soccerModelQuality": 0.77,
+                "soccerH2hQuality": 0,
+                "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+                "soccerPriorFallback": false,
+                "detail": "전체 예상득점 · 기준 0 · EPL"
+              },
+              "marketSnapshot": {
+                "type": "moneyline",
+                "betName": "축구 승무패",
+                "displayName": "축구 승무패",
+                "betTypeName": "승무패",
+                "line": null,
+                "handicap": null,
+                "baseValue": null,
+                "value": null,
+                "matchSeq": 386,
+                "gameNo": null
+              },
+              "resultStatus": "PENDING",
+              "actualLabel": null,
+              "resultNote": null
+            },
+            {
+              "key": "seq:387",
+              "market": "H +1",
+              "pick": "승",
+              "probability": 49.4,
+              "odds": 2.22,
+              "marketProbability": 39.6,
+              "edge": 9.8,
+              "expectedValue": 9.7,
+              "grade": "WATCH",
+              "confidenceGrade": "B+",
+              "recommendationScore": 64.6,
+              "modelSnapshot": {
+                "key": "seq:387",
+                "market": "H +1",
+                "pick": "승",
+                "rawProbability": 54.7,
+                "probability": 49.4,
+                "odds": 2.22,
+                "marketProbability": 39.6,
+                "edge": 9.8,
+                "top1MarketPriorApplied": false,
+                "breakEvenProbability": 45,
+                "expectedValue": 9.7,
+                "valueGrade": "WATCH",
+                "valueGradeScore": 77.9,
+                "valueGradeReason": "FOOTBALL GAME TOP1: 경기 TOP1 미선정 · EV·엣지·신뢰도 우수 · 신호 충돌 낮음",
+                "calibrationWeight": 0.65,
+                "signalConflictScore": 0,
+                "signalConflictLabel": "충돌 없음",
+                "decisionRiskScore": 3,
+                "decisionRiskReason": "장소표본 적음 2/2",
+                "confidenceScore": 77.8,
+                "confidenceGrade": "B+",
+                "recommendationScore": 64.6,
+                "precisionScore": 49.3,
+                "precisionConsensusFloor": 49.4,
+                "precisionConsensusMean": 52,
+                "precisionConsensusSpread": 5.3,
+                "precisionConsensusCount": 2,
+                "soccerLeagueGroup": "EPL",
+                "soccerDataQuality": 74.5,
+                "soccerRecentQuality": 1,
+                "soccerVenueQuality": 0.4,
+                "soccerScoringQuality": 1,
+                "soccerLineupQuality": 0.45,
+                "soccerMarketQuality": 0.879,
+                "soccerModelQuality": 0.77,
+                "soccerH2hQuality": 0,
+                "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+                "soccerPriorFallback": false,
+                "detail": "전체 예상득점 · 홈팀 기준 +1 · EPL",
+                "stageGradeLabel": "FOOTBALL WATCH"
+              },
+              "marketSnapshot": {
+                "type": "handicap",
+                "betName": "축구 핸디캡",
+                "displayName": "축구 핸디캡",
+                "betTypeName": "일반 정수핸디캡",
+                "line": 1,
+                "handicap": null,
+                "baseValue": null,
+                "value": null,
+                "matchSeq": 387,
+                "gameNo": null
+              },
+              "resultStatus": "PENDING",
+              "actualLabel": null,
+              "resultNote": null
+            },
+            {
+              "key": "seq:388",
+              "market": "H +2",
+              "pick": "승",
+              "probability": 69.8,
+              "odds": 1.43,
+              "marketProbability": 61.5,
+              "edge": 8.3,
+              "expectedValue": -0.2,
+              "grade": "WATCH",
+              "confidenceGrade": "B+",
+              "recommendationScore": 75.1,
+              "modelSnapshot": {
+                "key": "seq:388",
+                "market": "H +2",
+                "pick": "승",
+                "rawProbability": 74.2,
+                "probability": 69.8,
+                "odds": 1.43,
+                "marketProbability": 61.5,
+                "edge": 8.3,
+                "top1MarketPriorApplied": false,
+                "breakEvenProbability": 69.9,
+                "expectedValue": -0.2,
+                "valueGrade": "WATCH",
+                "valueGradeScore": 75.1,
+                "valueGradeReason": "FOOTBALL GAME TOP1 · 관망 · EV 비양수/미확인 추천 차단 · TOP1점수 75.1 · EPL · 순수모델 74.2% · 최종 69.8% · 시장 61.5% · 품질 74.5",
+                "calibrationWeight": 0.65,
+                "signalConflictScore": 0,
+                "signalConflictLabel": "충돌 없음",
+                "decisionRiskScore": 3,
+                "decisionRiskReason": "장소표본 적음 2/2",
+                "confidenceScore": 77.8,
+                "confidenceGrade": "B+",
+                "recommendationScore": 75.1,
+                "precisionScore": 69.8,
+                "precisionConsensusFloor": 69.8,
+                "precisionConsensusMean": 72,
+                "precisionConsensusSpread": 4.4,
+                "precisionConsensusCount": 2,
+                "soccerLeagueGroup": "EPL",
+                "soccerDataQuality": 74.5,
+                "soccerRecentQuality": 1,
+                "soccerVenueQuality": 0.4,
+                "soccerScoringQuality": 1,
+                "soccerLineupQuality": 0.45,
+                "soccerMarketQuality": 0.879,
+                "soccerModelQuality": 0.77,
+                "soccerH2hQuality": 0,
+                "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+                "soccerPriorFallback": false,
+                "detail": "전체 예상득점 · 홈팀 기준 +2 · EPL · V13.12.02 FOOTBALL GAME TOP1 · 관망 · MODEL-FIRST / MARKET-DEBIASED SCORE",
+                "stageGradeLabel": "FOOTBALL GAME TOP1 관망"
+              },
+              "marketSnapshot": {
+                "type": "handicap",
+                "betName": "축구 핸디캡",
+                "displayName": "축구 핸디캡",
+                "betTypeName": "일반 정수핸디캡",
+                "line": 2,
+                "handicap": null,
+                "baseValue": null,
+                "value": null,
+                "matchSeq": 388,
+                "gameNo": null
+              },
+              "resultStatus": "PENDING",
+              "actualLabel": null,
+              "resultNote": null
+            },
+            {
+              "key": "seq:389",
+              "market": "U/O 3.5",
+              "pick": "오버",
+              "probability": 46.9,
+              "odds": 2.38,
+              "marketProbability": 37.4,
+              "edge": 9.5,
+              "expectedValue": 11.6,
+              "grade": "WATCH",
+              "confidenceGrade": "B+",
+              "recommendationScore": 63.5,
+              "modelSnapshot": {
+                "key": "seq:389",
+                "market": "U/O 3.5",
+                "pick": "오버",
+                "rawProbability": 51.8,
+                "probability": 46.9,
+                "odds": 2.38,
+                "marketProbability": 37.4,
+                "edge": 9.5,
+                "top1MarketPriorApplied": false,
+                "breakEvenProbability": 42,
+                "expectedValue": 11.6,
+                "valueGrade": "WATCH",
+                "valueGradeScore": 77.9,
+                "valueGradeReason": "FOOTBALL GAME TOP1: 경기 TOP1 미선정 · EV·엣지·신뢰도 우수 · 신호 충돌 낮음",
+                "calibrationWeight": 0.66,
+                "signalConflictScore": 0,
+                "signalConflictLabel": "충돌 없음",
+                "decisionRiskScore": 0,
+                "decisionRiskReason": "승패 방향충돌 비적용 마켓",
+                "confidenceScore": 78.8,
+                "confidenceGrade": "B+",
+                "recommendationScore": 63.5,
+                "precisionScore": 46.9,
+                "precisionConsensusFloor": 46.9,
+                "precisionConsensusMean": 49.4,
+                "precisionConsensusSpread": 4.9,
+                "precisionConsensusCount": 2,
+                "soccerLeagueGroup": "EPL",
+                "soccerDataQuality": 74.5,
+                "soccerRecentQuality": 1,
+                "soccerVenueQuality": 0.4,
+                "soccerScoringQuality": 1,
+                "soccerLineupQuality": 0.45,
+                "soccerMarketQuality": 0.879,
+                "soccerModelQuality": 0.77,
+                "soccerH2hQuality": 0,
+                "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+                "soccerPriorFallback": false,
+                "detail": "전체 예상득점 · 기준 3.5 · EPL",
+                "stageGradeLabel": "FOOTBALL WATCH"
+              },
+              "marketSnapshot": {
+                "type": "total",
+                "betName": "축구 언더오버",
+                "displayName": "축구 언더오버",
+                "betTypeName": "일반 언더오버",
+                "line": 3.5,
+                "handicap": null,
+                "baseValue": null,
+                "value": null,
+                "matchSeq": 389,
+                "gameNo": null
+              },
+              "resultStatus": "PENDING",
+              "actualLabel": null,
+              "resultNote": null
+            },
+            {
+              "key": "seq:390",
+              "market": "SUM",
+              "pick": "짝",
+              "probability": 50,
+              "odds": 1.8,
+              "marketProbability": 50,
+              "edge": 0,
+              "expectedValue": -10,
+              "grade": "PASS",
+              "confidenceGrade": "B",
+              "recommendationScore": 53.8,
+              "modelSnapshot": {
+                "key": "seq:390",
+                "market": "SUM",
+                "pick": "짝",
+                "rawProbability": 50,
+                "probability": 50,
+                "odds": 1.8,
+                "marketProbability": 50,
+                "edge": 0,
+                "top1MarketPriorApplied": false,
+                "breakEvenProbability": 55.6,
+                "expectedValue": -10,
+                "valueGrade": "PASS",
+                "valueGradeScore": 52.7,
+                "valueGradeReason": "EV 음수",
+                "calibrationWeight": 0.61,
+                "signalConflictScore": 0,
+                "signalConflictLabel": "충돌 없음",
+                "decisionRiskScore": 0,
+                "decisionRiskReason": "승패 방향충돌 비적용 마켓",
+                "confidenceScore": 69.1,
+                "confidenceGrade": "B",
+                "recommendationScore": 53.8,
+                "precisionScore": 50,
+                "precisionConsensusFloor": 50,
+                "precisionConsensusMean": 50,
+                "precisionConsensusSpread": 0,
+                "precisionConsensusCount": 2,
+                "soccerLeagueGroup": "EPL",
+                "soccerDataQuality": 74.5,
+                "soccerRecentQuality": 1,
+                "soccerVenueQuality": 0.4,
+                "soccerScoringQuality": 1,
+                "soccerLineupQuality": 0.45,
+                "soccerMarketQuality": 0.879,
+                "soccerModelQuality": 0.77,
+                "soccerH2hQuality": 0,
+                "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+                "soccerPriorFallback": false,
+                "detail": "전체 예상득점 · 기준 0 · EPL"
+              },
+              "marketSnapshot": {
+                "type": "other",
+                "betName": "축구 SUM",
+                "displayName": "축구 SUM",
+                "betTypeName": "일반 홀짝",
+                "line": null,
+                "handicap": null,
+                "baseValue": null,
+                "value": null,
+                "matchSeq": 390,
+                "gameNo": null
+              },
+              "resultStatus": "PENDING",
+              "actualLabel": null,
+              "resultNote": null
+            }
+          ],
+          "venueShadow": null,
+          "venueShadowResult": null,
+          "baseballReadyHold": null,
+          "baseballChallenger": null,
+          "footballLineup": null,
+          "footballPre": {
+            "stage": "PRE",
+            "capturedAt": 1798373924411,
+            "expectedHome": 1.73,
+            "expectedAway": 2.03,
+            "homeRecentSample": 5,
+            "awayRecentSample": 5,
+            "homeVenueSample": 2,
+            "awayVenueSample": 2,
+            "independentFormEvidence": {
+              "home": {
+                "source": "official-espn-form-v1",
+                "observedAt": 1798373907022,
+                "providerGameId": "401878736",
+                "eventIds": [
+                  "401878740",
+                  "401879208",
+                  "401879210",
+                  "401879221",
+                  "401879227"
+                ]
+              },
+              "away": {
+                "source": "official-espn-form-v1",
+                "observedAt": 1798373907022,
+                "providerGameId": "401878736",
+                "eventIds": [
+                  "401879202",
+                  "401878742",
+                  "401879213",
+                  "401879222",
+                  "401879225"
+                ]
+              }
+            }
+          },
+          "courtPre": null,
+          "footballPreResult": null,
+          "verificationStatus": "PENDING",
+          "verifiedAt": null,
+          "result": null
+        },
+        "offer": {
+          "key": "코번트리시티|첼시|1798380000000|soccer",
+          "gameKey": "코번트리:첼시",
+          "gameDate": "2026-12-27T14:00:00.000Z",
+          "gameDateMs": 1798380000000,
+          "gameDateStr": null,
+          "sport": "soccer",
+          "sportName": "축구",
+          "leagueCode": "52",
+          "league": "잉글랜드 프리미어리그",
+          "homeId": "998669",
+          "home": "코번트리 시티",
+          "awayId": "4034",
+          "away": "첼시",
+          "stadium": "코번트리빌딩소사이어티아레나",
+          "markets": [
+            {
+              "matchSeq": 386,
+              "type": "moneyline",
+              "betId": "1",
+              "betName": "축구 승무패",
+              "betTypeId": "1",
+              "betTypeName": "승무패",
+              "marketCode": 0,
+              "displayName": "축구 승무패",
+              "line": null,
+              "homeBased": false,
+              "rawHandiCode": 0,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "승",
+                  "odds": 4.2,
+                  "line": 0
+                },
+                {
+                  "side": "draw",
+                  "label": "무",
+                  "odds": 3.95,
+                  "line": 0
+                },
+                {
+                  "side": "lose",
+                  "label": "패",
+                  "odds": 1.55,
+                  "line": 0
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            },
+            {
+              "matchSeq": 387,
+              "type": "handicap",
+              "betId": "5",
+              "betName": "축구 핸디캡",
+              "betTypeId": "4",
+              "betTypeName": "일반 정수핸디캡",
+              "marketCode": 2,
+              "displayName": "축구 핸디캡",
+              "line": 1,
+              "homeBased": true,
+              "rawHandiCode": 2,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "승",
+                  "odds": 2.22,
+                  "line": 1
+                },
+                {
+                  "side": "draw",
+                  "label": "무",
+                  "odds": 3.5,
+                  "line": -1
+                },
+                {
+                  "side": "lose",
+                  "label": "패",
+                  "odds": 2.5,
+                  "line": -1
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            },
+            {
+              "matchSeq": 388,
+              "type": "handicap",
+              "betId": "5",
+              "betName": "축구 핸디캡",
+              "betTypeId": "4",
+              "betTypeName": "일반 정수핸디캡",
+              "marketCode": 2,
+              "displayName": "축구 핸디캡",
+              "line": 2,
+              "homeBased": true,
+              "rawHandiCode": 2,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "승",
+                  "odds": 1.43,
+                  "line": 2
+                },
+                {
+                  "side": "draw",
+                  "label": "무",
+                  "odds": 4.55,
+                  "line": -2
+                },
+                {
+                  "side": "lose",
+                  "label": "패",
+                  "odds": 4.6,
+                  "line": -2
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            },
+            {
+              "matchSeq": 389,
+              "type": "total",
+              "betId": "78",
+              "betName": "축구 언더오버",
+              "betTypeId": "7",
+              "betTypeName": "일반 언더오버",
+              "marketCode": 9,
+              "displayName": "축구 언더오버",
+              "line": 3.5,
+              "homeBased": false,
+              "rawHandiCode": 9,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "언더",
+                  "odds": 1.42,
+                  "line": 3.5
+                },
+                {
+                  "side": "lose",
+                  "label": "오버",
+                  "odds": 2.38,
+                  "line": 3.5
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            },
+            {
+              "matchSeq": 390,
+              "type": "other",
+              "betId": "17",
+              "betName": "축구 SUM",
+              "betTypeId": "9",
+              "betTypeName": "일반 홀짝",
+              "marketCode": 27,
+              "displayName": "축구 SUM",
+              "line": null,
+              "homeBased": false,
+              "rawHandiCode": 27,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "홀",
+                  "odds": 1.8,
+                  "line": 0
+                },
+                {
+                  "side": "lose",
+                  "label": "짝",
+                  "odds": 1.8,
+                  "line": 0
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            }
+          ],
+          "moneyline": [
+            {
+              "matchSeq": 386,
+              "type": "moneyline",
+              "betId": "1",
+              "betName": "축구 승무패",
+              "betTypeId": "1",
+              "betTypeName": "승무패",
+              "marketCode": 0,
+              "displayName": "축구 승무패",
+              "line": null,
+              "homeBased": false,
+              "rawHandiCode": 0,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "승",
+                  "odds": 4.2,
+                  "line": 0
+                },
+                {
+                  "side": "draw",
+                  "label": "무",
+                  "odds": 3.95,
+                  "line": 0
+                },
+                {
+                  "side": "lose",
+                  "label": "패",
+                  "odds": 1.55,
+                  "line": 0
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            }
+          ],
+          "handicaps": [
+            {
+              "matchSeq": 387,
+              "type": "handicap",
+              "betId": "5",
+              "betName": "축구 핸디캡",
+              "betTypeId": "4",
+              "betTypeName": "일반 정수핸디캡",
+              "marketCode": 2,
+              "displayName": "축구 핸디캡",
+              "line": 1,
+              "homeBased": true,
+              "rawHandiCode": 2,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "승",
+                  "odds": 2.22,
+                  "line": 1
+                },
+                {
+                  "side": "draw",
+                  "label": "무",
+                  "odds": 3.5,
+                  "line": -1
+                },
+                {
+                  "side": "lose",
+                  "label": "패",
+                  "odds": 2.5,
+                  "line": -1
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            },
+            {
+              "matchSeq": 388,
+              "type": "handicap",
+              "betId": "5",
+              "betName": "축구 핸디캡",
+              "betTypeId": "4",
+              "betTypeName": "일반 정수핸디캡",
+              "marketCode": 2,
+              "displayName": "축구 핸디캡",
+              "line": 2,
+              "homeBased": true,
+              "rawHandiCode": 2,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "승",
+                  "odds": 1.43,
+                  "line": 2
+                },
+                {
+                  "side": "draw",
+                  "label": "무",
+                  "odds": 4.55,
+                  "line": -2
+                },
+                {
+                  "side": "lose",
+                  "label": "패",
+                  "odds": 4.6,
+                  "line": -2
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            }
+          ],
+          "totals": [
+            {
+              "matchSeq": 389,
+              "type": "total",
+              "betId": "78",
+              "betName": "축구 언더오버",
+              "betTypeId": "7",
+              "betTypeName": "일반 언더오버",
+              "marketCode": 9,
+              "displayName": "축구 언더오버",
+              "line": 3.5,
+              "homeBased": false,
+              "rawHandiCode": 9,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "언더",
+                  "odds": 1.42,
+                  "line": 3.5
+                },
+                {
+                  "side": "lose",
+                  "label": "오버",
+                  "odds": 2.38,
+                  "line": 3.5
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            }
+          ],
+          "otherMarkets": [
+            {
+              "matchSeq": 390,
+              "type": "other",
+              "betId": "17",
+              "betName": "축구 SUM",
+              "betTypeId": "9",
+              "betTypeName": "일반 홀짝",
+              "marketCode": 27,
+              "displayName": "축구 SUM",
+              "line": null,
+              "homeBased": false,
+              "rawHandiCode": 27,
+              "selections": [
+                {
+                  "side": "win",
+                  "label": "홀",
+                  "odds": 1.8,
+                  "line": 0
+                },
+                {
+                  "side": "lose",
+                  "label": "짝",
+                  "odds": 1.8,
+                  "line": 0
+                }
+              ],
+              "status": {
+                "live": "N",
+                "matchState": null,
+                "protoStatus": "2",
+                "gameReject": "0",
+                "buyReject": "0",
+                "single": "1"
+              }
+            }
+          ]
+        },
+        "quoteObservedAt": 1798373903972,
+        "modelCommit": "125db863a2c22f7b667e0e879d8afa0d8e894e0c",
+        "runId": "52107257480",
+        "runAttempt": "1"
+      }
+    ],
+    "runs": [
+      {
+        "runId": "52107257480",
+        "attempt": "1",
+        "modelCommit": "125db863a2c22f7b667e0e879d8afa0d8e894e0c",
+        "observedAt": 1798373903972,
+        "eligible": 1,
+        "alreadySealed": 0,
+        "selected": 1,
+        "baselineSaved": 1,
+        "form": {
+          "version": "official-espn-form-v1",
+          "requested": 1,
+          "eligible": 1,
+          "ready": 1,
+          "tenReady": 0,
+          "researchTen": true,
+          "diagnosticOnly": false,
+          "results": [
+            {
+              "key": "축구|1798380000000|코번트리시티|첼시",
+              "home": "코번트리 시티",
+              "away": "첼시",
+              "league": "잉글랜드 프리미어리그",
+              "homeCount": 5,
+              "awayCount": 5,
+              "reason": "FORM_READY",
+              "historyDaysAttempted": 24,
+              "extraHistoryDaysAttempted": 0,
+              "expansionStatus": "NOT_REQUIRED"
+            }
+          ]
+        },
+        "added": 1,
+        "reason": "ANALYSIS_STARTED"
+      },
+      {
+        "runId": "52107615323",
+        "attempt": "1",
+        "modelCommit": "4fd7b47de2321d11a6cc8888df78351cdf3fcf7e",
+        "observedAt": 1798374075533,
+        "eligible": 1,
+        "alreadySealed": 1,
+        "selected": 0,
+        "baselineSaved": 0,
+        "form": null,
+        "followupForm": {
+          "version": "official-espn-form-v1",
+          "requested": 1,
+          "eligible": 1,
+          "ready": 1,
+          "tenReady": 0,
+          "researchTen": true,
+          "diagnosticOnly": false,
+          "results": [
+            {
+              "key": "축구|1798380000000|코번트리시티|첼시",
+              "home": "코번트리 시티",
+              "away": "첼시",
+              "league": "잉글랜드 프리미어리그",
+              "homeCount": 9,
+              "awayCount": 9,
+              "reason": "FORM_READY",
+              "opponentRatingDiagnostic": {
+                "status": "READY_DIAGNOSTIC",
+                "counts": [
+                  9,
+                  9
+                ],
+                "trainingFixtures": 96,
+                "conflicts": 0
+              },
+              "historyDaysAttempted": 60,
+              "extraHistoryDaysAttempted": 36,
+              "expansionStatus": "EXPANDED"
+            }
+          ]
+        },
+        "added": 0,
+        "reason": "NO_ELIGIBLE_FIXTURE",
+        "followupSourceEntries": [
+          {
+            "version": "official-espn-form-v1",
+            "key": "축구|1798380000000|코번트리시티|첼시",
+            "league": "잉글랜드 프리미어리그",
+            "sport": "축구",
+            "home": "코번트리 시티",
+            "away": "첼시",
+            "startMs": 1798380000000,
+            "observedAt": 1798374076942,
+            "providerLeague": "eng.1",
+            "providerGameId": "401878736",
+            "providerHomeId": "388",
+            "providerAwayId": "363",
+            "recentSummary": {
+              "home": {
+                "teamName": "코번트리 시티",
+                "source": "official-espn-form-v1",
+                "fixtures": [
+                  {
+                    "id": "401878740",
+                    "startTime": "2026-12-19T15:00Z",
+                    "home": "AFC Bournemouth",
+                    "away": "코번트리 시티",
+                    "homeScore": 1,
+                    "awayScore": 1,
+                    "teamSide": "away",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "349",
+                    "providerAwayId": "388",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+                  },
+                  {
+                    "id": "401879208",
+                    "startTime": "2026-12-13T16:30Z",
+                    "home": "코번트리 시티",
+                    "away": "Aston Villa",
+                    "homeScore": 0,
+                    "awayScore": 6,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "388",
+                    "providerAwayId": "362",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+                  },
+                  {
+                    "id": "401879210",
+                    "startTime": "2026-12-05T16:35Z",
+                    "home": "Manchester United",
+                    "away": "코번트리 시티",
+                    "homeScore": 3,
+                    "awayScore": 1,
+                    "teamSide": "away",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "360",
+                    "providerAwayId": "388",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                  },
+                  {
+                    "id": "401879221",
+                    "startTime": "2026-12-01T20:00Z",
+                    "home": "코번트리 시티",
+                    "away": "Ipswich Town",
+                    "homeScore": 2,
+                    "awayScore": 0,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "388",
+                    "providerAwayId": "373",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201"
+                  },
+                  {
+                    "id": "401879227",
+                    "startTime": "2026-11-28T15:00Z",
+                    "home": "Leeds United",
+                    "away": "코번트리 시티",
+                    "homeScore": 3,
+                    "awayScore": 0,
+                    "teamSide": "away",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "357",
+                    "providerAwayId": "388",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261128"
+                  },
+                  {
+                    "id": "401879235",
+                    "startTime": "2026-11-21T15:00Z",
+                    "home": "코번트리 시티",
+                    "away": "Crystal Palace",
+                    "homeScore": 3,
+                    "awayScore": 2,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "388",
+                    "providerAwayId": "384",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261121"
+                  },
+                  {
+                    "id": "401879242",
+                    "startTime": "2026-11-06T20:00Z",
+                    "home": "Everton",
+                    "away": "코번트리 시티",
+                    "homeScore": 3,
+                    "awayScore": 1,
+                    "teamSide": "away",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "368",
+                    "providerAwayId": "388",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261106"
+                  },
+                  {
+                    "id": "401879247",
+                    "startTime": "2026-10-31T15:00Z",
+                    "home": "코번트리 시티",
+                    "away": "Sunderland",
+                    "homeScore": 3,
+                    "awayScore": 1,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "388",
+                    "providerAwayId": "366",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261031"
+                  },
+                  {
+                    "id": "401879255",
+                    "startTime": "2026-10-24T14:00Z",
+                    "home": "코번트리 시티",
+                    "away": "Fulham",
+                    "homeScore": 0,
+                    "awayScore": 1,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "388",
+                    "providerAwayId": "370",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261024"
+                  }
+                ],
+                "form": {
+                  "played": 5,
+                  "wins": 1,
+                  "draws": 1,
+                  "losses": 3,
+                  "scored": 4,
+                  "conceded": 13,
+                  "goalDifference": -9,
+                  "points": 4,
+                  "formPercent": 26.666666666666668
+                }
+              },
+              "away": {
+                "teamName": "첼시",
+                "source": "official-espn-form-v1",
+                "fixtures": [
+                  {
+                    "id": "401879202",
+                    "startTime": "2026-12-21T20:00Z",
+                    "home": "첼시",
+                    "away": "Aston Villa",
+                    "homeScore": 0,
+                    "awayScore": 2,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "363",
+                    "providerAwayId": "362",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261221"
+                  },
+                  {
+                    "id": "401878742",
+                    "startTime": "2026-12-12T17:30Z",
+                    "home": "Manchester City",
+                    "away": "첼시",
+                    "homeScore": 3,
+                    "awayScore": 3,
+                    "teamSide": "away",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "382",
+                    "providerAwayId": "363",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212"
+                  },
+                  {
+                    "id": "401879213",
+                    "startTime": "2026-12-05T12:30Z",
+                    "home": "첼시",
+                    "away": "Liverpool",
+                    "homeScore": 3,
+                    "awayScore": 0,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "363",
+                    "providerAwayId": "364",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                  },
+                  {
+                    "id": "401879222",
+                    "startTime": "2026-12-02T19:30Z",
+                    "home": "첼시",
+                    "away": "Crystal Palace",
+                    "homeScore": 2,
+                    "awayScore": 1,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "363",
+                    "providerAwayId": "384",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                  },
+                  {
+                    "id": "401879225",
+                    "startTime": "2026-11-27T20:00Z",
+                    "home": "Nottingham Forest",
+                    "away": "첼시",
+                    "homeScore": 3,
+                    "awayScore": 2,
+                    "teamSide": "away",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "393",
+                    "providerAwayId": "363",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261127"
+                  },
+                  {
+                    "id": "401879236",
+                    "startTime": "2026-11-21T15:00Z",
+                    "home": "첼시",
+                    "away": "Leeds United",
+                    "homeScore": 1,
+                    "awayScore": 4,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "363",
+                    "providerAwayId": "357",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261121"
+                  },
+                  {
+                    "id": "401879239",
+                    "startTime": "2026-11-08T14:00Z",
+                    "home": "Sunderland",
+                    "away": "첼시",
+                    "homeScore": 1,
+                    "awayScore": 0,
+                    "teamSide": "away",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "366",
+                    "providerAwayId": "363",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261108"
+                  },
+                  {
+                    "id": "401879248",
+                    "startTime": "2026-10-31T12:30Z",
+                    "home": "첼시",
+                    "away": "Manchester United",
+                    "homeScore": 2,
+                    "awayScore": 0,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+                    "providerHomeId": "363",
+                    "providerAwayId": "360",
+                    "providerSourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261031"
+                  },
+                  {
+                    "id": "401878767",
+                    "startTime": "2026-10-24T16:30Z",
+                    "home": "첼시",
+                    "away": "Tottenham Hotspur",
+                    "homeScore": 0,
+                    "awayScore": 2,
+                    "teamSide": "home",
+                    "source": "official-espn-form-v1",
+                    "providerLeague": "eng.1",
+               …31163 tokens truncated…"awayId": "361",
+                  "homeScore": 0,
+                  "awayScore": 1,
+                  "startMs": 1795961100000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261129"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878753",
+                  "homeId": "359",
+                  "awayId": "382",
+                  "homeScore": 2,
+                  "awayScore": 2,
+                  "startMs": 1795969800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261129"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879221",
+                  "homeId": "388",
+                  "awayId": "373",
+                  "homeScore": 2,
+                  "awayScore": 0,
+                  "startMs": 1796155200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879218",
+                  "homeId": "382",
+                  "awayId": "357",
+                  "homeScore": 2,
+                  "awayScore": 0,
+                  "startMs": 1796239800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879219",
+                  "homeId": "364",
+                  "awayId": "366",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1796239800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879220",
+                  "homeId": "306",
+                  "awayId": "393",
+                  "homeScore": 1,
+                  "awayScore": 1,
+                  "startMs": 1796239800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879222",
+                  "homeId": "363",
+                  "awayId": "384",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1796239800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878750",
+                  "homeId": "337",
+                  "awayId": "359",
+                  "homeScore": 1,
+                  "awayScore": 1,
+                  "startMs": 1796242500000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878751",
+                  "homeId": "362",
+                  "awayId": "368",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1796242500000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879217",
+                  "homeId": "361",
+                  "awayId": "360",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1796242500000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879223",
+                  "homeId": "349",
+                  "awayId": "331",
+                  "homeScore": 0,
+                  "awayScore": 0,
+                  "startMs": 1796242500000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878749",
+                  "homeId": "367",
+                  "awayId": "370",
+                  "homeScore": 1,
+                  "awayScore": 1,
+                  "startMs": 1796328000000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879213",
+                  "homeId": "363",
+                  "awayId": "364",
+                  "homeScore": 3,
+                  "awayScore": 0,
+                  "startMs": 1796473800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879211",
+                  "homeId": "357",
+                  "awayId": "373",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1796482800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879215",
+                  "homeId": "362",
+                  "awayId": "384",
+                  "homeScore": 3,
+                  "awayScore": 3,
+                  "startMs": 1796482800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879216",
+                  "homeId": "349",
+                  "awayId": "306",
+                  "homeScore": 0,
+                  "awayScore": 2,
+                  "startMs": 1796482800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879210",
+                  "homeId": "360",
+                  "awayId": "388",
+                  "homeScore": 3,
+                  "awayScore": 1,
+                  "startMs": 1796488500000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878747",
+                  "homeId": "393",
+                  "awayId": "331",
+                  "homeScore": 0,
+                  "awayScore": 0,
+                  "startMs": 1796491800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879214",
+                  "homeId": "337",
+                  "awayId": "382",
+                  "homeScore": 1,
+                  "awayScore": 1,
+                  "startMs": 1796500800000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878748",
+                  "homeId": "361",
+                  "awayId": "366",
+                  "homeScore": 0,
+                  "awayScore": 1,
+                  "startMs": 1796565600000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879212",
+                  "homeId": "368",
+                  "awayId": "370",
+                  "homeScore": 2,
+                  "awayScore": 2,
+                  "startMs": 1796565600000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879209",
+                  "homeId": "367",
+                  "awayId": "359",
+                  "homeScore": 1,
+                  "awayScore": 1,
+                  "startMs": 1796574600000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878743",
+                  "homeId": "364",
+                  "awayId": "357",
+                  "homeScore": 0,
+                  "awayScore": 0,
+                  "startMs": 1797087600000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878744",
+                  "homeId": "373",
+                  "awayId": "361",
+                  "homeScore": 0,
+                  "awayScore": 3,
+                  "startMs": 1797087600000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879206",
+                  "homeId": "370",
+                  "awayId": "337",
+                  "homeScore": 0,
+                  "awayScore": 2,
+                  "startMs": 1797087600000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878742",
+                  "homeId": "382",
+                  "awayId": "363",
+                  "homeScore": 3,
+                  "awayScore": 3,
+                  "startMs": 1797096600000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878741",
+                  "homeId": "366",
+                  "awayId": "393",
+                  "homeScore": 2,
+                  "awayScore": 2,
+                  "startMs": 1797170400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878745",
+                  "homeId": "331",
+                  "awayId": "368",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1797170400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878746",
+                  "homeId": "359",
+                  "awayId": "349",
+                  "homeScore": 4,
+                  "awayScore": 1,
+                  "startMs": 1797170400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879208",
+                  "homeId": "388",
+                  "awayId": "362",
+                  "homeScore": 0,
+                  "awayScore": 6,
+                  "startMs": 1797179400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879207",
+                  "homeId": "384",
+                  "awayId": "360",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1797188400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879205",
+                  "homeId": "306",
+                  "awayId": "367",
+                  "homeScore": 2,
+                  "awayScore": 0,
+                  "startMs": 1797278400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261214"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879203",
+                  "homeId": "337",
+                  "awayId": "361",
+                  "homeScore": 1,
+                  "awayScore": 4,
+                  "startMs": 1797683400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878740",
+                  "homeId": "349",
+                  "awayId": "388",
+                  "homeScore": 1,
+                  "awayScore": 1,
+                  "startMs": 1797692400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879199",
+                  "homeId": "382",
+                  "awayId": "306",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1797692400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879201",
+                  "homeId": "357",
+                  "awayId": "370",
+                  "homeScore": 3,
+                  "awayScore": 0,
+                  "startMs": 1797692400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879200",
+                  "homeId": "364",
+                  "awayId": "367",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1797701400000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878738",
+                  "homeId": "366",
+                  "awayId": "384",
+                  "homeScore": 2,
+                  "awayScore": 2,
+                  "startMs": 1797775200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261220"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878739",
+                  "homeId": "331",
+                  "awayId": "373",
+                  "homeScore": 4,
+                  "awayScore": 0,
+                  "startMs": 1797775200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261220"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879198",
+                  "homeId": "393",
+                  "awayId": "368",
+                  "homeScore": 2,
+                  "awayScore": 1,
+                  "startMs": 1797775200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261220"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879204",
+                  "homeId": "359",
+                  "awayId": "360",
+                  "homeScore": 3,
+                  "awayScore": 2,
+                  "startMs": 1797784200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261220"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879202",
+                  "homeId": "363",
+                  "awayId": "362",
+                  "homeScore": 0,
+                  "awayScore": 2,
+                  "startMs": 1797883200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261221"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878737",
+                  "homeId": "362",
+                  "awayId": "357",
+                  "homeScore": 2,
+                  "awayScore": 0,
+                  "startMs": 1798288200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878731",
+                  "homeId": "367",
+                  "awayId": "349",
+                  "homeScore": 1,
+                  "awayScore": 0,
+                  "startMs": 1798297200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878734",
+                  "homeId": "370",
+                  "awayId": "331",
+                  "homeScore": 0,
+                  "awayScore": 4,
+                  "startMs": 1798297200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879196",
+                  "homeId": "373",
+                  "awayId": "337",
+                  "homeScore": 0,
+                  "awayScore": 0,
+                  "startMs": 1798297200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401879197",
+                  "homeId": "368",
+                  "awayId": "366",
+                  "homeScore": 0,
+                  "awayScore": 2,
+                  "startMs": 1798297200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878733",
+                  "homeId": "306",
+                  "awayId": "364",
+                  "homeScore": 1,
+                  "awayScore": 1,
+                  "startMs": 1798306200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226"
+                },
+                {
+                  "league": "eng.1",
+                  "id": "401878732",
+                  "homeId": "361",
+                  "awayId": "382",
+                  "homeScore": 1,
+                  "awayScore": 2,
+                  "startMs": 1798315200000,
+                  "observedAt": 1798374256423,
+                  "evidence": "ESPN_SCOREBOARD_FINAL",
+                  "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226"
+                }
+              ],
+              "walkForward": [
+                {
+                  "id": "401879256",
+                  "startMs": 1792841400000,
+                  "homeId": "362",
+                  "awayId": "382",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401878768",
+                  "startMs": 1792850400000,
+                  "homeId": "359",
+                  "awayId": "368",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401879255",
+                  "startMs": 1792850400000,
+                  "homeId": "388",
+                  "awayId": "370",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401878767",
+                  "startMs": 1792859400000,
+                  "homeId": "363",
+                  "awayId": "367",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401878765",
+                  "startMs": 1792936800000,
+                  "homeId": "364",
+                  "awayId": "331",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401878766",
+                  "startMs": 1792936800000,
+                  "homeId": "306",
+                  "awayId": "337",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401879252",
+                  "startMs": 1792936800000,
+                  "homeId": "360",
+                  "awayId": "349",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401879254",
+                  "startMs": 1792936800000,
+                  "homeId": "384",
+                  "awayId": "361",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401878764",
+                  "startMs": 1792945800000,
+                  "homeId": "366",
+                  "awayId": "357",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 0,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401879248",
+                  "startMs": 1793449800000,
+                  "homeId": "363",
+                  "awayId": "360",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401878763",
+                  "startMs": 1793458800000,
+                  "homeId": "306",
+                  "awayId": "373",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401879245",
+                  "startMs": 1793458800000,
+                  "homeId": "382",
+                  "awayId": "331",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401879247",
+                  "startMs": 1793458800000,
+                  "homeId": "388",
+                  "awayId": "366",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401879249",
+                  "startMs": 1793458800000,
+                  "homeId": "337",
+                  "awayId": "393",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 0
+                },
+                {
+                  "id": "401879251",
+                  "startMs": 1793458800000,
+                  "homeId": "349",
+                  "awayId": "357",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401878761",
+                  "startMs": 1793467800000,
+                  "homeId": "367",
+                  "awayId": "384",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401879250",
+                  "startMs": 1793476800000,
+                  "homeId": "362",
+                  "awayId": "370",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401879246",
+                  "startMs": 1793550600000,
+                  "homeId": "364",
+                  "awayId": "359",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401878762",
+                  "startMs": 1793649600000,
+                  "homeId": "361",
+                  "awayId": "368",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 1
+                },
+                {
+                  "id": "401879242",
+                  "startMs": 1793995200000,
+                  "homeId": "368",
+                  "awayId": "388",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401878758",
+                  "startMs": 1794054600000,
+                  "homeId": "357",
+                  "awayId": "367",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401878760",
+                  "startMs": 1794063600000,
+                  "homeId": "359",
+                  "awayId": "306",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401879241",
+                  "startMs": 1794063600000,
+                  "homeId": "370",
+                  "awayId": "361",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401878757",
+                  "startMs": 1794072600000,
+                  "homeId": "393",
+                  "awayId": "382",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401878759",
+                  "startMs": 1794146400000,
+                  "homeId": "373",
+                  "awayId": "349",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 1,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401879239",
+                  "startMs": 1794146400000,
+                  "homeId": "366",
+                  "awayId": "363",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401879243",
+                  "startMs": 1794146400000,
+                  "homeId": "384",
+                  "awayId": "364",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401879244",
+                  "startMs": 1794146400000,
+                  "homeId": "331",
+                  "awayId": "337",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401879240",
+                  "startMs": 1794155400000,
+                  "homeId": "360",
+                  "awayId": "362",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 2,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401879233",
+                  "startMs": 1795264200000,
+                  "homeId": "382",
+                  "awayId": "370",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401878754",
+                  "startMs": 1795273200000,
+                  "homeId": "367",
+                  "awayId": "373",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401878756",
+                  "startMs": 1795273200000,
+                  "homeId": "362",
+                  "awayId": "366",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401879235",
+                  "startMs": 1795273200000,
+                  "homeId": "388",
+                  "awayId": "384",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401879236",
+                  "startMs": 1795273200000,
+                  "homeId": "363",
+                  "awayId": "357",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401879238",
+                  "startMs": 1795273200000,
+                  "homeId": "349",
+                  "awayId": "393",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 2
+                },
+                {
+                  "id": "401879232",
+                  "startMs": 1795282200000,
+                  "homeId": "361",
+                  "awayId": "359",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401879234",
+                  "startMs": 1795356000000,
+                  "homeId": "306",
+                  "awayId": "331",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401878755",
+                  "startMs": 1795365000000,
+                  "homeId": "364",
+                  "awayId": "360",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401879237",
+                  "startMs": 1795464000000,
+                  "homeId": "337",
+                  "awayId": "368",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 3
+                },
+                {
+                  "id": "401879225",
+                  "startMs": 1795809600000,
+                  "homeId": "393",
+                  "awayId": "363",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879226",
+                  "startMs": 1795878000000,
+                  "homeId": "360",
+                  "awayId": "337",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879227",
+                  "startMs": 1795878000000,
+                  "homeId": "357",
+                  "awayId": "388",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401878752",
+                  "startMs": 1795887000000,
+                  "homeId": "373",
+                  "awayId": "362",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 3,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879229",
+                  "startMs": 1795953600000,
+                  "homeId": "368",
+                  "awayId": "364",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879224",
+                  "startMs": 1795961100000,
+                  "homeId": "366",
+                  "awayId": "367",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879228",
+                  "startMs": 1795961100000,
+                  "homeId": "370",
+                  "awayId": "349",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879230",
+                  "startMs": 1795961100000,
+                  "homeId": "384",
+                  "awayId": "306",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879231",
+                  "startMs": 1795961100000,
+                  "homeId": "331",
+                  "awayId": "361",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401878753",
+                  "startMs": 1795969800000,
+                  "homeId": "359",
+                  "awayId": "382",
+                  "homeBefore": null,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 4,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879221",
+                  "startMs": 1796155200000,
+                  "homeId": "388",
+                  "awayId": "373",
+                  "homeBefore": 1490.0629902347791,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879218",
+                  "startMs": 1796239800000,
+                  "homeId": "382",
+                  "awayId": "357",
+                  "homeBefore": 1473.0475352014396,
+                  "awayBefore": 1520.4778716801543,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401879219",
+                  "startMs": 1796239800000,
+                  "homeId": "364",
+                  "awayId": "366",
+                  "homeBefore": 1518.0926002249155,
+                  "awayBefore": 1490.7828588987618,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401879220",
+                  "startMs": 1796239800000,
+                  "homeId": "306",
+                  "awayId": "393",
+                  "homeBefore": 1510.0109670367794,
+                  "awayBefore": null,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 4
+                },
+                {
+                  "id": "401879222",
+                  "startMs": 1796239800000,
+                  "homeId": "363",
+                  "awayId": "384",
+                  "homeBefore": 1470.3354058829332,
+                  "awayBefore": 1452.815321922876,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401878750",
+                  "startMs": 1796242500000,
+                  "homeId": "337",
+                  "awayId": "359",
+                  "homeBefore": 1518.9254448679485,
+                  "awayBefore": 1526.94197439825,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401878751",
+                  "startMs": 1796242500000,
+                  "homeId": "362",
+                  "awayId": "368",
+                  "homeBefore": 1508.0777506914403,
+                  "awayBefore": 1500.7825603349575,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401879217",
+                  "startMs": 1796242500000,
+                  "homeId": "361",
+                  "awayId": "360",
+                  "homeBefore": 1510.5571248264184,
+                  "awayBefore": 1462.7812094939163,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401879223",
+                  "startMs": 1796242500000,
+                  "homeId": "349",
+                  "awayId": "331",
+                  "homeBefore": 1547.4466322671915,
+                  "awayBefore": 1489.7457532093608,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401878749",
+                  "startMs": 1796328000000,
+                  "homeId": "367",
+                  "awayId": "370",
+                  "homeBefore": 1527.5582239831538,
+                  "awayBefore": 1499.4200388424879,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401879213",
+                  "startMs": 1796473800000,
+                  "homeId": "363",
+                  "awayId": "364",
+                  "homeBefore": 1479.8315643260996,
+                  "awayBefore": 1527.3081775505873,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401879211",
+                  "startMs": 1796482800000,
+                  "homeId": "357",
+                  "awayId": "373",
+                  "homeBefore": 1509.1211346714758,
+                  "awayBefore": 1472.1185701419238,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 5
+                },
+                {
+                  "id": "401879215",
+                  "startMs": 1796482800000,
+                  "homeId": "362",
+                  "awayId": "384",
+                  "homeBefore": 1517.8678090867872,
+                  "awayBefore": 1443.3191634797095,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401879216",
+                  "startMs": 1796482800000,
+                  "homeId": "349",
+                  "awayId": "306",
+                  "homeBefore": 1545.8009696119736,
+                  "awayBefore": 1509.7302287496125,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401879210",
+                  "startMs": 1796488500000,
+                  "homeId": "360",
+                  "awayId": "388",
+                  "homeBefore": 1454.1477086511284,
+                  "awayBefore": 1499.8275998540169,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401878747",
+                  "startMs": 1796491800000,
+                  "homeId": "393",
+                  "awayId": "331",
+                  "homeBefore": 1500.5352945282418,
+                  "awayBefore": 1491.3914158645787,
+                  "homeMatchesBefore": 5,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401879214",
+                  "startMs": 1796500800000,
+                  "homeId": "337",
+                  "awayId": "382",
+                  "homeBefore": 1519.156138197756,
+                  "awayBefore": 1484.404272210118,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401878748",
+                  "startMs": 1796565600000,
+                  "homeId": "361",
+                  "awayId": "366",
+                  "homeBefore": 1519.1906256692064,
+                  "awayBefore": 1481.56728157309,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401879212",
+                  "startMs": 1796565600000,
+                  "homeId": "368",
+                  "awayId": "370",
+                  "homeBefore": 1490.9925019396105,
+                  "awayBefore": 1500.2281548500816,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401879209",
+                  "startMs": 1796574600000,
+                  "homeId": "367",
+                  "awayId": "359",
+                  "homeBefore": 1526.75010797556,
+                  "awayBefore": 1526.7112810684425,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401878743",
+                  "startMs": 1797087600000,
+                  "homeId": "364",
+                  "awayId": "357",
+                  "homeBefore": 1515.9501331314382,
+                  "awayBefore": 1518.060123785882,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401878744",
+                  "startMs": 1797087600000,
+                  "homeId": "373",
+                  "awayId": "361",
+                  "homeBefore": 1463.1795810275175,
+                  "awayBefore": 1508.1119518206933,
+                  "homeMatchesBefore": 6,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401879206",
+                  "startMs": 1797087600000,
+                  "homeId": "370",
+                  "awayId": "337",
+                  "homeBefore": 1499.9623939855992,
+                  "awayBefore": 1518.1592215200815,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401878742",
+                  "startMs": 1797096600000,
+                  "homeId": "382",
+                  "awayId": "363",
+                  "homeBefore": 1485.4011888877926,
+                  "awayBefore": 1491.1896087452487,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401878741",
+                  "startMs": 1797170400000,
+                  "homeId": "366",
+                  "awayId": "393",
+                  "homeBefore": 1492.645955421603,
+                  "awayBefore": 1500.2721732917428,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 6
+                },
+                {
+                  "id": "401878745",
+                  "startMs": 1797170400000,
+                  "homeId": "331",
+                  "awayId": "368",
+                  "homeBefore": 1491.6545371010777,
+                  "awayBefore": 1491.258262804093,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401878746",
+                  "startMs": 1797170400000,
+                  "homeId": "359",
+                  "awayId": "349",
+                  "homeBefore": 1526.712398596657,
+                  "awayBefore": 1534.7664843270356,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401879208",
+                  "startMs": 1797179400000,
+                  "homeId": "388",
+                  "awayId": "362",
+                  "homeBefore": 1488.5203507222247,
+                  "awayBefore": 1515.7544600105525,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401879207",
+                  "startMs": 1797188400000,
+                  "homeId": "384",
+                  "awayId": "360",
+                  "homeBefore": 1445.4325125559442,
+                  "awayBefore": 1465.4549577829205,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401879205",
+                  "startMs": 1797278400000,
+                  "homeId": "306",
+                  "awayId": "367",
+                  "homeBefore": 1520.7647140345505,
+                  "awayBefore": 1526.7489904473455,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401879203",
+                  "startMs": 1797683400000,
+                  "homeId": "337",
+                  "awayId": "361",
+                  "homeBefore": 1527.6359530952884,
+                  "awayBefore": 1516.825856296646,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401878740",
+                  "startMs": 1797692400000,
+                  "homeId": "349",
+                  "awayId": "388",
+                  "homeBefore": 1524.5347106208735,
+                  "awayBefore": 1479.3026098892703,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401879199",
+                  "startMs": 1797692400000,
+                  "homeId": "382",
+                  "awayId": "306",
+                  "homeBefore": 1485.5677775907209,
+                  "awayBefore": 1530.9369383243413,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401879201",
+                  "startMs": 1797692400000,
+                  "homeId": "357",
+                  "awayId": "370",
+                  "homeBefore": 1517.9993941196462,
+                  "awayBefore": 1490.4856624103923,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401879200",
+                  "startMs": 1797701400000,
+                  "homeId": "364",
+                  "awayId": "367",
+                  "homeBefore": 1516.010862797674,
+                  "awayBefore": 1516.5767661575546,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401878738",
+                  "startMs": 1797775200000,
+                  "homeId": "366",
+                  "awayId": "384",
+                  "homeBefore": 1492.8654203712151,
+                  "awayBefore": 1456.0081677209541,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401878739",
+                  "startMs": 1797775200000,
+                  "homeId": "331",
+                  "awayId": "373",
+                  "homeBefore": 1501.6431314149115,
+                  "awayBefore": 1454.465676551565,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 7
+                },
+                {
+                  "id": "401879198",
+                  "startMs": 1797775200000,
+                  "homeId": "393",
+                  "awayId": "368",
+                  "homeBefore": 1500.0527083421307,
+                  "awayBefore": 1481.2696684902592,
+                  "homeMatchesBefore": 7,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401879204",
+                  "startMs": 1797784200000,
+                  "homeId": "359",
+                  "awayId": "360",
+                  "homeBefore": 1536.9441723028192,
+                  "awayBefore": 1454.8793026179105,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401879202",
+                  "startMs": 1797883200000,
+                  "homeId": "363",
+                  "awayId": "362",
+                  "homeBefore": 1491.0230200423205,
+                  "awayBefore": 1524.972200843507,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 8
+                },
+                {
+                  "id": "401878737",
+                  "startMs": 1798288200000,
+                  "homeId": "362",
+                  "awayId": "357",
+                  "homeBefore": 1533.9981629224721,
+                  "awayBefore": 1527.2091365268445,
+                  "homeMatchesBefore": 9,
+                  "awayMatchesBefore": 9
+                },
+                {
+                  "id": "401878731",
+                  "startMs": 1798297200000,
+                  "homeId": "367",
+                  "awayId": "349",
+                  "homeBefore": 1506.560478163952,
+                  "awayBefore": 1523.2401318119253,
+                  "homeMatchesBefore": 9,
+                  "awayMatchesBefore": 9
+                },
+                {
+                  "id": "401878734",
+                  "startMs": 1798297200000,
+                  "homeId": "370",
+                  "awayId": "331",
+                  "homeBefore": 1481.275920003194,
+                  "awayBefore": 1510.2935396502892,
+                  "homeMatchesBefore": 9,
+                  "awayMatchesBefore": 9
+                },
+                {
+                  "id": "401879196",
+                  "startMs": 1798297200000,
+                  "homeId": "373",
+                  "awayId": "337",
+                  "homeBefore": 1445.8152683161873,
+                  "awayBefore": 1517.3249138621616,
+                  "homeMatchesBefore": 8,
+                  "awayMatchesBefore": 9
+                },
+                {
+                  "id": "401879197",
+                  "startMs": 1798297200000,
+                  "homeId": "368",
+                  "awayId": "366",
+                  "homeBefore": 1471.8097617617402,
+                  "awayBefore": 1491.8085449977284,
+                  "homeMatchesBefore": 9,
+                  "awayMatchesBefore": 9
+                },
+                {
+                  "id": "401878733",
+                  "startMs": 1798306200000,
+                  "homeId": "306",
+                  "awayId": "364",
+                  "homeBefore": 1519.6384809237034,
+                  "awayBefore": 1526.0271507912767,
+                  "homeMatchesBefore": 9,
+                  "awayMatchesBefore": 9
+                },
+                {
+                  "id": "401878732",
+                  "startMs": 1798315200000,
+                  "homeId": "361",
+                  "awayId": "382",
+                  "homeBefore": 1527.1368955297728,
+                  "awayBefore": 1496.8662349913589,
+                  "homeMatchesBefore": 9,
+                  "awayMatchesBefore": 9
+                }
+              ],
+              "officialChanged": false
+            }
+          }
+        ]
+      }
+    ],
+    "evaluation": {
+      "version": "goal-input-shadow-v1",
+      "locks": 1,
+      "cohorts": {},
+      "officialChanged": false,
+      "autoPromote": false
+    },
+    "verified": 0,
+    "campaign": {
+      "required": 80,
+      "daysRequired": 28,
+      "spanDays": 0,
+      "autoPromote": false
+    },
+    "officialChanged": false
+  },
+  "digest": "88eaac220117dac6e45c602fa33a6023ab6efe14a4f11ec2e5b7fdf5cf6ec252"
+}

@@ -1,0 +1,1254 @@
+{
+  "kind": "capture",
+  "key": "capture:live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+  "recordedAt": 1798503783018,
+  "payload": {
+    "capture": {
+      "lock": {
+        "id": "live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+        "data": {
+          "reason": "READY",
+          "variants": {
+            "baseline": [
+              1.73,
+              2.03
+            ],
+            "noSecondShrink": [
+              1.7596058033413526,
+              2.1771585961008846
+            ],
+            "league": [
+              1.6755568829790408,
+              1.9646865982686346
+            ]
+          },
+          "formCounts": [
+            5,
+            5
+          ],
+          "venueCounts": [
+            2,
+            2
+          ],
+          "trainingIds": [
+            "live:betman:뉴캐슬유나이티드|맨체스터시티|1798315200000|축구:1798315200000",
+            "live:betman:헐시티|리버풀|1798306200000|축구:1798306200000",
+            "live:betman:토트넘홋스퍼|afc본머스|1798297200000|축구:1798297200000",
+            "live:betman:입스위치타운|브렌트퍼드|1798297200000|축구:1798297200000",
+            "live:betman:풀럼|브라이턴호브앨비언|1798297200000|축구:1798297200000",
+            "live:betman:에버턴|선덜랜드|1798297200000|축구:1798297200000",
+            "live:betman:애스턴빌라|리즈유나이티드|1798288200000|축구:1798288200000",
+            "live:betman:첼시|애스턴빌라|1797883200000|축구:1797883200000",
+            "live:betman:아스널|맨체스터유나이티드|1797784200000|축구:1797784200000",
+            "live:betman:선덜랜드|크리스털팰리스|1797775200000|축구:1797775200000",
+            "live:betman:노팅엄포리스트|에버턴|1797775200000|축구:1797775200000",
+            "live:betman:브라이턴호브앨비언|입스위치타운|1797775200000|축구:1797775200000",
+            "live:betman:리버풀|토트넘홋스퍼|1797701400000|축구:1797701400000",
+            "live:betman:맨체스터시티|헐시티|1797692400000|축구:1797692400000",
+            "live:betman:리즈유나이티드|풀럼|1797692400000|축구:1797692400000",
+            "live:betman:afc본머스|코번트리시티|1797692400000|축구:1797692400000",
+            "live:betman:브렌트퍼드|뉴캐슬유나이티드|1797683400000|축구:1797683400000",
+            "live:betman:입스위치타운|노팅엄포리스트|1792782000000|축구:1792782000000"
+          ],
+          "source": {
+            "provider": "ESPN",
+            "league": "eng.1",
+            "id": "401878736",
+            "observedAt": 1798373907022,
+            "homeId": "388",
+            "awayId": "363",
+            "home": [
+              {
+                "id": "401878740",
+                "t": 1797692400000,
+                "venue": "away",
+                "scored": 1,
+                "conceded": 1,
+                "opponent": "349",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219"
+              },
+              {
+                "id": "401879208",
+                "t": 1797179400000,
+                "venue": "home",
+                "scored": 0,
+                "conceded": 6,
+                "opponent": "362",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213"
+              },
+              {
+                "id": "401879210",
+                "t": 1796488500000,
+                "venue": "away",
+                "scored": 1,
+                "conceded": 3,
+                "opponent": "360",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+              },
+              {
+                "id": "401879221",
+                "t": 1796155200000,
+                "venue": "home",
+                "scored": 2,
+                "conceded": 0,
+                "opponent": "373",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201"
+              },
+              {
+                "id": "401879227",
+                "t": 1795878000000,
+                "venue": "away",
+                "scored": 0,
+                "conceded": 3,
+                "opponent": "357",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261128"
+              }
+            ],
+            "away": [
+              {
+                "id": "401879202",
+                "t": 1797883200000,
+                "venue": "home",
+                "scored": 0,
+                "conceded": 2,
+                "opponent": "362",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261221"
+              },
+              {
+                "id": "401878742",
+                "t": 1797096600000,
+                "venue": "away",
+                "scored": 3,
+                "conceded": 3,
+                "opponent": "382",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212"
+              },
+              {
+                "id": "401879213",
+                "t": 1796473800000,
+                "venue": "home",
+                "scored": 3,
+                "conceded": 0,
+                "opponent": "364",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205"
+              },
+              {
+                "id": "401879222",
+                "t": 1796239800000,
+                "venue": "home",
+                "scored": 2,
+                "conceded": 1,
+                "opponent": "384",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202"
+              },
+              {
+                "id": "401879225",
+                "t": 1795809600000,
+                "venue": "away",
+                "scored": 2,
+                "conceded": 3,
+                "opponent": "393",
+                "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261127"
+              }
+            ]
+          },
+          "held": {
+            "opponent": "NO_PREOBSERVED_PROVIDER_RATING_SERIES",
+            "venue": "VENUE_SAMPLE_LT3"
+          },
+          "modelVersion": "goal-input-shadow-v1",
+          "recordId": "live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+          "capturedAt": 1798373924412,
+          "startMs": 1798380000000,
+          "lockedAt": 1798373924882,
+          "markets": [
+            {
+              "key": "seq:386",
+              "market": "승무패",
+              "officialPick": "패",
+              "officialProbability": 49.3,
+              "probabilities": {
+                "baseline": {
+                  "무": 0.21196351578312556,
+                  "패": 0.4533800379049475,
+                  "승": 0.334656446311927
+                },
+                "noSecondShrink": {
+                  "무": 0.20485966232132216,
+                  "패": 0.4782463830864801,
+                  "승": 0.3168939545921979
+                },
+                "league": {
+                  "무": 0.21588575309601987,
+                  "패": 0.45013434969062094,
+                  "승": 0.3339798972133592
+                }
+              },
+              "calibrated": {
+                "baseline": {
+                  "무": 0.21574702698201903,
+                  "패": 0.4933966567709903,
+                  "승": 0.2908563162469907
+                },
+                "noSecondShrink": {
+                  "무": 0.21112952223184683,
+                  "패": 0.5095597811389865,
+                  "승": 0.2793106966291668
+                },
+                "league": {
+                  "무": 0.21829648123540035,
+                  "패": 0.491286959431678,
+                  "승": 0.29041655933292165
+                }
+              },
+              "choices": {
+                "baseline": "패",
+                "noSecondShrink": "패",
+                "league": "패"
+              },
+              "calibratedChoices": {
+                "baseline": "패",
+                "noSecondShrink": "패",
+                "league": "패"
+              },
+              "calibrationAvailable": true
+            },
+            {
+              "key": "seq:387",
+              "market": "H +1",
+              "officialPick": "승",
+              "officialProbability": 49.4,
+              "probabilities": {
+                "baseline": {
+                  "승": 0.5466199620950529,
+                  "무": 0.19587398485593036,
+                  "패": 0.2575060530490167
+                },
+                "noSecondShrink": {
+                  "승": 0.5217536169135202,
+                  "무": 0.19600654125645228,
+                  "패": 0.2822398418300275
+                },
+                "league": {
+                  "승": 0.549865650309379,
+                  "무": 0.1981341523371897,
+                  "패": 0.25200019735343127
+                }
+              },
+              "calibrated": {
+                "baseline": {
+                  "승": 0.49406600209490625,
+                  "무": 0.21533349568422058,
+                  "패": 0.2906005022208731
+                },
+                "noSecondShrink": {
+                  "승": 0.47790287772691,
+                  "무": 0.21541965734455984,
+                  "패": 0.3066774649285301
+                },
+                "league": {
+                  "승": 0.4961756994342182,
+                  "무": 0.21680260454703917,
+                  "패": 0.28702169601874256
+                }
+              },
+              "choices": {
+                "baseline": "승",
+                "noSecondShrink": "승",
+                "league": "승"
+              },
+              "calibratedChoices": {
+                "baseline": "승",
+                "noSecondShrink": "승",
+                "league": "승"
+              },
+              "calibrationAvailable": true
+            },
+            {
+              "key": "seq:388",
+              "market": "H +2",
+              "officialPick": "승",
+              "officialProbability": 69.8,
+              "probabilities": {
+                "baseline": {
+                  "승": 0.7424939469509834,
+                  "무": 0.1354982382565399,
+                  "패": 0.12200781479247676
+                },
+                "noSecondShrink": {
+                  "승": 0.7177601581699723,
+                  "무": 0.142080364298639,
+                  "패": 0.14015947753138874
+                },
+                "league": {
+                  "승": 0.7479998026465687,
+                  "무": 0.1348887022718398,
+                  "패": 0.11711149508159152
+                }
+              },
+              "calibrated": {
+                "baseline": {
+                  "승": 0.6979851014439944,
+                  "무": 0.15575969472916254,
+                  "패": 0.14625520382684312
+                },
+                "noSecondShrink": {
+                  "승": 0.6819081387363372,
+                  "무": 0.16003807665652697,
+                  "패": 0.15805378460713593
+                },
+                "league": {
+                  "승": 0.7015639076461249,
+                  "무": 0.15536349633910748,
+                  "패": 0.14307259601476774
+                }
+              },
+              "choices": {
+                "baseline": "승",
+                "noSecondShrink": "승",
+                "league": "승"
+              },
+              "calibratedChoices": {
+                "baseline": "승",
+                "noSecondShrink": "승",
+                "league": "승"
+              },
+              "calibrationAvailable": true
+            },
+            {
+              "key": "seq:389",
+              "market": "U/O 3.5",
+              "officialPick": "오버",
+              "officialProbability": 46.9,
+              "probabilities": {
+                "baseline": {
+                  "언더": 0.481702465112378,
+                  "오버": 0.518297534887622
+                },
+                "noSecondShrink": {
+                  "언더": 0.44592085303116663,
+                  "오버": 0.5540791469688334
+                },
+                "league": {
+                  "언더": 0.5066947473117933,
+                  "오버": 0.49330525268820674
+                }
+              },
+              "calibrated": {
+                "baseline": {
+                  "언더": 0.5308709953952221,
+                  "오버": 0.4691290046047779
+                },
+                "noSecondShrink": {
+                  "언더": 0.5072551314216226,
+                  "오버": 0.49274486857837746
+                },
+                "league": {
+                  "언더": 0.5473659016468362,
+                  "오버": 0.4526340983531638
+                }
+              },
+              "choices": {
+                "baseline": "오버",
+                "noSecondShrink": "오버",
+                "league": "언더"
+              },
+              "calibratedChoices": {
+                "baseline": "언더",
+                "noSecondShrink": "언더",
+                "league": "언더"
+              },
+              "calibrationAvailable": true
+            },
+            {
+              "key": "seq:390",
+              "market": "SUM",
+              "officialPick": "짝",
+              "officialProbability": 50,
+              "probabilities": {
+                "baseline": {
+                  "짝": 0.500271066282923,
+                  "홀": 0.49972893371707705
+                },
+                "noSecondShrink": {
+                  "짝": 0.5001903443077999,
+                  "홀": 0.49980965569220015
+                },
+                "league": {
+                  "짝": 0.5003444250189361,
+                  "홀": 0.49965557498106394
+                }
+              },
+              "calibrated": {
+                "baseline": {
+                  "짝": 0.5001653504325829,
+                  "홀": 0.499834649567417
+                },
+                "noSecondShrink": {
+                  "짝": 0.5001161100277579,
+                  "홀": 0.4998838899722421
+                },
+                "league": {
+                  "짝": 0.500210099261551,
+                  "홀": 0.49978990073844903
+                }
+              },
+              "choices": {
+                "baseline": "짝",
+                "noSecondShrink": "짝",
+                "league": "짝"
+              },
+              "calibratedChoices": {
+                "baseline": "짝",
+                "noSecondShrink": "짝",
+                "league": "짝"
+              },
+              "calibrationAvailable": true
+            }
+          ]
+        },
+        "digest": "1feca27b7db5aab74ce369c8ba0c72f8c534e7447ae2cd1c6691b180c5b9c9b4"
+      },
+      "record": {
+        "id": "live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+        "fixtureId": null,
+        "fixtureKey": "코번트리:첼시",
+        "betmanIdentity": "코번트리시티|첼시|1798380000000|축구",
+        "home": "코번트리 시티",
+        "away": "첼시",
+        "league": "잉글랜드 프리미어리그",
+        "sport": "축구",
+        "startMs": 1798380000000,
+        "capturedAt": 1798373924412,
+        "readyCapturedAt": 1798373924522,
+        "gateVersion": "FALLBACK_GATE_V2",
+        "recommendationEngineVersion": "V13.12.02_MODEL_FIRST_TOP1",
+        "decision": "PASS",
+        "picks": [],
+        "marketResults": [
+          {
+            "key": "seq:386",
+            "market": "승무패",
+            "pick": "패",
+            "probability": 49.3,
+            "odds": 1.55,
+            "marketProbability": 56.8,
+            "edge": -7.5,
+            "expectedValue": -23.6,
+            "grade": "PASS",
+            "confidenceGrade": "B+",
+            "recommendationScore": 36.9,
+            "modelSnapshot": {
+              "key": "seq:386",
+              "market": "승무패",
+              "pick": "패",
+              "rawProbability": 45.3,
+              "probability": 49.3,
+              "odds": 1.55,
+              "marketProbability": 56.8,
+              "edge": -7.5,
+              "top1MarketPriorApplied": false,
+              "breakEvenProbability": 64.5,
+              "expectedValue": -23.6,
+              "valueGrade": "PASS",
+              "valueGradeScore": 42.7,
+              "valueGradeReason": "EV 음수",
+              "calibrationWeight": 0.65,
+              "signalConflictScore": 0,
+              "signalConflictLabel": "충돌 없음",
+              "decisionRiskScore": 3,
+              "decisionRiskReason": "장소표본 적음 2/2",
+              "confidenceScore": 77.8,
+              "confidenceGrade": "B+",
+              "recommendationScore": 36.9,
+              "precisionScore": 45.3,
+              "precisionConsensusFloor": 45.3,
+              "precisionConsensusMean": 47.3,
+              "precisionConsensusSpread": 4,
+              "precisionConsensusCount": 2,
+              "soccerLeagueGroup": "EPL",
+              "soccerDataQuality": 74.5,
+              "soccerRecentQuality": 1,
+              "soccerVenueQuality": 0.4,
+              "soccerScoringQuality": 1,
+              "soccerLineupQuality": 0.45,
+              "soccerMarketQuality": 0.879,
+              "soccerModelQuality": 0.77,
+              "soccerH2hQuality": 0,
+              "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+              "soccerPriorFallback": false,
+              "detail": "전체 예상득점 · 기준 0 · EPL"
+            },
+            "marketSnapshot": {
+              "type": "moneyline",
+              "betName": "축구 승무패",
+              "displayName": "축구 승무패",
+              "betTypeName": "승무패",
+              "line": null,
+              "handicap": null,
+              "baseValue": null,
+              "value": null,
+              "matchSeq": 386,
+              "gameNo": null
+            },
+            "resultStatus": "PENDING",
+            "actualLabel": null,
+            "resultNote": null
+          },
+          {
+            "key": "seq:387",
+            "market": "H +1",
+            "pick": "승",
+            "probability": 49.4,
+            "odds": 2.22,
+            "marketProbability": 39.6,
+            "edge": 9.8,
+            "expectedValue": 9.7,
+            "grade": "WATCH",
+            "confidenceGrade": "B+",
+            "recommendationScore": 64.6,
+            "modelSnapshot": {
+              "key": "seq:387",
+              "market": "H +1",
+              "pick": "승",
+              "rawProbability": 54.7,
+              "probability": 49.4,
+              "odds": 2.22,
+              "marketProbability": 39.6,
+              "edge": 9.8,
+              "top1MarketPriorApplied": false,
+              "breakEvenProbability": 45,
+              "expectedValue": 9.7,
+              "valueGrade": "WATCH",
+              "valueGradeScore": 77.9,
+              "valueGradeReason": "FOOTBALL GAME TOP1: 경기 TOP1 미선정 · EV·엣지·신뢰도 우수 · 신호 충돌 낮음",
+              "calibrationWeight": 0.65,
+              "signalConflictScore": 0,
+              "signalConflictLabel": "충돌 없음",
+              "decisionRiskScore": 3,
+              "decisionRiskReason": "장소표본 적음 2/2",
+              "confidenceScore": 77.8,
+              "confidenceGrade": "B+",
+              "recommendationScore": 64.6,
+              "precisionScore": 49.3,
+              "precisionConsensusFloor": 49.4,
+              "precisionConsensusMean": 52,
+              "precisionConsensusSpread": 5.3,
+              "precisionConsensusCount": 2,
+              "soccerLeagueGroup": "EPL",
+              "soccerDataQuality": 74.5,
+              "soccerRecentQuality": 1,
+              "soccerVenueQuality": 0.4,
+              "soccerScoringQuality": 1,
+              "soccerLineupQuality": 0.45,
+              "soccerMarketQuality": 0.879,
+              "soccerModelQuality": 0.77,
+              "soccerH2hQuality": 0,
+              "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+              "soccerPriorFallback": false,
+              "detail": "전체 예상득점 · 홈팀 기준 +1 · EPL",
+              "stageGradeLabel": "FOOTBALL WATCH"
+            },
+            "marketSnapshot": {
+              "type": "handicap",
+              "betName": "축구 핸디캡",
+              "displayName": "축구 핸디캡",
+              "betTypeName": "일반 정수핸디캡",
+              "line": 1,
+              "handicap": null,
+              "baseValue": null,
+              "value": null,
+              "matchSeq": 387,
+              "gameNo": null
+            },
+            "resultStatus": "PENDING",
+            "actualLabel": null,
+            "resultNote": null
+          },
+          {
+            "key": "seq:388",
+            "market": "H +2",
+            "pick": "승",
+            "probability": 69.8,
+            "odds": 1.43,
+            "marketProbability": 61.5,
+            "edge": 8.3,
+            "expectedValue": -0.2,
+            "grade": "WATCH",
+            "confidenceGrade": "B+",
+            "recommendationScore": 75.1,
+            "modelSnapshot": {
+              "key": "seq:388",
+              "market": "H +2",
+              "pick": "승",
+              "rawProbability": 74.2,
+              "probability": 69.8,
+              "odds": 1.43,
+              "marketProbability": 61.5,
+              "edge": 8.3,
+              "top1MarketPriorApplied": false,
+              "breakEvenProbability": 69.9,
+              "expectedValue": -0.2,
+              "valueGrade": "WATCH",
+              "valueGradeScore": 75.1,
+              "valueGradeReason": "FOOTBALL GAME TOP1 · 관망 · EV 비양수/미확인 추천 차단 · TOP1점수 75.1 · EPL · 순수모델 74.2% · 최종 69.8% · 시장 61.5% · 품질 74.5",
+              "calibrationWeight": 0.65,
+              "signalConflictScore": 0,
+              "signalConflictLabel": "충돌 없음",
+              "decisionRiskScore": 3,
+              "decisionRiskReason": "장소표본 적음 2/2",
+              "confidenceScore": 77.8,
+              "confidenceGrade": "B+",
+              "recommendationScore": 75.1,
+              "precisionScore": 69.8,
+              "precisionConsensusFloor": 69.8,
+              "precisionConsensusMean": 72,
+              "precisionConsensusSpread": 4.4,
+              "precisionConsensusCount": 2,
+              "soccerLeagueGroup": "EPL",
+              "soccerDataQuality": 74.5,
+              "soccerRecentQuality": 1,
+              "soccerVenueQuality": 0.4,
+              "soccerScoringQuality": 1,
+              "soccerLineupQuality": 0.45,
+              "soccerMarketQuality": 0.879,
+              "soccerModelQuality": 0.77,
+              "soccerH2hQuality": 0,
+              "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+              "soccerPriorFallback": false,
+              "detail": "전체 예상득점 · 홈팀 기준 +2 · EPL · V13.12.02 FOOTBALL GAME TOP1 · 관망 · MODEL-FIRST / MARKET-DEBIASED SCORE",
+              "stageGradeLabel": "FOOTBALL GAME TOP1 관망"
+            },
+            "marketSnapshot": {
+              "type": "handicap",
+              "betName": "축구 핸디캡",
+              "displayName": "축구 핸디캡",
+              "betTypeName": "일반 정수핸디캡",
+              "line": 2,
+              "handicap": null,
+              "baseValue": null,
+              "value": null,
+              "matchSeq": 388,
+              "gameNo": null
+            },
+            "resultStatus": "PENDING",
+            "actualLabel": null,
+            "resultNote": null
+          },
+          {
+            "key": "seq:389",
+            "market": "U/O 3.5",
+            "pick": "오버",
+            "probability": 46.9,
+            "odds": 2.38,
+            "marketProbability": 37.4,
+            "edge": 9.5,
+            "expectedValue": 11.6,
+            "grade": "WATCH",
+            "confidenceGrade": "B+",
+            "recommendationScore": 63.5,
+            "modelSnapshot": {
+              "key": "seq:389",
+              "market": "U/O 3.5",
+              "pick": "오버",
+              "rawProbability": 51.8,
+              "probability": 46.9,
+              "odds": 2.38,
+              "marketProbability": 37.4,
+              "edge": 9.5,
+              "top1MarketPriorApplied": false,
+              "breakEvenProbability": 42,
+              "expectedValue": 11.6,
+              "valueGrade": "WATCH",
+              "valueGradeScore": 77.9,
+              "valueGradeReason": "FOOTBALL GAME TOP1: 경기 TOP1 미선정 · EV·엣지·신뢰도 우수 · 신호 충돌 낮음",
+              "calibrationWeight": 0.66,
+              "signalConflictScore": 0,
+              "signalConflictLabel": "충돌 없음",
+              "decisionRiskScore": 0,
+              "decisionRiskReason": "승패 방향충돌 비적용 마켓",
+              "confidenceScore": 78.8,
+              "confidenceGrade": "B+",
+              "recommendationScore": 63.5,
+              "precisionScore": 46.9,
+              "precisionConsensusFloor": 46.9,
+              "precisionConsensusMean": 49.4,
+              "precisionConsensusSpread": 4.9,
+              "precisionConsensusCount": 2,
+              "soccerLeagueGroup": "EPL",
+              "soccerDataQuality": 74.5,
+              "soccerRecentQuality": 1,
+              "soccerVenueQuality": 0.4,
+              "soccerScoringQuality": 1,
+              "soccerLineupQuality": 0.45,
+              "soccerMarketQuality": 0.879,
+              "soccerModelQuality": 0.77,
+              "soccerH2hQuality": 0,
+              "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+              "soccerPriorFallback": false,
+              "detail": "전체 예상득점 · 기준 3.5 · EPL",
+              "stageGradeLabel": "FOOTBALL WATCH"
+            },
+            "marketSnapshot": {
+              "type": "total",
+              "betName": "축구 언더오버",
+              "displayName": "축구 언더오버",
+              "betTypeName": "일반 언더오버",
+              "line": 3.5,
+              "handicap": null,
+              "baseValue": null,
+              "value": null,
+              "matchSeq": 389,
+              "gameNo": null
+            },
+            "resultStatus": "PENDING",
+            "actualLabel": null,
+            "resultNote": null
+          },
+          {
+            "key": "seq:390",
+            "market": "SUM",
+            "pick": "짝",
+            "probability": 50,
+            "odds": 1.8,
+            "marketProbability": 50,
+            "edge": 0,
+            "expectedValue": -10,
+            "grade": "PASS",
+            "confidenceGrade": "B",
+            "recommendationScore": 53.8,
+            "modelSnapshot": {
+              "key": "seq:390",
+              "market": "SUM",
+              "pick": "짝",
+              "rawProbability": 50,
+              "probability": 50,
+              "odds": 1.8,
+              "marketProbability": 50,
+              "edge": 0,
+              "top1MarketPriorApplied": false,
+              "breakEvenProbability": 55.6,
+              "expectedValue": -10,
+              "valueGrade": "PASS",
+              "valueGradeScore": 52.7,
+              "valueGradeReason": "EV 음수",
+              "calibrationWeight": 0.61,
+              "signalConflictScore": 0,
+              "signalConflictLabel": "충돌 없음",
+              "decisionRiskScore": 0,
+              "decisionRiskReason": "승패 방향충돌 비적용 마켓",
+              "confidenceScore": 69.1,
+              "confidenceGrade": "B",
+              "recommendationScore": 53.8,
+              "precisionScore": 50,
+              "precisionConsensusFloor": 50,
+              "precisionConsensusMean": 50,
+              "precisionConsensusSpread": 0,
+              "precisionConsensusCount": 2,
+              "soccerLeagueGroup": "EPL",
+              "soccerDataQuality": 74.5,
+              "soccerRecentQuality": 1,
+              "soccerVenueQuality": 0.4,
+              "soccerScoringQuality": 1,
+              "soccerLineupQuality": 0.45,
+              "soccerMarketQuality": 0.879,
+              "soccerModelQuality": 0.77,
+              "soccerH2hQuality": 0,
+              "soccerCoverageLabel": "품질 74.5 · R 100 / V 40 / S 100 / XI 45 / MKT 88 / G 77 / H2H 0",
+              "soccerPriorFallback": false,
+              "detail": "전체 예상득점 · 기준 0 · EPL"
+            },
+            "marketSnapshot": {
+              "type": "other",
+              "betName": "축구 SUM",
+              "displayName": "축구 SUM",
+              "betTypeName": "일반 홀짝",
+              "line": null,
+              "handicap": null,
+              "baseValue": null,
+              "value": null,
+              "matchSeq": 390,
+              "gameNo": null
+            },
+            "resultStatus": "PENDING",
+            "actualLabel": null,
+            "resultNote": null
+          }
+        ],
+        "venueShadow": null,
+        "venueShadowResult": null,
+        "baseballReadyHold": null,
+        "baseballChallenger": null,
+        "footballLineup": null,
+        "footballPre": {
+          "stage": "PRE",
+          "capturedAt": 1798373924411,
+          "expectedHome": 1.73,
+          "expectedAway": 2.03,
+          "homeRecentSample": 5,
+          "awayRecentSample": 5,
+          "homeVenueSample": 2,
+          "awayVenueSample": 2,
+          "independentFormEvidence": {
+            "home": {
+              "source": "official-espn-form-v1",
+              "observedAt": 1798373907022,
+              "providerGameId": "401878736",
+              "eventIds": [
+                "401878740",
+                "401879208",
+                "401879210",
+                "401879221",
+                "401879227"
+              ]
+            },
+            "away": {
+              "source": "official-espn-form-v1",
+              "observedAt": 1798373907022,
+              "providerGameId": "401878736",
+              "eventIds": [
+                "401879202",
+                "401878742",
+                "401879213",
+                "401879222",
+                "401879225"
+              ]
+            }
+          }
+        },
+        "courtPre": null,
+        "footballPreResult": null,
+        "verificationStatus": "PENDING",
+        "verifiedAt": null,
+        "result": null
+      },
+      "offer": {
+        "key": "코번트리시티|첼시|1798380000000|soccer",
+        "gameKey": "코번트리:첼시",
+        "gameDate": "2026-12-27T14:00:00.000Z",
+        "gameDateMs": 1798380000000,
+        "gameDateStr": null,
+        "sport": "soccer",
+        "sportName": "축구",
+        "leagueCode": "52",
+        "league": "잉글랜드 프리미어리그",
+        "homeId": "998669",
+        "home": "코번트리 시티",
+        "awayId": "4034",
+        "away": "첼시",
+        "stadium": "코번트리빌딩소사이어티아레나",
+        "markets": [
+          {
+            "matchSeq": 386,
+            "type": "moneyline",
+            "betId": "1",
+            "betName": "축구 승무패",
+            "betTypeId": "1",
+            "betTypeName": "승무패",
+            "marketCode": 0,
+            "displayName": "축구 승무패",
+            "line": null,
+            "homeBased": false,
+            "rawHandiCode": 0,
+            "selections": [
+              {
+                "side": "win",
+                "label": "승",
+                "odds": 4.2,
+                "line": 0
+              },
+              {
+                "side": "draw",
+                "label": "무",
+                "odds": 3.95,
+                "line": 0
+              },
+              {
+                "side": "lose",
+                "label": "패",
+                "odds": 1.55,
+                "line": 0
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          },
+          {
+            "matchSeq": 387,
+            "type": "handicap",
+            "betId": "5",
+            "betName": "축구 핸디캡",
+            "betTypeId": "4",
+            "betTypeName": "일반 정수핸디캡",
+            "marketCode": 2,
+            "displayName": "축구 핸디캡",
+            "line": 1,
+            "homeBased": true,
+            "rawHandiCode": 2,
+            "selections": [
+              {
+                "side": "win",
+                "label": "승",
+                "odds": 2.22,
+                "line": 1
+              },
+              {
+                "side": "draw",
+                "label": "무",
+                "odds": 3.5,
+                "line": -1
+              },
+              {
+                "side": "lose",
+                "label": "패",
+                "odds": 2.5,
+                "line": -1
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          },
+          {
+            "matchSeq": 388,
+            "type": "handicap",
+            "betId": "5",
+            "betName": "축구 핸디캡",
+            "betTypeId": "4",
+            "betTypeName": "일반 정수핸디캡",
+            "marketCode": 2,
+            "displayName": "축구 핸디캡",
+            "line": 2,
+            "homeBased": true,
+            "rawHandiCode": 2,
+            "selections": [
+              {
+                "side": "win",
+                "label": "승",
+                "odds": 1.43,
+                "line": 2
+              },
+              {
+                "side": "draw",
+                "label": "무",
+                "odds": 4.55,
+                "line": -2
+              },
+              {
+                "side": "lose",
+                "label": "패",
+                "odds": 4.6,
+                "line": -2
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          },
+          {
+            "matchSeq": 389,
+            "type": "total",
+            "betId": "78",
+            "betName": "축구 언더오버",
+            "betTypeId": "7",
+            "betTypeName": "일반 언더오버",
+            "marketCode": 9,
+            "displayName": "축구 언더오버",
+            "line": 3.5,
+            "homeBased": false,
+            "rawHandiCode": 9,
+            "selections": [
+              {
+                "side": "win",
+                "label": "언더",
+                "odds": 1.42,
+                "line": 3.5
+              },
+              {
+                "side": "lose",
+                "label": "오버",
+                "odds": 2.38,
+                "line": 3.5
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          },
+          {
+            "matchSeq": 390,
+            "type": "other",
+            "betId": "17",
+            "betName": "축구 SUM",
+            "betTypeId": "9",
+            "betTypeName": "일반 홀짝",
+            "marketCode": 27,
+            "displayName": "축구 SUM",
+            "line": null,
+            "homeBased": false,
+            "rawHandiCode": 27,
+            "selections": [
+              {
+                "side": "win",
+                "label": "홀",
+                "odds": 1.8,
+                "line": 0
+              },
+              {
+                "side": "lose",
+                "label": "짝",
+                "odds": 1.8,
+                "line": 0
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          }
+        ],
+        "moneyline": [
+          {
+            "matchSeq": 386,
+            "type": "moneyline",
+            "betId": "1",
+            "betName": "축구 승무패",
+            "betTypeId": "1",
+            "betTypeName": "승무패",
+            "marketCode": 0,
+            "displayName": "축구 승무패",
+            "line": null,
+            "homeBased": false,
+            "rawHandiCode": 0,
+            "selections": [
+              {
+                "side": "win",
+                "label": "승",
+                "odds": 4.2,
+                "line": 0
+              },
+              {
+                "side": "draw",
+                "label": "무",
+                "odds": 3.95,
+                "line": 0
+              },
+              {
+                "side": "lose",
+                "label": "패",
+                "odds": 1.55,
+                "line": 0
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          }
+        ],
+        "handicaps": [
+          {
+            "matchSeq": 387,
+            "type": "handicap",
+            "betId": "5",
+            "betName": "축구 핸디캡",
+            "betTypeId": "4",
+            "betTypeName": "일반 정수핸디캡",
+            "marketCode": 2,
+            "displayName": "축구 핸디캡",
+            "line": 1,
+            "homeBased": true,
+            "rawHandiCode": 2,
+            "selections": [
+              {
+                "side": "win",
+                "label": "승",
+                "odds": 2.22,
+                "line": 1
+              },
+              {
+                "side": "draw",
+                "label": "무",
+                "odds": 3.5,
+                "line": -1
+              },
+              {
+                "side": "lose",
+                "label": "패",
+                "odds": 2.5,
+                "line": -1
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          },
+          {
+            "matchSeq": 388,
+            "type": "handicap",
+            "betId": "5",
+            "betName": "축구 핸디캡",
+            "betTypeId": "4",
+            "betTypeName": "일반 정수핸디캡",
+            "marketCode": 2,
+            "displayName": "축구 핸디캡",
+            "line": 2,
+            "homeBased": true,
+            "rawHandiCode": 2,
+            "selections": [
+              {
+                "side": "win",
+                "label": "승",
+                "odds": 1.43,
+                "line": 2
+              },
+              {
+                "side": "draw",
+                "label": "무",
+                "odds": 4.55,
+                "line": -2
+              },
+              {
+                "side": "lose",
+                "label": "패",
+                "odds": 4.6,
+                "line": -2
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          }
+        ],
+        "totals": [
+          {
+            "matchSeq": 389,
+            "type": "total",
+            "betId": "78",
+            "betName": "축구 언더오버",
+            "betTypeId": "7",
+            "betTypeName": "일반 언더오버",
+            "marketCode": 9,
+            "displayName": "축구 언더오버",
+            "line": 3.5,
+            "homeBased": false,
+            "rawHandiCode": 9,
+            "selections": [
+              {
+                "side": "win",
+                "label": "언더",
+                "odds": 1.42,
+                "line": 3.5
+              },
+              {
+                "side": "lose",
+                "label": "오버",
+                "odds": 2.38,
+                "line": 3.5
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          }
+        ],
+        "otherMarkets": [
+          {
+            "matchSeq": 390,
+            "type": "other",
+            "betId": "17",
+            "betName": "축구 SUM",
+            "betTypeId": "9",
+            "betTypeName": "일반 홀짝",
+            "marketCode": 27,
+            "displayName": "축구 SUM",
+            "line": null,
+            "homeBased": false,
+            "rawHandiCode": 27,
+            "selections": [
+              {
+                "side": "win",
+                "label": "홀",
+                "odds": 1.8,
+                "line": 0
+              },
+              {
+                "side": "lose",
+                "label": "짝",
+                "odds": 1.8,
+                "line": 0
+              }
+            ],
+            "status": {
+              "live": "N",
+              "matchState": null,
+              "protoStatus": "2",
+              "gameReject": "0",
+              "buyReject": "0",
+              "single": "1"
+            }
+          }
+        ]
+      },
+      "quoteObservedAt": 1798373903972,
+      "modelCommit": "125db863a2c22f7b667e0e879d8afa0d8e894e0c",
+      "runId": "52107257480",
+      "runAttempt": "1"
+    },
+    "provenance": {
+      "kind": "legacy-artifact",
+      "recordedBeforeKickoff": true,
+      "artifactCreatedAt": 1798373930000,
+      "artifactId": 17974668518,
+      "runId": 52107257480,
+      "originalFileSHA256": "80454e32060a0a04015334307fc70ff0f42ca11bee9cfec35573f788b67f5142",
+      "priorArtifactId": 17975359132,
+      "priorFileSHA256": "dac7ab2c714ccd7fc9ac058151c0cf4f93812117f6d67cbe07260c4aa4238a0a"
+    }
+  },
+  "prev": null
+}

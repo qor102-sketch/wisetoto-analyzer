@@ -1,0 +1,13 @@
+{
+  "schema": "wisetoto-shadow-ledger-v1",
+  "campaign": "goal-input-shadow-v1",
+  "entries": [
+    {
+      "key": "capture:live:betman:코번트리시티|첼시|1798380000000|축구:1798380000000",
+      "hash": "61ef3c8687974f9c46e19b53f1382ad1c385a04c0824ac4ffece7b5d8bf5588b",
+      "prev": null,
+      "path": "events/61ef3c8687974f9c46e19b53f1382ad1c385a04c0824ac4ffece7b5d8bf5588b.json"
+    }
+  ],
+  "head": "61ef3c8687974f9c46e19b53f1382ad1c385a04c0824ac4ffece7b5d8bf5588b"
+}
