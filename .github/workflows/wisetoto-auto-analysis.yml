@@ -23,10 +23,15 @@ concurrency:
 jobs:
   smoke:
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -62,8 +67,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' |
-            base64 -d | gzip -dc > /tmp/wisetoto-readonly-current-ledger.json
+          node automation/restore-operational-archives.mjs /tmp/wisetoto-readonly-archives /tmp/wisetoto-readonly-archive-ref.json
+          cp /tmp/wisetoto-readonly-archives/collect-first-state.json /tmp/wisetoto-readonly-current-ledger.json
           node automation/research/probe-espn-clock-live.mjs /tmp/wisetoto-readonly-current-ledger.json
       - name: Audit real independent football form coverage without creating PRE
         if: github.head_ref == 'fix/official-pre-durability-form-20261219'
@@ -295,6 +300,43 @@ jobs:
       - name: Verify automation bridge without fabricated game
         run: node automation/smoke.mjs
 
+  pre-recovery-readonly:
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/official-pre-large-archive-20261229'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Test oversized archives, corruption, retries and coverage
+        run: node --test automation/restore-operational-archives.test.mjs automation/pre-coverage-audit.test.mjs
+      - name: Restore actual operational data (no writes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node automation/restore-operational-archives.mjs /tmp/pre-audit /tmp/pre-audit-ref.json
+          pinned="$(jq -r .commit /tmp/pre-audit/operational-archive-manifest.json)"
+          gh api --header 'Accept: application/vnd.github+json' "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$pinned" --jq '{size,sha,encoding,contentLength:(.content|length)}'
+          export WISETOTO_STATE_ROOT=/tmp/pre-audit
+          node automation/restore-tracker.mjs
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            const r=assessTrackerRestore(JSON.parse(fs.readFileSync("/tmp/pre-audit/state.json")),JSON.parse(fs.readFileSync("/tmp/pre-audit/prior-public-history.json")));
+            console.log("RECOVERY_TRACKER_INTEGRITY "+JSON.stringify(r));
+            if(!r.ok)throw Error("RECOVERY_TRACKER_INTEGRITY_FAILURE");
+          '
+          sha256sum /tmp/pre-audit/{research-state,collect-first-state,prior-public-history,state}.json >/tmp/pre-audit.sha
+          node automation/pre-coverage-audit.mjs /tmp/pre-audit
+          sha256sum -c /tmp/pre-audit.sha
+
   auto-audit:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
@@ -317,73 +359,17 @@ jobs:
           mkdir -p automation-state
           rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json automation-state/official-postmatch.json automation-state/official-backlog-recovery.json automation-state/official-handicap-review.json
           node automation/restore-tracker.mjs
-      - name: Restore persistent pregame market evidence
+      - name: Restore persistent pregame market evidence and collection ledger (verified raw bytes)
         id: evidence_restore
-        # A 28-day research clock must never restart after GitHub 429/5xx.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          status="$(curl -sSL -w '%{http_code}' -o /tmp/evidence-ref.json \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=automation-data")"
-          case "$status" in
-            200)
-              jq -er '.content' /tmp/evidence-ref.json | base64 -d | gzip -dc > automation-state/research-state.json
-              node --input-type=module -e '
-                import fs from "node:fs";
-                const s=JSON.parse(fs.readFileSync("automation-state/research-state.json","utf8"));
-                if(s.schema!=="wisetoto-market-evidence-v1"||!Array.isArray(s.fixtures)||
-                  (s.pilot!==undefined&&s.pilot!==null&&
-                    (!Number.isFinite(s.pilot.startedAt)||s.pilot.startedAt<=0)))
-                  throw Error("Invalid research archive or fixed pilot start");
-              '
-              ;;
-            404)
-              if ! gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" >/dev/null; then
-                echo "RESEARCH_ARCHIVE_BRANCH_UNAVAILABLE" >&2
-                exit 1
-              fi
-              echo "RESEARCH_FIRST_RUN: branch exists; archive absent"
-              ;;
-            *)
-              echo "RESEARCH_RESTORE_FAILED: HTTP $status — refusing to reset 28-day pilot" >&2
-              exit 1
-              ;;
-          esac
-      - name: Restore 30-minute collection ledger
+        run: node automation/restore-operational-archives.mjs automation-state /tmp/evidence-ref.json
+      - name: Confirm 30-minute collection ledger from same pinned commit
         id: ledger_restore
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          status="$(curl -sSL -w '%{http_code}' -o /tmp/collect-ledger-ref.json \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data")"
-          case "$status" in
-            200)
-              jq -er '.content' /tmp/collect-ledger-ref.json | base64 -d | gzip -dc > automation-state/collect-first-state.json
-              node --input-type=module -e '
-                import fs from "node:fs";
-                const state=JSON.parse(fs.readFileSync("automation-state/collect-first-state.json","utf8"));
-                if(state.schema!=="wisetoto-collect-first-v1"||!Array.isArray(state.records))
-                  throw Error("Existing collection ledger has invalid schema; refusing replacement");
-              '
-              ;;
-            404)
-              # First-run absence is safe only if the archive branch itself is readable.
-              # An authorization/branch failure must never initialize an empty ledger.
-              if ! gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" >/dev/null; then
-                echo "COLLECT_LEDGER_BRANCH_UNAVAILABLE: cannot establish safe first-run baseline" >&2
-                exit 1
-              fi
-              echo "COLLECT_LEDGER_FIRST_RUN: file absent, archive branch confirmed"
-              ;;
-            *)
-              echo "COLLECT_LEDGER_RESTORE_FAILED: GitHub HTTP $status; refusing to overwrite prior data" >&2
-              exit 1
-              ;;
-          esac
+          test -s automation-state/collect-first-state.json
+          test -s automation-state/operational-archive-manifest.json
+          test -s automation-state/prior-public-history.json
       - name: Apply NBA deletion and preserve excluded-sport history before collection
         id: nba_optout
         if: steps.ledger_restore.outcome == 'success' && steps.evidence_restore.outcome == 'success'
@@ -421,15 +407,7 @@ jobs:
       - name: Check restored official PRE archive against published record IDs
         id: tracker_validate
         if: always() && steps.nba_optout.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > automation-state/prior-public-history.json; then
-            :
-          else
-            rm -f automation-state/prior-public-history.json
-          fi
-          node automation/official-pre-health.mjs --tracker-integrity
+        run: node automation/official-pre-health.mjs --tracker-integrity
       - name: Due match and verification preflight
         id: due
         if: steps.nba_optout.outcome == 'success'
