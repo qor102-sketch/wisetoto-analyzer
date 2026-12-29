@@ -31,7 +31,13 @@
       "hash": "a2d32d3b136ae9228580b327d15a4b8d0d712c63ccdd1089e95bf9144e98aa0e",
       "prev": "bb807eda3486fbf9c887fabbcfcca306b9e4dadeb2a0090b0ac77c03987dd099",
       "path": "events/a2d32d3b136ae9228580b327d15a4b8d0d712c63ccdd1089e95bf9144e98aa0e.json"
+    },
+    {
+      "key": "scan:52483458674:1",
+      "hash": "47b302dd4aec5eedec18980a9dfc9f0f813786e3c73eec15a5a4bbe633c70519",
+      "prev": "a2d32d3b136ae9228580b327d15a4b8d0d712c63ccdd1089e95bf9144e98aa0e",
+      "path": "events/47b302dd4aec5eedec18980a9dfc9f0f813786e3c73eec15a5a4bbe633c70519.json"
     }
   ],
-  "head": "a2d32d3b136ae9228580b327d15a4b8d0d712c63ccdd1089e95bf9144e98aa0e"
+  "head": "47b302dd4aec5eedec18980a9dfc9f0f813786e3c73eec15a5a4bbe633c70519"
 }
