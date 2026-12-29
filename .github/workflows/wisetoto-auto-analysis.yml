@@ -353,17 +353,39 @@ jobs:
           cp /tmp/pre-audit/tracker-restore-diagnostics.json /tmp/pre-recovery-originals/
           pinned="$(jq -r .commit /tmp/pre-audit/operational-archive-manifest.json)"
           tree="$(jq -r .tree /tmp/pre-audit/operational-archive-manifest.json)"
-          gh api "/repos/$GITHUB_REPOSITORY/git/trees/$tree" > /tmp/pre-recovery-originals/data-tree.json
-          for f in research-state.json.gz collect-first-state.json.gz research-public.json automation-history.json collect-first-public.json automation-health.json; do
-            sha="$(jq -er --arg f "$f" '.tree[]|select(.path==$f and .type=="blob")|.sha' /tmp/pre-recovery-originals/data-tree.json)"
-            gh api -H "Accept: application/vnd.github.raw+json" "/repos/$GITHUB_REPOSITORY/contents/$f?ref=$pinned" > "/tmp/pre-recovery-originals/$f"
-            test "$(git hash-object "/tmp/pre-recovery-originals/$f")" = "$sha"
-          done
+          # Binary-safe Node reader; do not pass binary data through the gh text transformer.
+          PINNED_DATA="$pinned" node --input-type=module -e '
+            import fs from "node:fs/promises";
+            import {githubRead,pinnedTree,readPinnedBlob} from "./automation/restore-operational-archives.mjs";
+            const api=githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN);
+            const snapshot=await pinnedTree(api,{commit:process.env.PINNED_DATA});
+            const root="/tmp/pre-recovery-originals/";
+            await fs.writeFile(root+"data-tree.json",JSON.stringify({sha:snapshot.tree,tree:snapshot.entries})+"\n");
+            for(const name of ["research-state.json.gz","collect-first-state.json.gz","research-public.json","automation-history.json","collect-first-public.json","automation-health.json"]){
+              const {raw,sha,size}=await readPinnedBlob(api,snapshot,name);
+              await fs.writeFile(root+name,raw);
+              console.log("BACKUP_BLOB "+name+" "+sha+" "+size);
+            }
+          '
           tracker_artifact="$(jq -er '.artifactId' /tmp/pre-audit/tracker-restore-diagnostics.json)"
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$tracker_artifact" > /tmp/pre-recovery-originals/tracker-artifact.json
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$tracker_artifact/zip" > /tmp/pre-recovery-originals/original-tracker.zip
-          tracker_digest="$(jq -er '.digest' /tmp/pre-recovery-originals/tracker-artifact.json)"
-          test "sha256:$(sha256sum /tmp/pre-recovery-originals/original-tracker.zip | cut -d' ' -f1)" = "$tracker_digest"
+          TRACKER_ARTIFACT="$tracker_artifact" node --input-type=module -e '
+            import fs from "node:fs/promises";
+            import {createHash} from "node:crypto";
+            import {githubRead} from "./automation/restore-operational-archives.mjs";
+            const api=githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN);
+            const path="/actions/artifacts/"+process.env.TRACKER_ARTIFACT;
+            const meta=await api(path);
+            const res=await fetch("https://api.github.com/repos/"+process.env.GITHUB_REPOSITORY+path+"/zip",{
+              headers:{Authorization:"Bearer "+process.env.GH_TOKEN,Accept:"application/vnd.github+json"},
+              signal:AbortSignal.timeout(30000)});
+            if(!res.ok)throw Error("TRACKER_BACKUP_HTTP_"+res.status);
+            const bytes=Buffer.from(await res.arrayBuffer());
+            const digest="sha256:"+createHash("sha256").update(bytes).digest("hex");
+            if(meta.digest!==digest||bytes.length!==meta.size_in_bytes)throw Error("TRACKER_BACKUP_DIGEST_OR_SIZE_MISMATCH");
+            await fs.writeFile("/tmp/pre-recovery-originals/tracker-artifact.json",JSON.stringify(meta)+"\n");
+            await fs.writeFile("/tmp/pre-recovery-originals/original-tracker.zip",bytes);
+            console.log("BACKUP_TRACKER "+meta.id+" "+digest);
+          '
           unzip -p /tmp/pre-recovery-originals/original-tracker.zip state.json > /tmp/pre-recovery-originals/original-state.json
           node --input-type=module -e '
             import fs from "node:fs";

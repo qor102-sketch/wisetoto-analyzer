@@ -73,7 +73,10 @@ test("browser timeout must not block archived tracker publication",async()=>{
  assert.ok(gen.includes("if: always()"));
  assert.ok(pub.includes("if: always()"));
  // The public-regression guard now lives in a dedicated, tested module.
- assert.match(gen,/node automation\/reconcile-public\.mjs \/tmp\/old-public-history-data\.json automation-state\/public-history\.json/);
+ assert.match(gen,/node automation\/reconcile-public\.mjs automation-state\/prior-public-history\.json automation-state\/public-history\.json/);
+ assert.match(gen,/test "\$current_sha" = "\$expected_sha"/);
+ assert.match(gen,/git hash-object automation-state\/prior-public-history\.json/);
+ assert.ok(!gen.includes("jq -r '.content'"));
  assert.match(reconciler,/PUBLIC_RECORD_REGRESSION/);
  assert.match(reconciler,/PUBLIC_LEDGER_RECONCILED/);
  // JSON file upload prevents ARG_MAX failures for 41+ archived records.
