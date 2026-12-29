@@ -1,0 +1,128 @@
+name: Isolated Shadow research cycle
+on:
+  pull_request:
+    branches: [research/goal-input-quality-20261227, main]
+  push:
+    branches: [research/shadow-executor-20261229]
+    paths: [research-clock.json]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: isolated-shadow-research-cycle
+  cancel-in-progress: false
+jobs:
+  research-cycle:
+    if: (github.event_name == 'pull_request' && github.head_ref == 'research/shadow-automation-20261229') || (github.event_name == 'push' && github.ref_name == 'research/shadow-executor-20261229')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WISETOTO_STATE_ROOT: /tmp/official-shadow-readonly
+      SHADOW_LEDGER_ROOT: ${{ github.workspace }}/shadow-ledger-checkout/ledger
+      SHADOW_MODEL_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Checkout append-only research ledger without write credentials
+        uses: actions/checkout@v4
+        with:
+          ref: research/shadow-ledger-20261229
+          path: shadow-ledger-checkout
+          persist-credentials: false
+      - name: Run complete isolated regression suite
+        run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Restore official read-only archive and independent result ledger
+        run: |
+          set -euo pipefail
+          echo "SHADOW_LEDGER_COMMIT=$(git -C shadow-ledger-checkout rev-parse HEAD)" >> "$GITHUB_ENV"
+          mkdir -p "$WISETOTO_STATE_ROOT"
+          node automation/restore-tracker.mjs
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' | base64 -d | gzip -dc > "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Select only already-saved official PRE and fresh exact offers
+        id: prep
+        run: node automation/shadow-cycle.mjs prepare
+      - name: Install app and browser only for eligible prospective captures
+        if: steps.prep.outputs.run == 'true'
+        run: |
+          cd WisetotoAnalyzer-LiveFree && npm install --no-audit --no-fund
+          cd .. && npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Start isolated browser
+        if: steps.prep.outputs.run == 'true'
+        run: |
+          cd WisetotoAnalyzer-LiveFree
+          npm run dev -- -p 3100 -H 127.0.0.1 > /tmp/shadow-dev.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3100/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/shadow-dev.log
+          exit 1
+      - name: Recheck fresh feed and source times after browser installation
+        id: fresh
+        if: steps.prep.outputs.run == 'true'
+        run: node automation/shadow-cycle.mjs prepare
+      - name: Run same-input candidates without production publishing
+        id: runner
+        if: steps.fresh.outputs.run == 'true'
+        env:
+          WISETOTO_URL: http://127.0.0.1:3100
+          WISETOTO_GOAL_INPUT_RESEARCH: "1"
+          WISETOTO_ISOLATED_GOAL_CAPTURE: "1"
+        run: node automation/runner.mjs
+      - name: Seal verified results and append-only update plan
+        if: always() && steps.prep.outcome == 'success'
+        env:
+          SHADOW_RUNNER_OUTCOME: ${{ steps.runner.outcome }}
+        run: |
+          set -euo pipefail
+          node automation/shadow-cycle.mjs finish
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          test -z "$(git -C shadow-ledger-checkout status --porcelain)"
+      - name: Upload validated append plan for independent ledger publisher
+        if: always() && steps.prep.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-append-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/shadow-append-plan.json
+          retention-days: 90
+          if-no-files-found: error
+  input-audit-135:
+    if: github.event_name == 'pull_request' && github.head_ref == 'research/shadow-automation-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WISETOTO_STATE_ROOT: /tmp/input-135-readonly
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 71271a436b3ba226504f56d9bf1097894217ab33
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify exact PR135 without changing its branch
+        run: node --test automation/market-input-deep-audit.test.mjs
+      - name: Verify live offers and original archive in isolated job
+        run: |
+          set -euo pipefail
+          mkdir -p "$WISETOTO_STATE_ROOT"
+          node automation/restore-tracker.mjs
+          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/market-input-deep-audit.mjs "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/input-135-audit.json
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-pr135-market-input-audit
+          path: /tmp/input-135-audit.json
+          retention-days: 90
+          if-no-files-found: error
