@@ -1,0 +1,155 @@
+# Install ONLY into a NEW isolated research repository's default branch.
+# Never copy to wisetoto-analyzer/main without separate approval.
+name: Scheduled isolated Shadow research
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: shadow-dedicated-ledger
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.repository == vars.SHADOW_DEDICATED_REPO && github.repository != 'qor102-sketch/wisetoto-analyzer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    env:
+      SHADOW_DEDICATED_REPO: ${{ vars.SHADOW_DEDICATED_REPO }}
+      SHADOW_DEDICATED_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      SHADOW_MODEL_COMMIT: ${{ vars.SHADOW_CODE_SHA }}
+      WISETOTO_STATE_ROOT: /tmp/official-shadow-readonly
+      SHADOW_LEDGER_ROOT: ${{ github.workspace }}/ledger-checkout/ledger
+      # Source token must be fine-grained, original repo ONLY, Contents/Actions READ.
+      GH_TOKEN: ${{ secrets.SHADOW_SOURCE_READ_TOKEN }}
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: qor102-sketch/wisetoto-analyzer
+          ref: ${{ vars.SHADOW_CODE_SHA }}
+          path: code
+          token: ${{ secrets.SHADOW_SOURCE_READ_TOKEN }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: research/shadow-ledger-20261229
+          path: ledger-checkout
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Require previous research plan archived before new capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '[.artifacts[] | select(.name | startswith("shadow-append-plan-")) | .name]' > /tmp/shadow-prior-names.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const names=JSON.parse(fs.readFileSync("/tmp/shadow-prior-names.json")),index=JSON.parse(fs.readFileSync("../ledger-checkout/ledger/index.json"));
+            const prior=names.find(n=>!n.startsWith("shadow-append-plan-"+process.env.GITHUB_RUN_ID+"-"));
+            if(prior&&!index.entries.some(e=>e.key==="scan:"+prior.replace("shadow-append-plan-","").replace("-",":")))throw Error("PREVIOUS_PLAN_NOT_ARCHIVED_RETRY_PUBLISH");
+          '
+      - name: Read official and research archives
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHADOW_MODEL_COMMIT"
+          echo "SHADOW_LEDGER_COMMIT=$(git -C ../ledger-checkout rev-parse HEAD)" >> "$GITHUB_ENV"
+          mkdir -p "$WISETOTO_STATE_ROOT"
+          GITHUB_REPOSITORY=qor102-sketch/wisetoto-analyzer node automation/restore-tracker.mjs
+          gh api "/repos/qor102-sketch/wisetoto-analyzer/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          gh api "/repos/qor102-sketch/wisetoto-analyzer/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' | base64 -d | gzip -dc > "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          sha256sum "$WISETOTO_STATE_ROOT/"*.json > "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Select exact eligible official PRE
+        id: prep
+        run: node automation/shadow-cycle.mjs prepare
+      - name: Install isolated app
+        if: steps.prep.outputs.run == 'true'
+        run: |
+          cd WisetotoAnalyzer-LiveFree && npm install --no-audit --no-fund
+          cd .. && npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          cd WisetotoAnalyzer-LiveFree
+          npm run dev -- -p 3100 -H 127.0.0.1 > /tmp/shadow-dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://127.0.0.1:3100/ >/dev/null && exit 0; sleep 2; done
+          exit 1
+      - name: Refresh pregame offers
+        id: fresh
+        if: steps.prep.outputs.run == 'true'
+        run: node automation/shadow-cycle.mjs prepare
+      - name: Compute same-time candidates
+        id: runner
+        if: steps.fresh.outputs.run == 'true'
+        env:
+          WISETOTO_URL: http://127.0.0.1:3100
+          WISETOTO_GOAL_INPUT_RESEARCH: '1'
+          WISETOTO_ISOLATED_GOAL_CAPTURE: '1'
+        run: node automation/runner.mjs
+      - name: Seal plan
+        if: always() && steps.prep.outcome == 'success'
+        env:
+          SHADOW_RUNNER_OUTCOME: ${{ steps.runner.outcome }}
+        run: |
+          node automation/shadow-cycle.mjs finish
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.prep.outcome == 'success'
+        with:
+          name: shadow-append-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/shadow-append-plan.json
+          retention-days: 90
+          if-no-files-found: error
+  publish:
+    if: always() && (needs.collect.result == 'success' || needs.collect.result == 'failure') && github.repository == vars.SHADOW_DEDICATED_REPO && github.repository != 'qor102-sketch/wisetoto-analyzer'
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # ONLY the new repo's GITHUB_TOKEN is available in this job.
+    # Never pass the official repo credential here.
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHADOW_PUBLISH_BRANCH: research/shadow-ledger-20261229
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/shadow-ledger-20261229
+          path: ledger-checkout
+      - uses: actions/checkout@v4
+        with:
+          repository: qor102-sketch/wisetoto-analyzer
+          ref: ${{ vars.SHADOW_CODE_SHA }}
+          path: code
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: shadow-append-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: plan
+      - name: Verify plan and fast-forward isolated data branch
+        run: |
+          set -euo pipefail
+          test "$(git -C code rev-parse HEAD)" = "${{ vars.SHADOW_CODE_SHA }}"
+          BASE=$(git -C ledger-checkout rev-parse HEAD)
+          ART_CREATED=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "shadow-append-plan-'${GITHUB_RUN_ID}'-'${GITHUB_RUN_ATTEMPT}'") | .created_at')
+          test -n "$ART_CREATED"
+          node code/automation/shadow-publish-local.mjs "$GITHUB_WORKSPACE/ledger-checkout/ledger" "$GITHUB_WORKSPACE/plan/shadow-append-plan.json" "$BASE" "$ART_CREATED" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          cd ledger-checkout
+          git fetch origin refs/heads/research/shadow-ledger-20261229
+          test "$(git rev-parse FETCH_HEAD)" = "$BASE"
+          git config user.name 'shadow-research'
+          git config user.email 'shadow-research@users.noreply.github.com'
+          git add ledger/index.json ledger/events
+          git diff --cached --quiet && exit 0
+          git commit -m "Append research run $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git push origin HEAD:refs/heads/research/shadow-ledger-20261229

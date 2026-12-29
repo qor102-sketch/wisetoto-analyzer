@@ -9,3 +9,5 @@
 - 결과는 원래 공식 tracker + 독립 ledger에서 동일 경기 ESPN provider ID 및 정규시간 결과가 모두 확인됐을 때만 append. 기존 capture에는 result를 덮어쓰지 않는다. unresolved는 pending으로 남긴다. 공식 기록 정정과 연구 결과 분리.
 - 매 실행 scan summary: capture/verified/pending, 오류/누락/중복, form 5/10, 후보별 동일 대조 MAE/Brier/Log Loss/적중, 개선/악화, 80/28 진행, 무결성. 원본 선택 규칙 고정과 calibrated argmax는 독립 보고. Elo는 진단만 (사전 모형 미검증), 미확보 후보는 보류. NBA/유료 API 없고 자동승격 금지.
 - 연구 자동화는 운영 기록·모형을 변경하지 않는다. 기존 캠페인 유지. native schedule은 별도 승인/별도 저장소 설정 필요. 실행 오류는 실패 및 다음 주기 재시도/알림으로 관리한다.
+
+별도 저장소 기본 브랜치용 native cron 템플릿: `docs/shadow-dedicated-scheduler.yml.example`. 20분 주기이며 원본 프로젝트에서는 활성화하지 않는다. 설정은 (1) 별도 저장소 생성, (2) 연구 원장 branch 복제, (3) 해당 저장소 variables SHADOW_DEDICATED_REPO 및 승인된 SHADOW_CODE_SHA, (4) 원본 저장소 Contents/Actions 읽기 전용 fine-grained token을 SHADOW_SOURCE_READ_TOKEN으로 등록, (5) native cron 파일을 별도 저장소 default에 설치. publish job은 별도 저장소의 GITHUB_TOKEN만 가지며 원본 저장소 token을 받지 않는다. 이전 plan 미발행 시 신규 capture를 차단하고 발행 job을 재시도한다. 원본 프로젝트의 운영 권한을 가진 외부 자동 발행 스케줄은 설정하지 않는다.

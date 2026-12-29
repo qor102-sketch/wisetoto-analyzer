@@ -12,7 +12,8 @@ import {CAPTURE_BRANCH,DATA_BRANCH,sha,hash,fixtureKey,loadLedger,planAppend,val
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),write=(p,x)=>fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
 const dir='automation-state',root=process.env.WISETOTO_STATE_ROOT,lroot=process.env.SHADOW_LEDGER_ROOT,runId=process.env.GITHUB_RUN_ID,attempt=process.env.GITHUB_RUN_ATTEMPT,ledgerCommit=process.env.SHADOW_LEDGER_COMMIT;
 const branch=process.env.GITHUB_HEAD_REF||process.env.GITHUB_REF_NAME;
-if(!root||!lroot||root===dir||!runId||!attempt||!/^([a-f0-9]{40})$/.test(ledgerCommit??'')||![CAPTURE_BRANCH,'research/shadow-automation-20261229'].includes(branch))throw Error('RESEARCH_BRANCH_ONLY');
+const dedicated=process.env.SHADOW_DEDICATED_REPO&&process.env.GITHUB_REPOSITORY===process.env.SHADOW_DEDICATED_REPO&&process.env.GITHUB_REPOSITORY!=='qor102-sketch/wisetoto-analyzer'&&['schedule','workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME)&&branch===process.env.SHADOW_DEDICATED_DEFAULT_BRANCH;
+if(!root||!lroot||root===dir||!runId||!attempt||!/^([a-f0-9]{40})$/.test(ledgerCommit??'')||(![CAPTURE_BRANCH,'research/shadow-automation-20261229'].includes(branch)&&!dedicated))throw Error('RESEARCH_BRANCH_ONLY');
 const original=read(root+'/state.json'),pub=read(root+'/prior-public-history.json'),ledger=read(root+'/collect-first-state.json'),integrity=assessTrackerRestore(original,pub);
 if(!integrity.ok)throw Error('OFFICIAL_ARCHIVE_INTEGRITY');
 const rawHashes=Object.fromEntries(['state.json','prior-public-history.json','collect-first-state.json'].map(f=>[f,sha(fs.readFileSync(root+'/'+f))]));

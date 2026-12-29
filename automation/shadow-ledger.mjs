@@ -24,7 +24,7 @@ export function validateCapture(c){
  require(fixtureKey(r)===fixtureKey(g)&&r.betmanIdentity===String(g.key??'').replace(/\|soccer$/,'|축구')&&r.fixtureKey===g.gameKey&&s.provider==='ESPN'&&/^\d+$/.test(String(s.id))&&/^\d+$/.test(String(s.homeId))&&/^\d+$/.test(String(s.awayId))&&s.homeId!==s.awayId&&typeof s.league==='string','CAPTURE_SOURCE_OR_ID');
  require(typeof c.modelCommit==='string'&&/^[a-f0-9]{40}$/.test(c.modelCommit)&&d.variants?.baseline&&d.variants?.noSecondShrink,'CAPTURE_MODEL');
  require(Object.values(d.variants).every(v=>Array.isArray(v)&&v.length===2&&v.every(x=>F(x)&&x>=0&&x<=6)),'CAPTURE_LAMBDA');
- require(Array.isArray(r.marketResults)&&Array.isArray(d.markets)&&d.markets.length>0&&Array.isArray(g.markets)&&distinct(r.marketResults.map(m=>m.key))&&distinct(d.markets.map(m=>m.key))&&distinct(g.markets.map(marketKey)),'CAPTURE_MARKET_DUPLICATE');
+ require(Array.isArray(r.marketResults)&&Array.isArray(d.markets)&&d.markets.length===r.marketResults.length&&d.markets.length>0&&Array.isArray(g.markets)&&distinct(r.marketResults.map(m=>m.key))&&distinct(d.markets.map(m=>m.key))&&distinct(g.markets.map(marketKey)),'CAPTURE_MARKET_DUPLICATE');
  // Unavailable markets remain explicit; a result cannot fill a missing price/vector.
  for(const m of d.markets){
   const p=r.marketResults.find(x=>x.key===m.key),q=g.markets.find(x=>marketKey(x)===m.key);
@@ -93,9 +93,12 @@ export function writePlan(root,plan){
 export function selectOffers(offers,officialRows,captures,{now,publishedAt,maxAgeMs=2*3600000,eligible}){
  const counts={seen:0,selected:0,duplicate:0,missingOfficial:0,identityConflict:0,marketConflict:0,staleOfficial:0,notEligible:0},selected=[];
  const pub=Date.parse(publishedAt);
+ const offerCounts=new Map(),betmanCounts=new Map();
+ for(const g of offers){if(!['soccer','축구'].includes(g.sport))continue;const k=fixtureKey(g),b=String(g.key??'');offerCounts.set(k,(offerCounts.get(k)??0)+1);betmanCounts.set(b,(betmanCounts.get(b)??0)+1);}
  for(const g of offers){
   if(!['soccer','축구'].includes(g.sport))continue;counts.seen++;
   if(!eligible(g,now)){counts.notEligible++;continue;}
+  if(offerCounts.get(fixtureKey(g))!==1||betmanCounts.get(String(g.key??''))!==1){counts.identityConflict++;continue;}
   if(!F(pub)||pub>now||now-pub>maxAgeMs){counts.staleOfficial++;continue;}
   const matches=officialRows.filter(r=>fixtureKey(r)===fixtureKey(g));
   if(matches.length!==1){counts[matches.length?'identityConflict':'missingOfficial']++;continue;}
@@ -108,4 +111,23 @@ export function selectOffers(offers,officialRows,captures,{now,publishedAt,maxAg
   selected.push({offer:g,official:r});counts.selected++;
  }
  return {selected,counts};
+}
+
+// Trusted external publisher checks the plan against the exact current Git ref.
+// It has no network/write authority here, and never permits file replacement.
+export function verifyAppendPlan(old,plan,{currentCommit,artifactCreatedAt,runId,attempt}){
+ require(plan?.schema==='shadow-append-plan-v1'&&plan.targetBranch===DATA_BRANCH&&plan.officialChanged===false&&plan.baseCommit===currentCommit&&plan.baseIndexHash===hash(old.index)&&plan.previousHead===old.index.head,'PUBLISH_BASE_OR_SCOPE');
+ require(F(artifactCreatedAt)&&artifactCreatedAt>0&&String(plan.summary?.runId)===String(runId)&&String(plan.summary?.attempt)===String(attempt),'PUBLISH_ARTIFACT_ID');
+ require(plan.index?.entries?.length>=old.index.entries.length&&hash(plan.index.entries.slice(0,old.index.entries.length))===hash(old.index.entries),'PUBLISH_PREFIX_CHANGED');
+ const suffix=plan.index.entries.slice(old.index.entries.length);
+ require(Object.keys(plan.files??{}).length===suffix.length&&suffix.length>0,'PUBLISH_FILES');
+ const evs=suffix.map(i=>{
+  const e=plan.files[i.path];require(e&&hash(e)===i.hash&&e.recordedAt<=artifactCreatedAt&&!old.keys.has(e.key),'PUBLISH_EVENT');
+  if(e.kind==='capture')require(artifactCreatedAt<e.payload.capture.record.startMs&&String(e.payload.capture.runId)===String(runId)&&String(e.payload.capture.runAttempt)===String(attempt),'PUBLISH_LATE_CAPTURE_OR_RUN');
+  const {prev,...event}=e;return event;
+ });
+ require(evs.filter(e=>e.kind==='scan'&&String(e.payload.runId)===String(runId)&&String(e.payload.attempt)===String(attempt)).length===1,'PUBLISH_SCAN');
+ const checked=planAppend(old,evs);
+ require(hash(checked.index)===hash(plan.index)&&hash(checked.files)===hash(plan.files),'PUBLISH_PLAN_CHANGED');
+ return checked;
 }

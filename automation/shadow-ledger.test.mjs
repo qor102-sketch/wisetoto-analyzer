@@ -37,3 +37,15 @@ test('only exact already-saved official PRE and fresh snapshot; no NBA or after 
  const bad=structuredClone(c.offer);bad.markets[0].line=1;assert.equal(selectOffers([bad],[r],new Map(),opts).counts.marketConflict,1);
  assert.equal(selectOffers([{...c.offer,sport:'basketball'}],[r],new Map(),opts).selected.length,0);
 });
+
+test('publisher rejects stale ref, modified prefix, late artifact and missing scan',async()=>{
+ const {verifyAppendPlan}=await import('./shadow-ledger.mjs'),old={...empty(),keys:new Set()},c=make();c.runId='1';c.runAttempt='2';
+ const s={kind:'scan',key:'scan:1:2',recordedAt:t-7000,payload:{runId:'1',attempt:'2',status:'OK'}};
+ const p=planAppend(old,[event(c),s]),plan={schema:'shadow-append-plan-v1',targetBranch:'research/shadow-ledger-20261229',baseCommit:'a'.repeat(40),baseIndexHash:hash(old.index),previousHead:null,index:p.index,files:p.files,summary:{runId:'1',attempt:'2'},officialChanged:false};
+ const opts={currentCommit:'a'.repeat(40),artifactCreatedAt:t-6000,runId:'1',attempt:'2'};
+ assert.equal(verifyAppendPlan(old,plan,opts).captures.size,1);
+ assert.throws(()=>verifyAppendPlan(old,plan,{...opts,currentCommit:'b'.repeat(40)}),/PUBLISH_BASE/);
+ assert.throws(()=>verifyAppendPlan(old,plan,{...opts,artifactCreatedAt:t+1}),/PUBLISH_LATE_CAPTURE/);
+ const x=structuredClone(plan);x.files[x.index.entries[0].path].payload.capture.record.id='tampered';assert.throws(()=>verifyAppendPlan(old,x,opts),/PUBLISH_EVENT/);
+ assert.equal(selectOffers([c.offer,c.offer],[{...c.record,capturedAt:t-30000}],new Map(),{now:t-20000,publishedAt:new Date(t-30000).toISOString(),eligible:()=>true}).counts.identityConflict,2);
+});
