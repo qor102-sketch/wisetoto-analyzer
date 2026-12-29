@@ -15,21 +15,36 @@ const require=(x,reason)=>{if(!x)throw Error(reason)};
 export const gitBlobHash=b=>createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");
 const digest=b=>createHash("sha256").update(b).digest("hex");
 const maxBytes=100*1024*1024;
-export async function getSnapshot(api,{commit}={}){
+export async function pinnedTree(api,{commit}={}){
  const head=commit??(await api("/git/ref/heads/automation-data")).object?.sha;
  require(shaOk(head),"ARCHIVE_REF_INVALID");
  const tree=(await api("/git/commits/"+head)).tree?.sha;
  require(shaOk(tree),"ARCHIVE_TREE_INVALID");
  const res=await api("/git/trees/"+tree);
  require(!res.truncated&&Array.isArray(res.tree),"ARCHIVE_TREE_INCOMPLETE");
+ return {head,tree,entries:res.tree};
+}
+export async function readPinnedBlob(api,snapshot,name){
+ const matches=snapshot.entries.filter(x=>x.path===name&&x.type==="blob");
+ require(matches.length===1,"ARCHIVE_MISSING_"+name);
+ const {sha,size}=matches[0];
+ require(shaOk(sha)&&Number.isSafeInteger(size)&&size>0&&size<=maxBytes,"ARCHIVE_BLOB_METADATA_"+name);
+ const raw=await api("/contents/"+name+"?ref="+snapshot.head,{binary:true});
+ require(Buffer.isBuffer(raw)&&raw.length===size&&gitBlobHash(raw)===sha,"ARCHIVE_BLOB_HASH_"+name);
+ return {raw,sha,size};
+}
+export async function readPublicHistory(api,opts={}){
+ const pinned=await pinnedTree(api,opts);
+ const {raw,sha,size}=await readPinnedBlob(api,pinned,"automation-history.json");
+ const value=JSON.parse(raw.toString("utf8"));
+ require(value?.schema==="wisetoto-public-history-v1"&&Array.isArray(value.records)&&Number.isFinite(Date.parse(value.publishedAt)),"ARCHIVE_OFFICIAL_HISTORY_INVALID");
+ return {value,sha,size,commit:pinned.head};
+}
+export async function getSnapshot(api,{commit}={}){
+ const pinned=await pinnedTree(api,{commit}),{head,tree}=pinned;
  const files={},manifest={commit:head,tree,files:{}};
  for(const [name,[local,schema,field,compressed]] of Object.entries(specs)){
-  const matches=res.tree.filter(x=>x.path===name&&x.type==="blob");
-  require(matches.length===1,"ARCHIVE_MISSING_"+name);
-  const {sha,size}=matches[0];
-  require(shaOk(sha)&&Number.isSafeInteger(size)&&size>0&&size<=maxBytes,"ARCHIVE_BLOB_METADATA_"+name);
-  const raw=await api("/contents/"+name+"?ref="+head,{binary:true});
-  require(Buffer.isBuffer(raw)&&raw.length===size&&gitBlobHash(raw)===sha,"ARCHIVE_BLOB_HASH_"+name);
+  const {raw,sha,size}=await readPinnedBlob(api,pinned,name);
   const bytes=compressed?gunzipSync(raw,{maxOutputLength:256*1024*1024}):raw;
   const value=JSON.parse(bytes.toString("utf8"));
   require(value?.schema===schema&&Array.isArray(value[field]),"ARCHIVE_SCHEMA_"+name);

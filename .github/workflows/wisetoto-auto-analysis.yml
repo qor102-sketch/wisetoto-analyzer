@@ -315,7 +315,7 @@ jobs:
         with:
           node-version: "24"
       - name: Test oversized archives, corruption, retries and coverage
-        run: node --test automation/restore-operational-archives.test.mjs automation/pre-coverage-audit.test.mjs
+        run: node --test automation/restore-operational-archives.test.mjs automation/pre-coverage-audit.test.mjs automation/pre-recovery-large-publish.test.mjs
       - name: Restore actual operational data (no writes)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -336,6 +336,52 @@ jobs:
           sha256sum /tmp/pre-audit/{research-state,collect-first-state,prior-public-history,state}.json >/tmp/pre-audit.sha
           node automation/pre-coverage-audit.mjs /tmp/pre-audit
           sha256sum -c /tmp/pre-audit.sha
+
+      - name: Checkout exact independent research ledger (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: d392515623bc42a467537d77c2250e171dd596ae
+          path: pre-recovery-shadow-ledger
+          persist-credentials: false
+      - name: Back up original operational and research files before deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pre-recovery-originals
+          cp /tmp/pre-audit/operational-archive-manifest.json /tmp/pre-recovery-originals/
+          cp /tmp/pre-audit/tracker-restore-diagnostics.json /tmp/pre-recovery-originals/
+          pinned="$(jq -r .commit /tmp/pre-audit/operational-archive-manifest.json)"
+          tree="$(jq -r .tree /tmp/pre-audit/operational-archive-manifest.json)"
+          gh api "/repos/$GITHUB_REPOSITORY/git/trees/$tree" > /tmp/pre-recovery-originals/data-tree.json
+          for f in research-state.json.gz collect-first-state.json.gz research-public.json automation-history.json collect-first-public.json automation-health.json; do
+            sha="$(jq -er --arg f "$f" '.tree[]|select(.path==$f and .type=="blob")|.sha' /tmp/pre-recovery-originals/data-tree.json)"
+            gh api -H "Accept: application/vnd.github.raw+json" "/repos/$GITHUB_REPOSITORY/contents/$f?ref=$pinned" > "/tmp/pre-recovery-originals/$f"
+            test "$(git hash-object "/tmp/pre-recovery-originals/$f")" = "$sha"
+          done
+          tracker_artifact="$(jq -er '.artifactId' /tmp/pre-audit/tracker-restore-diagnostics.json)"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$tracker_artifact" > /tmp/pre-recovery-originals/tracker-artifact.json
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$tracker_artifact/zip" > /tmp/pre-recovery-originals/original-tracker.zip
+          tracker_digest="$(jq -er '.digest' /tmp/pre-recovery-originals/tracker-artifact.json)"
+          test "sha256:$(sha256sum /tmp/pre-recovery-originals/original-tracker.zip | cut -d' ' -f1)" = "$tracker_digest"
+          unzip -p /tmp/pre-recovery-originals/original-tracker.zip state.json > /tmp/pre-recovery-originals/original-state.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+            assert.deepEqual(JSON.parse(fs.readFileSync("/tmp/pre-recovery-originals/original-state.json")),JSON.parse(fs.readFileSync("/tmp/pre-audit/state.json")));
+          '
+          git -C pre-recovery-shadow-ledger archive --format=zip HEAD ledger > /tmp/pre-recovery-originals/shadow-ledger.zip
+          git -C pre-recovery-shadow-ledger rev-parse HEAD > /tmp/pre-recovery-originals/shadow-ledger-commit.txt
+          printf '%s\n' "$pinned" > /tmp/pre-recovery-originals/data-commit.txt
+          (cd /tmp/pre-recovery-originals && sha256sum * > SHA256SUMS && sha256sum -c SHA256SUMS)
+          echo "PRE_RECOVERY_BACKUP data=$pinned tracker=$tracker_artifact shadow=$(cat /tmp/pre-recovery-originals/shadow-ledger-commit.txt)"
+      - name: Keep verified pre-deployment originals
+        uses: actions/upload-artifact@v4
+        with:
+          name: pre-recovery-originals
+          path: /tmp/pre-recovery-originals/
+          retention-days: 90
+          if-no-files-found: error
 
   auto-audit:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -555,10 +601,13 @@ jobs:
           set -euo pipefail
           test -s automation-state/state.json
           node automation/publish.mjs
-          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" > /tmp/old-public-history.json
-          jq -r '.content' /tmp/old-public-history.json | base64 -d > /tmp/old-public-history-data.json
-          node automation/reconcile-public.mjs /tmp/old-public-history-data.json automation-state/public-history.json
-          current_sha="$(jq -er .sha /tmp/old-public-history.json)"
+          # Reconcile only with the exact byte-verified prior history captured at restore.
+          # Reading Contents JSON .content here repeats the 1 MiB outage; compare only SHA.
+          current_sha="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq .sha)"
+          expected_sha="$(jq -er '.files["automation-history.json"].sha' automation-state/operational-archive-manifest.json)"
+          test "$current_sha" = "$expected_sha"
+          test "$(git hash-object automation-state/prior-public-history.json)" = "$expected_sha"
+          node automation/reconcile-public.mjs automation-state/prior-public-history.json automation-state/public-history.json
           PUBLIC_SHA="$current_sha" node --input-type=module -e '
             import fs from "node:fs";
             import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
@@ -611,17 +660,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ ! -s automation-state/scan-health.json ]; then exit 0; fi
-          encoded="$(base64 -w 0 automation-state/scan-health.json)"
-          current="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-health.json?ref=automation-data" --jq .sha 2>/dev/null || true)"
-          if [ -n "$current" ]; then
-            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
-              -f branch="automation-data" -f message="Scan health heartbeat" \
-              -f sha="$current" -f content="$encoded" >/dev/null
-          else
-            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
-              -f branch="automation-data" -f message="Initialize scan health heartbeat" \
-              -f content="$encoded" >/dev/null
-          fi
+          # File-based request body avoids Linux's approximately 128 KiB argument cap.
+          set -euo pipefail
+          current="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-health.json?ref=automation-data" --jq .sha)"
+          CURRENT_SHA="$current" node --input-type=module -e '
+            import fs from "node:fs";
+            if(!/^[a-f0-9]{40}$/.test(process.env.CURRENT_SHA??""))throw Error("HEALTH_SHA_UNAVAILABLE");
+            fs.writeFileSync("/tmp/wisetoto-health-put.json",JSON.stringify({
+              branch:"automation-data",message:"Scan health heartbeat",sha:process.env.CURRENT_SHA,
+              content:fs.readFileSync("automation-state/scan-health.json").toString("base64")
+            }));
+          '
+          gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" --input /tmp/wisetoto-health-put.json >/dev/null
       - name: Summarize OOS report
         if: steps.sample_gate.outputs.browser_needed == 'true'
         run: if [ -s automation-state/report.md ]; then cat automation-state/report.md >> "$GITHUB_STEP_SUMMARY"; fi
