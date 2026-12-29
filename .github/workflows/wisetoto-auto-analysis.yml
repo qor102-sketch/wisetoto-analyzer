@@ -338,7 +338,7 @@ jobs:
           sha256sum -c /tmp/pre-audit.sha
 
   auto-audit:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
