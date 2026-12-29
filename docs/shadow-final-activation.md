@@ -1,0 +1,11 @@
+# 독립 연구 저장소 활성화 전 체크리스트 (미승인 상태)
+- 원본 저장소와 기존 PR에는 변경을 발행하지 않는다. 새 연구 전용 저장소 생성, access token/권한 설정, branch rules 적용 및 schedule 활성화는 각각 승인 후에만 작업한다.
+- 후보 저장소 이름은 `qor102-sketch/wisetoto-shadow-research` (아직 생성하지 않음). 기본 브랜치에는 trusted publisher 네 파일만 설치: 승인된 원본 SHA의 `automation/shadow-ledger.mjs`, `shadow-monitor.mjs`, `shadow-scheduler-guard.mjs`, `shadow-publish-final.mjs`를 `publisher/` 아래 바이트 그대로 복사. 원장 브랜치의 기존 파일을 해시 검증 후 복제한다.
+- variables: SHADOW_DEDICATED_REPO=실제 분리 저장소 이름, SHADOW_CODE_SHA=별도 승인된 40자리 SHA. Secrets: SHADOW_SOURCE_READ_TOKEN (fine-grained, 원본 저장소만 Contents/Actions Read; 다른 repo 및 write/administration 없음). 기본 GITHUB_TOKEN은 read-only, collect contents/actions read, publish는 해당 연구 저장소 contents write/actions read만. 원본 인증 정보는 checkout 및 archive restore 단계에만 전달. publisher는 원본 checkout도 source token도 받지 않는다.
+- `docs/shadow-dedicated-scheduler.yml.example`를 기본 브랜치의 workflow 파일로 설치하되 schedule은 주석 상태. manual collect → 오류/복구 테스트 → 사용자 승인 후 cron 7,27,47 * * * * 를 on 아래 추가. native GitHub schedule은 지연/누락 가능; 정확한 20분 SLA 보장하지 않음. 새 연구 저장소가 public이면 무료 standard runner; private라면 무료 사용량/초과 과금 차단 여부 확인 후 실행(유료 인프라 금지).
+- 과거 실행 중 index에 반영되지 않은 plan/intent를 모두 조회(페이지네이션). plan 없는 실행도 intent 단계가 skipped였다는 증명이 필요. 불확실하면 신규 capture 금지. 복구는 동일 workflow ID의 exact run/attempt, GitHub artifact sha256, pre-kickoff artifact timestamp, 원장 base/hash 검증 후 manual recover 입력. 이미 커밋된 plan 재발행은 정확히 동일할 때만 no-op. 충돌은 force/rebase 없이 중단. Git push는 network retry 3회. 새 capture 이전에는 모든 미발행 plan을 해결해야 함.
+- intent는 있지만 plan이 없는 실패: 자동 재예측으로 덮어쓰지 않음. 실패 경위 및 당시 artifact/로그 검토, 독립 검증 및 사용자 승인 전에는 신규 capture 보류. artifact 만료/누락도 동일. 데이터 없는 경기 신규 생성 금지.
+- 65분~180분 연구 잠금(artifact 생성 시각도 65분 이상 남을 때만 인정). official publishedAt 2시간, fetch/lock 및 form/lock 5분 이내. upstream 제공 시각이 없는 quote는 fetch 시각만 입증 가능(공급자 내부 최신성은 미확인). 시간 부족/자료 부족/시장 충돌은 보류한다.
+- Git branch protection/ruleset: force-push/deletion 차단, data branch 편집 권한 제한, 기본 브랜치는 승인 검토. 연구 writer의 유일한 fast-forward 규칙과 충돌하지 않도록 실제 권한 테스트 필요. GitHub Free/private ruleset 지원 여부 확인, 유료 업그레이드 금지. Git 기록 자체는 삭제 방지 정책 없이는 영구 불변이 아님.
+- 알림: GitHub workflow failure notify 활성화 설정을 사용자에게 확인; 기존 읽기전용 일일 보고 작업에서 capture/verified/pending, 선택 보류 이유, unreconciled, 실패 run 및 미발행 intent/plan을 조회. 운영 data 수정 금지.
+- Shadow 캠페인 80경기 및 28일 유지, 모델 승격은 수동 승인. 기존 PRE/TOP1/결과/연구 기록은 변경하지 않음. Elo 진단 후보는 선행 데이터 및 모델 검증 부족 시 적용하지 않음.

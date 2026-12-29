@@ -91,26 +91,27 @@ export function writePlan(root,plan){
 }
 // Exact official-PRE gate before any runner input. No guessed IDs, changed market line or stale snapshot.
 export function selectOffers(offers,officialRows,captures,{now,publishedAt,maxAgeMs=2*3600000,eligible}){
- const counts={seen:0,selected:0,duplicate:0,missingOfficial:0,identityConflict:0,marketConflict:0,staleOfficial:0,notEligible:0},selected=[];
+ const counts={seen:0,selected:0,duplicate:0,missingOfficial:0,identityConflict:0,marketConflict:0,staleOfficial:0,notEligible:0},selected=[],decisions=[];
  const pub=Date.parse(publishedAt);
  const offerCounts=new Map(),betmanCounts=new Map();
  for(const g of offers){if(!['soccer','축구'].includes(g.sport))continue;const k=fixtureKey(g),b=String(g.key??'');offerCounts.set(k,(offerCounts.get(k)??0)+1);betmanCounts.set(b,(betmanCounts.get(b)??0)+1);}
  for(const g of offers){
-  if(!['soccer','축구'].includes(g.sport))continue;counts.seen++;
-  if(!eligible(g,now)){counts.notEligible++;continue;}
-  if(offerCounts.get(fixtureKey(g))!==1||betmanCounts.get(String(g.key??''))!==1){counts.identityConflict++;continue;}
-  if(!F(pub)||pub>now||now-pub>maxAgeMs){counts.staleOfficial++;continue;}
+  if(!['soccer','축구'].includes(g.sport)){decisions.push({sport:g.sport,league:g.league,home:g.home,away:g.away,startMs:g.gameDateMs,reason:'OUT_OF_RESEARCH_SCOPE'});continue;}counts.seen++;
+  const report=reason=>decisions.push({key:g.key,league:g.league,home:g.home,away:g.away,startMs:g.gameDateMs,reason});
+  if(!eligible(g,now)){counts.notEligible++;report('OUTSIDE_ELIGIBLE_WINDOW_OR_INVALID_OFFER');continue;}
+  if(offerCounts.get(fixtureKey(g))!==1||betmanCounts.get(String(g.key??''))!==1){counts.identityConflict++;report('FIXTURE_ID_CONFLICT');continue;}
+  if(!F(pub)||pub>now||now-pub>maxAgeMs){counts.staleOfficial++;report('STALE_OFFICIAL_PRE');continue;}
   const matches=officialRows.filter(r=>fixtureKey(r)===fixtureKey(g));
-  if(matches.length!==1){counts[matches.length?'identityConflict':'missingOfficial']++;continue;}
+  if(matches.length!==1){counts[matches.length?'identityConflict':'missingOfficial']++;report(matches.length?'FIXTURE_ID_CONFLICT':'OFFICIAL_PRE_MISSING');continue;}
   const r=matches[0];
-  if(!r.id||r.betmanIdentity!==String(g.key??'').replace(/\|soccer$/,'|축구')||r.fixtureKey!==g.gameKey||r.verificationStatus!=='PENDING'||r.result!=null||!F(r.capturedAt)||r.capturedAt>now||r.capturedAt>=r.startMs||!r.marketResults?.length){counts.identityConflict++;continue;}
-  if(captures.has(r.id)||[...captures.values()].some(c=>fixtureKey(c.record)===fixtureKey(r))){counts.duplicate++;continue;}
+  if(!r.id||r.betmanIdentity!==String(g.key??'').replace(/\|soccer$/,'|축구')||r.fixtureKey!==g.gameKey||r.verificationStatus!=='PENDING'||r.result!=null||!F(r.capturedAt)||r.capturedAt>now||r.capturedAt>=r.startMs||!r.marketResults?.length){counts.identityConflict++;report('FIXTURE_ID_CONFLICT');continue;}
+  if(captures.has(r.id)||[...captures.values()].some(c=>fixtureKey(c.record)===fixtureKey(r))){counts.duplicate++;report('ALREADY_LOCKED');continue;}
   const gm=g.markets??[],rm=r.marketResults;
-  if(gm.length!==rm.length||!distinct(gm.map(marketKey))||!distinct(rm.map(marketKey))||rm.some(m=>!gm.some(x=>keySignature(x)===keySignature(m)))){counts.marketConflict++;continue;}
+  if(gm.length!==rm.length||!distinct(gm.map(marketKey))||!distinct(rm.map(marketKey))||rm.some(m=>!gm.some(x=>keySignature(x)===keySignature(m)))){counts.marketConflict++;report('MARKET_ID_TYPE_LINE_CONFLICT');continue;}
   // Filter by exact original market IDs; do not silently add markets after official PRE.
-  selected.push({offer:g,official:r});counts.selected++;
+  selected.push({offer:g,official:r});counts.selected++;report('SELECTED');
  }
- return {selected,counts};
+ return {selected,counts,decisions};
 }
 
 // Trusted external publisher checks the plan against the exact current Git ref.
