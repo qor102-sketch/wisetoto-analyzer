@@ -1,0 +1,1142 @@
+{
+  "kind": "scan",
+  "key": "scan:52417888825:1",
+  "recordedAt": 1798504465036,
+  "payload": {
+    "runId": "52417888825",
+    "attempt": "1",
+    "status": "STALE_OFFICIAL_PRE",
+    "summary": {
+      "schema": "shadow-report-v1",
+      "generatedAt": "2026-12-29T00:34:25.036Z",
+      "runId": "52417888825",
+      "attempt": "1",
+      "status": "STALE_OFFICIAL_PRE",
+      "officialPublishedAt": "2026-12-28T01:30:13.750Z",
+      "officialIntegrity": {
+        "published": 112,
+        "restored": 112,
+        "previousLocks": 129,
+        "restoredLocks": 129
+      },
+      "newCaptures": 0,
+      "newVerified": 0,
+      "totalCaptures": 1,
+      "verified": 1,
+      "pending": 0,
+      "selection": {
+        "seen": 18,
+        "selected": 0,
+        "duplicate": 0,
+        "missingOfficial": 0,
+        "identityConflict": 0,
+        "marketConflict": 0,
+        "staleOfficial": 0,
+        "notEligible": 18
+      },
+      "offerCount": 18,
+      "sourceError": null,
+      "held": [],
+      "pendingReasons": [],
+      "formCoverage": {
+        "captured": 1,
+        "bothFive": 1,
+        "bothTen": 0,
+        "run": null
+      },
+      "candidateMetrics": {
+        "version": "goal-input-shadow-v1",
+        "locks": 1,
+        "cohorts": {
+          "noSecondShrink": {
+            "fixtures": 1,
+            "mae": {
+              "baseline": [
+                0.73,
+                0.9700000000000002,
+                0.2400000000000002,
+                1.7000000000000002
+              ],
+              "candidate": [
+                0.7596058033413526,
+                0.8228414038991154,
+                0.06323560055776278,
+                1.582447207240468
+              ]
+            },
+            "markets": {
+              "1X2 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.4557168520420676,
+                  "logLoss": 0.7910245694365129
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.4146160964658283,
+                  "logLoss": 0.7376292334996148
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "1X2 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.3877911237231593,
+                  "logLoss": 0.7064418508097353
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.3631217486857572,
+                  "logLoss": 0.6742081002504429
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "1X2 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.3877911237231593,
+                  "logLoss": 0.7064418508097353
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.3631217486857572,
+                  "logLoss": 0.6742081002504429
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +1 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.8884572621629878,
+                  "logLoss": 1.3567120521681586
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.8258250456338416,
+                  "logLoss": 1.2649980665733507
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +1 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.7937173762389077,
+                  "logLoss": 1.2358057996269625
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.755492926948039,
+                  "logLoss": 1.1819586865036111
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +1 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.7937173762389077,
+                  "logLoss": 1.2358057996269625
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.755492926948039,
+                  "logLoss": 1.1819586865036111
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +2 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 1.313546464186831,
+                  "logLoss": 1.998796640543659
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 1.2708504251200112,
+                  "logLoss": 1.95136243570272
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +2 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 1.2213154795280114,
+                  "logLoss": 1.8594408777996554
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 1.195515741170361,
+                  "logLoss": 1.8323435129575516
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +2 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 1.2213154795280114,
+                  "logLoss": 1.8594408777996554
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 1.195515741170361,
+                  "logLoss": 1.8323435129575516
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "U/O 3.5 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.46407452979068353,
+                  "logLoss": 0.6572058099474646
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.39769081433608655,
+                  "logLoss": 0.590447737874342
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "U/O 3.5 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.5636480275038278,
+                  "logLoss": 0.7568774852355891
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.5146155367071351,
+                  "logLoss": 0.7077637468475148
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 1,
+                "improved": 0,
+                "worsened": 0
+              },
+              "U/O 3.5 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.5636480275038278,
+                  "logLoss": 0.7568774852355891
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.5146155367071351,
+                  "logLoss": 0.7077637468475148
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "SUM RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.49945801438801357,
+                  "logLoss": 0.6926051948948682
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.4996193838463113,
+                  "logLoss": 0.6927665643878717
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "SUM CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.49966935381636524,
+                  "logLoss": 0.692816534364258
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.4997678069075613,
+                  "logLoss": 0.692914987463333
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "SUM CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.49966935381636524,
+                  "logLoss": 0.692816534364258
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.4997678069075613,
+                  "logLoss": 0.692914987463333
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              }
+            },
+            "spanDays": 0,
+            "progress": {
+              "verified": 1,
+              "target": 80,
+              "days": 0,
+              "targetDays": 28
+            },
+            "manualReviewReady": false
+          },
+          "league": {
+            "fixtures": 1,
+            "mae": {
+              "baseline": [
+                0.73,
+                0.9700000000000002,
+                0.2400000000000002,
+                1.7000000000000002
+              ],
+              "candidate": [
+                0.6755568829790408,
+                1.0353134017313654,
+                0.3597565187523246,
+                1.7108702847104063
+              ]
+            },
+            "markets": {
+              "1X2 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.4557168520420676,
+                  "logLoss": 0.7910245694365129
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.46050146352263793,
+                  "logLoss": 0.7982091859083611
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "1X2 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.3877911237231593,
+                  "logLoss": 0.7064418508097353
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.39078408929879715,
+                  "logLoss": 0.7107268831443814
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "1X2 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.3877911237231593,
+                  "logLoss": 0.7064418508097353
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.39078408929879715,
+                  "logLoss": 0.7107268831443814
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +1 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.8884572621629878,
+                  "logLoss": 1.3567120521681586
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.9011130804718387,
+                  "logLoss": 1.3783254083224836
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +1 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.7937173762389077,
+                  "logLoss": 1.2358057996269625
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.8015317559954057,
+                  "logLoss": 1.2481974701956204
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +1 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.7937173762389077,
+                  "logLoss": 1.2358057996269625
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.8015317559954057,
+                  "logLoss": 1.2481974701956204
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +2 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 1.313546464186831,
+                  "logLoss": 1.998796640543659
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 1.3216363644964528,
+                  "logLoss": 2.003305268187054
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +2 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 1.2213154795280114,
+                  "logLoss": 1.8594408777996554
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 1.226072507558602,
+                  "logLoss": 1.8619877699349645
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "H +2 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 1.2213154795280114,
+                  "logLoss": 1.8594408777996554
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 1.226072507558602,
+                  "logLoss": 1.8619877699349645
+                },
+                "officialAccuracy": 0,
+                "draw": {
+                  "baseline": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 1,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": 0,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "U/O 3.5 RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.46407452979068353,
+                  "logLoss": 0.6572058099474646
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.5134791339067242,
+                  "logLoss": 0.7066271227387115
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 1,
+                "improved": 0,
+                "worsened": 1
+              },
+              "U/O 3.5 CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 0,
+                  "brier": 0.5636480275038278,
+                  "logLoss": 0.7568774852355891
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.5992188605713079,
+                  "logLoss": 0.7926712097933863
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 1,
+                "improved": 0,
+                "worsened": 0
+              },
+              "U/O 3.5 CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.5636480275038278,
+                  "logLoss": 0.7568774852355891
+                },
+                "candidate": {
+                  "hit": 0,
+                  "brier": 0.5992188605713079,
+                  "logLoss": 0.7926712097933863
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 1,
+                "improved": 0,
+                "worsened": 1
+              },
+              "SUM RAW": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.49945801438801357,
+                  "logLoss": 0.6926051948948682
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.49931138721931523,
+                  "logLoss": 0.6924585676703604
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "SUM CALIBRATED": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.49966935381636524,
+                  "logLoss": 0.692816534364258
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.49957988976029744,
+                  "logLoss": 0.6927270702955194
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              },
+              "SUM CALIBRATED_FIXED_PRE_RULE": {
+                "n": 1,
+                "baseline": {
+                  "hit": 1,
+                  "brier": 0.49966935381636524,
+                  "logLoss": 0.692816534364258
+                },
+                "candidate": {
+                  "hit": 1,
+                  "brier": 0.49957988976029744,
+                  "logLoss": 0.6927270702955194
+                },
+                "officialAccuracy": 1,
+                "draw": {
+                  "baseline": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  },
+                  "candidate": {
+                    "actual": 0,
+                    "predicted": 0,
+                    "hit": 0,
+                    "recall": null,
+                    "precision": null
+                  }
+                },
+                "improvedVsOfficial": 0,
+                "worsenedVsOfficial": 0,
+                "improved": 0,
+                "worsened": 0
+              }
+            },
+            "spanDays": 0,
+            "progress": {
+              "verified": 1,
+              "target": 80,
+              "days": 0,
+              "targetDays": 28
+            },
+            "manualReviewReady": false
+          }
+        },
+        "officialChanged": false,
+        "autoPromote": false
+      },
+      "ledgerIntegrity": true,
+      "officialChanged": false,
+      "autoPromote": false,
+      "campaign": {
+        "target": 80,
+        "targetDays": 28,
+        "verified": 1,
+        "spanDays": 0
+      },
+      "runnerError": null
+    }
+  },
+  "prev": "566ee7044b4a059fd88ba8321cdd9ab09731b4b00e5eec4f278f7dbf85b9cc7d"
+}
