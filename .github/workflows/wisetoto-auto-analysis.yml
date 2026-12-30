@@ -37,6 +37,9 @@ jobs:
           node-version: "24"
       - name: Run immutable-record unit tests
         run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Probe deployed public history against canonical ledger (read-only)
+        if: github.head_ref == 'fix/public-history-pagination-20261230'
+        run: node automation/public-history-live-audit.mjs
       - name: Audit real official tracker backup recovery without publishing
         if: github.head_ref == 'fix/official-pre-archive-restore-20261219'
         env:
