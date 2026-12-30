@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-30T10:28:36.274Z",
+  "scannedAt": "2026-12-30T10:38:39.118Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18232740435,
-        "createdAt": "2026-12-30T10:19:49Z",
-        "workflowRunId": 52729326337,
+        "artifactId": 18232184631,
+        "createdAt": "2026-12-30T10:29:50Z",
+        "workflowRunId": 52730924329,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18232740435,
-            "createdAt": "2026-12-30T10:19:49Z",
+            "artifactId": 18232184631,
+            "createdAt": "2026-12-30T10:29:50Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 113,
             "missing": 0,
@@ -98,7 +98,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798626521221,
+    "at": 1798627123056,
     "eligible": 7,
     "settled": 0,
     "marketHit": 0,
@@ -112,7 +112,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798626521446,
+    "at": 1798627123300,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -128,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798626587705,
+    "at": 1798627186702,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
