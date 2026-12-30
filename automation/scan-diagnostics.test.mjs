@@ -28,3 +28,35 @@ test('successful retry uses only actual fresh offer; no stale data synthesized',
  let n=0;const q=await liveFeed('https://example.invalid',{fetchFn:async()=>++n===1?new Response('{}',{status:502}):new Response(JSON.stringify({ok:true,games:[{sport:'soccer',home:'A'}]})),sleep:async()=>{}});
  assert.equal(q.attempt,2);assert.equal(q.diagnostics.length,2);assert.equal(q.diagnostics[1].cause,'OK');assert.equal(q.payload.games.length,1);
 });
+
+test('malformed JSON is parsing failure, never a network failure; request time and phase retained',async()=>{
+ const {liveFeed}=await import('./feed.mjs');
+ await assert.rejects(liveFeed('https://example.invalid',{fetchFn:async()=>new Response('not json',{status:200}),sleep:async()=>{},now:()=>1700000000000}),e=>{
+  assert.equal(e.diagnostics.length,3);
+  for(const a of e.diagnostics){assert.equal(a.cause,'PARSE_ERROR');assert.equal(a.httpStatus,200);assert.equal(a.phase,'BODY');assert.equal(a.startedAt,'2023-11-14T22:13:20.000Z');}
+  return true;
+ });
+});
+test('transport timeout, response-body timeout, invalid shape and transport failure are distinct and sanitized',async()=>{
+ const {liveFeed}=await import('./feed.mjs');
+ const timeout=()=>new DOMException('https://private.invalid/token','TimeoutError');
+ const inputs=[
+  [async()=>{throw timeout()},'TIMEOUT','REQUEST',null],
+  [async()=>({ok:true,status:200,json:async()=>{throw timeout()}}),'TIMEOUT','BODY',200],
+  [async()=>new Response(JSON.stringify({ok:true,games:[]})),'INVALID_PAYLOAD','VALIDATION',200],
+  [async()=>{throw new TypeError('https://private.invalid/token')},'NETWORK_ERROR','REQUEST',null],
+  [async()=>({ok:true,status:200,json:async()=>{throw new TypeError('https://private.invalid/token')}}),'NETWORK_ERROR','BODY',200]
+ ];
+ for(const [fetchFn,cause,phase,status] of inputs)await assert.rejects(liveFeed('https://example.invalid',{fetchFn,sleep:async()=>{}}),e=>{
+  assert.equal(e.diagnostics[0].cause,cause);assert.equal(e.diagnostics[0].phase,phase);assert.equal(e.diagnostics[0].httpStatus,status);
+  assert(!JSON.stringify(e.diagnostics).includes('private.invalid'));assert(!e.message.includes('private.invalid'));return true;
+ });
+});
+test('health marks recovery and persistent outage, never claims original provider quote freshness',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'scan-telemetry-'));
+ try{const at=Date.now();const attempt=(cause)=>({cause});const base={at,feedObservedAt:at-1000};
+  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:true,attempts:[attempt('HTTP_ERROR'),attempt('OK')]})).runOutcome,'RECOVERED_AFTER_RETRY');
+  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:false,attempts:[attempt('HTTP_ERROR'),attempt('HTTP_ERROR'),attempt('HTTP_ERROR')]})).runOutcome,'RETRIES_EXHAUSTED');
+  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:true,attempts:[attempt('OK')]})).lastGoodFeedEvidence,'RELAY_RECEIPT_ONLY');
+ }finally{await fs.rm(dir,{recursive:true,force:true});}
+});

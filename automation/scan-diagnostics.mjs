@@ -21,10 +21,12 @@ export async function readRelayError(res,limit=4096){
   return {code,relays};
  }catch{return null;}finally{clearTimeout(timer);void reader.cancel().catch(()=>{});reader.releaseLock();}
 }
-export function attemptDiagnostic(attempt,status,elapsedMs,relay,cause){
+export function attemptDiagnostic(attempt,status,elapsedMs,relay,cause,{startedAt,phase}={}){
  return {attempt:Number.isSafeInteger(attempt)&&attempt>=1&&attempt<=10?attempt:null,httpStatus:Number.isInteger(status)&&status>=100&&status<=599?status:null,
   elapsedMs:Number.isFinite(elapsedMs)&&elapsedMs>=0?Math.round(elapsedMs):null,
-  cause:['HTTP_ERROR','TIMEOUT','NETWORK_ERROR','INVALID_PAYLOAD','OK'].includes(cause)?cause:null,
+  startedAt:Number.isFinite(startedAt)&&Math.abs(startedAt)<=8.64e15?new Date(startedAt).toISOString():null,
+  phase:["REQUEST","RESPONSE","BODY","VALIDATION","COMPLETE"].includes(phase)?phase:null,
+  cause:['HTTP_ERROR','TIMEOUT','NETWORK_ERROR','INVALID_PAYLOAD','PARSE_ERROR','OK'].includes(cause)?cause:null,
   relay:relay&&safeCode(relay.code)?{code:relay.code,relays:(relay.relays??[]).filter(x=>[1,2].includes(x.relay)&&safeCode(x.code)).map(x=>({relay:x.relay,code:x.code}))}:null};
 }
 export async function scanDiagnostics(root,opts){
@@ -37,7 +39,9 @@ export async function scanDiagnostics(root,opts){
  const last=opts.sourceOk?opts.feedObservedAt:collection?.lastFeedAt;
  const lastGoodFeedAt=Number.isFinite(last)&&last>0&&last<=opts.at?new Date(last).toISOString():null;
  const ageMs=lastGoodFeedAt?opts.at-last:null;
- return {version:1,attempts:opts.attempts??[],lastGoodFeedAt,sourceAgeMs:ageMs,sourceStale:ageMs===null||ageMs>30*60000,
+ const attempts=Array.isArray(opts.attempts)?opts.attempts:[];
+ const runOutcome=opts.sourceOk?(attempts.length>1?"RECOVERED_AFTER_RETRY":"FIRST_ATTEMPT_OK"):attempts.some(x=>x.cause==="OK")?"POST_FETCH_FAILURE":attempts.length?"RETRIES_EXHAUSTED":"NO_ATTEMPT_EVIDENCE";
+ return {version:2,attempts,runOutcome,lastGoodFeedAt,lastGoodFeedEvidence:lastGoodFeedAt?"RELAY_RECEIPT_ONLY":"UNKNOWN",sourceAgeMs:ageMs,sourceStale:ageMs===null||ageMs>30*60000,
   archiveBytesAtRestore:files,archiveSizeWarning:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v===null?'UNKNOWN':v>=25*1024**2?'25MiB':v>=10*1024**2?'10MiB':v>=5*1024**2?'5MiB':v>=1024**2?'1MiB':'BELOW_1MiB'])),
   preflightElapsedMs:Number.isFinite(opts.elapsedMs)?Math.max(0,Math.round(opts.elapsedMs)):null,
   preflightNodePeakRssKiB:Number.isFinite(opts.peakRssKiB)?opts.peakRssKiB:null,

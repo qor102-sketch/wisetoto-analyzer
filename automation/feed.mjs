@@ -24,20 +24,21 @@ export function cachedFeed(value,now=Date.now()){
 export async function liveFeed(base,{fetchFn=fetch,now=()=>Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),retries=3}={}){
  const errors=[],diagnostics=[];
  for(let attempt=1;attempt<=retries;attempt++){
-  const started=performance.now();let status=null,relay=null,cause=null;
+  const started=performance.now(),startedAt=now();let status=null,relay=null,cause=null,phase="REQUEST";
   try{
    const res=await fetchFn(base+"/api/betman?scope=all&automated=1&attempt="+attempt,{
     cache:"no-store",signal:AbortSignal.timeout(60000)});
-   status=res.status??null;
+   status=res.status??null;phase="RESPONSE";
    if(!res.ok){cause="HTTP_ERROR";if(res.status===502)relay=await readRelayError(res);throw Error("Betman HTTP "+res.status); }
-   const payload=await res.json();
-   if(!validFeed(payload)){cause="INVALID_PAYLOAD";throw Error("Betman returned empty or malformed offers");}
-   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,null,"OK"));
+   phase="BODY";const payload=await res.json();
+   phase="VALIDATION";if(!validFeed(payload)){cause="INVALID_PAYLOAD";throw Error("Betman returned empty or malformed offers");}
+   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,null,"OK",{startedAt,phase:"COMPLETE"}));
    return {payload:excludeNbaFeed(payload),fetchedAt:now(),attempt,errors,diagnostics};
   }catch(e){
-   cause??=e?.name==="AbortError"||e?.name==="TimeoutError"?"TIMEOUT":"NETWORK_ERROR";
-   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,relay,cause));
-   errors.push(String(e).slice(0,200));
+   cause??=e?.name==="AbortError"||e?.name==="TimeoutError"?"TIMEOUT":phase==="BODY"&&e?.name==="SyntaxError"?"PARSE_ERROR":"NETWORK_ERROR";
+   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,relay,cause,{startedAt,phase}));
+   // Keep classifications only; arbitrary exception messages can contain URL credentials.
+   errors.push(cause==="HTTP_ERROR"&&Number.isInteger(status)?"Error: Betman HTTP "+status:"Error: Betman "+cause);
    if(attempt<retries)await sleep(attempt*3000);
   }
  }
