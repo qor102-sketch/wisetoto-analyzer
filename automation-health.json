@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-30T22:51:11.893Z",
+  "scannedAt": "2026-12-30T23:01:14.771Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,7 +17,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 4,
+  "awaitingPostmatch": 2,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "officialPre": {
@@ -60,14 +60,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18284390869,
-        "createdAt": "2026-12-30T22:42:25Z",
-        "workflowRunId": 52855053182,
+        "artifactId": 18284022441,
+        "createdAt": "2026-12-30T22:52:13Z",
+        "workflowRunId": 52856557707,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18284390869,
-            "createdAt": "2026-12-30T22:42:25Z",
+            "artifactId": 18284022441,
+            "createdAt": "2026-12-30T22:52:13Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 120,
             "missing": 0,
@@ -98,114 +98,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798671075534,
-    "eligible": 8,
-    "settled": 2,
-    "marketHit": 3,
-    "marketMiss": 7,
+    "at": 1798671679408,
+    "eligible": 6,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 6
     },
-    "matches": [
-      {
-        "id": "live:betman:입스위치타운|첼시|1798661700000|축구:1798661700000",
-        "home": "입스위치 타운",
-        "away": "첼시",
-        "startMs": 1798661700000,
-        "score": [
-          0,
-          4
-        ],
-        "source": "ESPN",
-        "providerGameId": "401879189",
-        "hits": 3,
-        "misses": 2,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "패",
-            "status": "HIT"
-          },
-          {
-            "market": "H +1",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "H +2",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 2.5",
-            "pick": "오버",
-            "actual": "오버",
-            "status": "HIT"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      },
-      {
-        "id": "live:betman:애스턴빌라|리버풀|1798661700000|축구:1798661700000",
-        "home": "애스턴 빌라",
-        "away": "리버풀",
-        "startMs": 1798661700000,
-        "score": [
-          2,
-          5
-        ],
-        "source": "ESPN",
-        "providerGameId": "401879194",
-        "hits": 0,
-        "misses": 5,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "H +1",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "H +2",
-            "pick": "승",
-            "actual": "패",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "홀",
-            "status": "MISS"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798671075756,
+    "at": 1798671679648,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -221,7 +128,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798671131467,
+    "at": 1798671746547,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
