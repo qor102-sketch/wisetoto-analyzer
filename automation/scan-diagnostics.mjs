@@ -42,7 +42,7 @@ export function attemptDiagnostic(attempt,status,elapsedMs,relay,cause,{startedA
   startedAt:Number.isFinite(startedAt)&&Math.abs(startedAt)<=8.64e15?new Date(startedAt).toISOString():null,
   phase:["REQUEST","RESPONSE","BODY","VALIDATION","COMPLETE"].includes(phase)?phase:null,
   requestId:safeRequestId(requestId),relayTrace:safeRelayTrace(relayTrace??relay?.trace),
-  cause:['HTTP_ERROR','TIMEOUT','NETWORK_ERROR','INVALID_PAYLOAD','PARSE_ERROR','OK'].includes(cause)?cause:null,
+  cause:['HTTP_ERROR','TIMEOUT','NETWORK_ERROR','INVALID_PAYLOAD','PARSE_ERROR','UNKNOWN','OK'].includes(cause)?cause:null,
   relay:relay&&safeCode(relay.code)?{code:relay.code,relays:(relay.relays??[]).filter(x=>[1,2].includes(x.relay)&&safeCode(x.code)).map(x=>({relay:x.relay,code:x.code}))}:null};
 }
 export async function scanDiagnostics(root,opts){

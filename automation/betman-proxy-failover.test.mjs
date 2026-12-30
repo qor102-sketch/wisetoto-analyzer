@@ -31,7 +31,7 @@ test("malformed JSON, empty offers and 200 fake data cannot succeed",async()=>{
   fetchFn:async()=>({ok:true,status:200,json:async()=>({ok:true})})
  }),err=>err.code==="INVALID_BETMAN_PAYLOAD");
  await assert.rejects(requestBetmanFromProxies(["https://up.example/betman"],{
-  fetchFn:async()=>({ok:true,status:200,json:async()=>{throw Error("bad")}})
+  fetchFn:async()=>({ok:true,status:200,json:async()=>{throw new SyntaxError("bad JSON")}})
  }),err=>err.code==="NON_JSON");
 });
 test("no backup cannot magically recover dead upstream; no secrets/URL exposure in errors",async()=>{

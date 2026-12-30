@@ -60,3 +60,15 @@ test('trace ID permits real Vercel region-delimited form only, not arbitrary col
  assert.equal(safeRequestId('iad1::https://secret.invalid'),null);
  assert.equal(safeRequestId(undefined),null);
 });
+
+test('unknown response-body exception is not mislabeled as proven parse or network failure',async()=>{
+ await assert.rejects(requestBetmanFromProxies(endpoints.slice(0,1),{fetchFn:async()=>({ok:true,status:200,json:async()=>{throw Error('private generic exception')}})}),e=>{
+  assert.equal(e.code,'UNKNOWN');assert.equal(e.relayTrace.attempts[0].phase,'BODY');assert(!e.message.includes('private generic exception'));return true;
+ });
+});
+
+test('outer response-body exception of unknown type stays unknown and private',async()=>{
+ await assert.rejects(liveFeed('https://example.invalid',{fetchFn:async()=>({ok:true,status:200,json:async()=>{throw Error('private generic response')}}),sleep:async()=>{}}),e=>{
+   assert(e.diagnostics.every(a=>a.cause==='UNKNOWN'&&a.phase==='BODY'));assert(!e.message.includes('private generic response'));return true;
+ });
+});

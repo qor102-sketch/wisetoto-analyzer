@@ -33,7 +33,7 @@ export async function requestBetmanFromProxies(endpoints,{
  for(const [index,endpoint] of endpoints.entries()){
   const started=performance.now();let status=null;
   const save=(phase,code)=>attemptDetails.push({relay:index+1,phase,httpStatus:status,code,elapsedMs:Math.max(0,Math.round(performance.now()-started))});
-  const bodyFailureCode=e=>e?.name==="TimeoutError"||e?.name==="AbortError"?"TIMEOUT":e?.name==="SyntaxError"?"NON_JSON":"NETWORK_ERROR";
+  const bodyFailureCode=e=>e?.name==="TimeoutError"||e?.name==="AbortError"?"TIMEOUT":e?.name==="SyntaxError"?"NON_JSON":e?.name==="TypeError"?"NETWORK_ERROR":"UNKNOWN";
   let url;
   try{url=new URL(endpoint);
    if(url.protocol!=="https:"||url.username||url.password)throw Error("Invalid URL");

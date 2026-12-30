@@ -37,7 +37,7 @@ export async function liveFeed(base,{fetchFn=fetch,now=()=>Date.now(),sleep=ms=>
    diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,null,"OK",{startedAt,phase:"COMPLETE",requestId,relayTrace}));
    return {payload:excludeNbaFeed(payload),fetchedAt:now(),attempt,errors,diagnostics};
   }catch(e){
-   cause??=e?.name==="AbortError"||e?.name==="TimeoutError"?"TIMEOUT":phase==="BODY"&&e?.name==="SyntaxError"?"PARSE_ERROR":"NETWORK_ERROR";
+   cause??=e?.name==="AbortError"||e?.name==="TimeoutError"?"TIMEOUT":phase==="BODY"?(e?.name==="SyntaxError"?"PARSE_ERROR":e?.name==="TypeError"?"NETWORK_ERROR":"UNKNOWN"):"NETWORK_ERROR";
    diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,relay,cause,{startedAt,phase,requestId,relayTrace}));
    // Keep classifications only; arbitrary exception messages can contain URL credentials.
    errors.push(cause==="HTTP_ERROR"&&Number.isInteger(status)?"Error: Betman HTTP "+status:"Error: Betman "+cause);
