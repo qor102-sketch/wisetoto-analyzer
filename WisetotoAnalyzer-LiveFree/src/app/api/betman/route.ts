@@ -1024,6 +1024,9 @@ async function fetchBetman(gmTs?:number|null,gmId="G101"){
 export async function GET(
   req: Request
 ) {
+  // Diagnostic-only route phase. Provider quote update time is not supplied.
+  let stage="REQUEST";
+  let relayTrace: AnyObj | null=null;
   try {
     const url =
       new URL(req.url);
@@ -1036,11 +1039,14 @@ export async function GET(
     const requestedGmId =
       String(url.searchParams.get("gmId") ?? "G101").trim() || "G101";
 
+    stage="RELAY_FETCH";
     const fetched=await fetchBetman(requestedGmTs,requestedGmId);
+    relayTrace=fetched.relayTrace;
+    stage="NORMALIZATION";
     const raw=fetched.data;
     if(url.searchParams.get("health")==="1")
       return Response.json({ok:true,source:"Betman",relay:fetched.relayIndex===0?"primary":"fallback",
-        fresh:true,checkedAt:new Date().toISOString()},
+        fresh:true,checkedAt:new Date().toISOString(),relayTrace},
         {headers:{"cache-control":"no-store"}});
 
     /*
@@ -1191,8 +1197,10 @@ export async function GET(
       raw?.currentLottery ??
       null;
 
+    stage="RESPONSE";
     return Response.json({
       ok: true,
+      relayTrace,
 
       source:
         "Betman",
@@ -1445,6 +1453,18 @@ export async function GET(
       },
     });
   } catch (e: any) {
+    // Never expose arbitrary exception messages or properties in a public response.
+    // Only the relay helper's own bounded codes are admissible during a relay failure.
+    const knownCode=(v: unknown): v is string => typeof v==="string" &&
+      /^(?:HTTP_[1-5][0-9]{2}|NO_VALID_PROXY_CONFIG|INVALID_PROXY_CONFIG|NON_JSON|INVALID_BETMAN_PAYLOAD|TIMEOUT|NETWORK_ERROR|UNKNOWN)$/.test(v);
+    const failedRelay=stage==="RELAY_FETCH";
+    const code=failedRelay&&knownCode(e?.code)?e.code:"BETMAN_RELAY_FETCH_FAILED";
+    const attempts=relayTrace?.attempts??(failedRelay?e?.relayTrace?.attempts:[])??[];
+    const publicError=failedRelay
+      ? "BETMAN_PROXY_UNAVAILABLE:"+code+(attempts.length?" ["+attempts
+          .filter((a: AnyObj)=>[1,2].includes(a.relay)&&knownCode(a.code))
+          .map((a: AnyObj)=>"relay"+a.relay+":"+a.code).join(", ")+"]":"")
+      : "BETMAN_ROUTE_FAILED:"+stage;
     return Response.json(
       {
         ok: false,
@@ -1455,10 +1475,9 @@ export async function GET(
         proxyUrl:
           "configured-Betman-relay",
 
-        errorCode:String(e?.code??"BETMAN_RELAY_FETCH_FAILED"),
-        error:
-          e?.message ||
-          "Betman 데이터 수집 실패",
+        errorCode:code,
+        relayTrace: {stage,attempts,providerOddsUpdatedAt:null},
+        error:publicError,
 
         fetchedAt:
           new Date().toISOString(),

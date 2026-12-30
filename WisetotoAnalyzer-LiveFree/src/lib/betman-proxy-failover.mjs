@@ -16,10 +16,11 @@ export function betmanProxyEndpoints(env={}){
  }
  return out;
 }
-const makeError=(code,details=[])=>{
+const makeError=(code,details=[],attempts=[])=>{
  const err=new Error("BETMAN_PROXY_UNAVAILABLE:"+code+
   (details.length?" ["+details.map((x,i)=>"relay"+(i+1)+":"+x).join(", ")+"]":""));
  err.code=code;
+ err.relayTrace={stage:"RELAY_FETCH",attempts,providerOddsUpdatedAt:null};
  return err;
 };
 /** @param {string[]} endpoints
@@ -28,12 +29,15 @@ export async function requestBetmanFromProxies(endpoints,{
  gmTs=null,gmId="G101",fetchFn=fetch,timeoutMs=16000
 }={}){
  if(!Array.isArray(endpoints)||!endpoints.length)throw makeError("NO_VALID_PROXY_CONFIG");
- const errors=[];
+ const errors=[],attemptDetails=[];
  for(const [index,endpoint] of endpoints.entries()){
+  const started=performance.now();let status=null;
+  const save=(phase,code)=>attemptDetails.push({relay:index+1,phase,httpStatus:status,code,elapsedMs:Math.max(0,Math.round(performance.now()-started))});
+  const bodyFailureCode=e=>e?.name==="TimeoutError"||e?.name==="AbortError"?"TIMEOUT":e?.name==="SyntaxError"?"NON_JSON":"NETWORK_ERROR";
   let url;
   try{url=new URL(endpoint);
    if(url.protocol!=="https:"||url.username||url.password)throw Error("Invalid URL");
-  }catch{errors.push("INVALID_PROXY_CONFIG");continue}
+  }catch{errors.push("INVALID_PROXY_CONFIG");save("CONFIG","INVALID_PROXY_CONFIG");continue}
   if(Number.isFinite(gmTs)&&gmTs>0){
    url.searchParams.set("gmTs",String(gmTs));
    url.searchParams.set("gmId",String(gmId||"G101"));
@@ -43,22 +47,24 @@ export async function requestBetmanFromProxies(endpoints,{
     signal:AbortSignal.timeout(timeoutMs),
     headers:{accept:"application/json, text/plain, */*",
      "user-agent":"WisetotoAnalyzer/1.0 Vercel","cache-control":"no-cache"}});
+   status=Number.isInteger(res.status)?res.status:null;
    if(!res.ok){
-    errors.push("HTTP_"+res.status);
+    const code="HTTP_"+res.status;errors.push(code);save("RESPONSE",code);
     continue;
    }
    let json;
-   try{json=await res.json()}catch{errors.push("NON_JSON");continue}
+   try{json=await res.json()}catch(e){const code=bodyFailureCode(e);errors.push(code);save("BODY",code);continue}
    if(json?.ok!==true||!json.data||typeof json.data!=="object"){
-    errors.push("INVALID_BETMAN_PAYLOAD");continue;
+    errors.push("INVALID_BETMAN_PAYLOAD");save("VALIDATION","INVALID_BETMAN_PAYLOAD");continue;
    }
-   return {data:json.data,relayIndex:index,attempts:errors.length+1};
+   save("COMPLETE","OK");
+   return {data:json.data,relayIndex:index,attempts:errors.length+1,relayTrace:{stage:"COMPLETE",attempts:attemptDetails,providerOddsUpdatedAt:null}};
   }catch(e){
    const cause=String(e?.name??"");
-   errors.push(cause==="TimeoutError"||cause==="AbortError"?
-    "TIMEOUT":"NETWORK_ERROR");
+   const code=cause==="TimeoutError"||cause==="AbortError"?"TIMEOUT":"NETWORK_ERROR";
+   errors.push(code);save("REQUEST",code);
   }
  }
  const first=errors[0]??"UNKNOWN";
- throw makeError(errorCode(first),errors);
+ throw makeError(errorCode(first),errors,attemptDetails);
 }
