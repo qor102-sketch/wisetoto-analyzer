@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-31T14:44:24.862Z",
+  "scannedAt": "2026-12-31T14:54:28.123Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": false,
   "sourceError": "Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502",
@@ -22,10 +22,10 @@
       {
         "attempt": 1,
         "httpStatus": 502,
-        "elapsedMs": 1632,
-        "startedAt": "2026-12-31T14:44:24.863Z",
+        "elapsedMs": 1760,
+        "startedAt": "2026-12-31T14:54:28.124Z",
         "phase": "RESPONSE",
-        "requestId": "pdx1::iad1::fqp9j-1798728264929-4e35bd352ae4",
+        "requestId": "pdx1::iad1::xkmhj-1798728868192-5c43b50d9f3f",
         "relayTrace": {
           "stage": "RELAY_FETCH",
           "attempts": [
@@ -34,7 +34,7 @@
               "phase": "RESPONSE",
               "httpStatus": 502,
               "code": "HTTP_502",
-              "elapsedMs": 866
+              "elapsedMs": 1055
             }
           ],
           "providerOddsUpdatedAt": null
@@ -54,10 +54,10 @@
       {
         "attempt": 2,
         "httpStatus": 502,
-        "elapsedMs": 369,
-        "startedAt": "2026-12-31T14:44:29.498Z",
+        "elapsedMs": 325,
+        "startedAt": "2026-12-31T14:54:32.887Z",
         "phase": "RESPONSE",
-        "requestId": "pdx1::iad1::7swz5-1798728269505-0d3b99ac6ca9",
+        "requestId": "pdx1::iad1::9t7pj-1798728872895-5bc68ccb9a32",
         "relayTrace": {
           "stage": "RELAY_FETCH",
           "attempts": [
@@ -66,7 +66,7 @@
               "phase": "RESPONSE",
               "httpStatus": 502,
               "code": "HTTP_502",
-              "elapsedMs": 224
+              "elapsedMs": 219
             }
           ],
           "providerOddsUpdatedAt": null
@@ -86,10 +86,10 @@
       {
         "attempt": 3,
         "httpStatus": 502,
-        "elapsedMs": 847,
-        "startedAt": "2026-12-31T14:44:35.870Z",
+        "elapsedMs": 819,
+        "startedAt": "2026-12-31T14:54:39.215Z",
         "phase": "RESPONSE",
-        "requestId": "pdx1::iad1::h58b9-1798728275910-b5c237b61687",
+        "requestId": "pdx1::iad1::m8crj-1798728879260-3c7342df8848",
         "relayTrace": {
           "stage": "RELAY_FETCH",
           "attempts": [
@@ -98,7 +98,7 @@
               "phase": "RESPONSE",
               "httpStatus": 502,
               "code": "HTTP_502",
-              "elapsedMs": 673
+              "elapsedMs": 656
             }
           ],
           "providerOddsUpdatedAt": null
@@ -120,11 +120,11 @@
     "runOutcome": "RETRIES_EXHAUSTED",
     "lastGoodFeedAt": "2026-12-31T13:54:23.920Z",
     "lastGoodFeedEvidence": "RELAY_RECEIPT_ONLY",
-    "sourceAgeMs": 3012797,
+    "sourceAgeMs": 3616115,
     "sourceStale": true,
     "archiveBytesAtRestore": {
       "research-state.json.gz": 1066393,
-      "collect-first-state.json.gz": 494468,
+      "collect-first-state.json.gz": 494479,
       "automation-history.json": 263513
     },
     "archiveSizeWarning": {
@@ -132,8 +132,8 @@
       "collect-first-state.json.gz": "BELOW_1MiB",
       "automation-history.json": "BELOW_1MiB"
     },
-    "preflightElapsedMs": 11854,
-    "preflightNodePeakRssKiB": 146244,
+    "preflightElapsedMs": 11911,
+    "preflightNodePeakRssKiB": 146328,
     "metricScope": "PREFLIGHT_NODE_PROCESS_AND_PINNED_ARCHIVE_ONLY"
   },
   "officialPre": {
@@ -176,14 +176,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18336787212,
-        "createdAt": "2026-12-31T14:35:41Z",
-        "workflowRunId": 52982652658,
+        "artifactId": 18337503961,
+        "createdAt": "2026-12-31T14:45:48Z",
+        "workflowRunId": 52984120229,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18336787212,
-            "createdAt": "2026-12-31T14:35:41Z",
+            "artifactId": 18337503961,
+            "createdAt": "2026-12-31T14:45:48Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 121,
             "missing": 0,
@@ -214,7 +214,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798728277582,
+    "at": 1798728880679,
     "eligible": 6,
     "settled": 0,
     "marketHit": 0,
@@ -228,7 +228,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798728277750,
+    "at": 1798728880847,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -244,7 +244,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798728345527,
+    "at": 1798728940822,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
