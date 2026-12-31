@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2026-12-31T09:37:03.559Z",
+  "scannedAt": "2026-12-31T09:47:02.329Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -18,7 +18,7 @@
     "배구": 0
   },
   "awaitingPostmatch": 2,
-  "feedOrigin": "fresh-fetch-attempt-2",
+  "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "diagnostics": {
     "version": 3,
@@ -26,43 +26,11 @@
     "attempts": [
       {
         "attempt": 1,
-        "httpStatus": 502,
-        "elapsedMs": 1649,
-        "startedAt": "2026-12-31T09:37:03.560Z",
-        "phase": "RESPONSE",
-        "requestId": "iad1::iad1::tvhc9-1798709823686-b36a9803646e",
-        "relayTrace": {
-          "stage": "RELAY_FETCH",
-          "attempts": [
-            {
-              "relay": 1,
-              "phase": "RESPONSE",
-              "httpStatus": 502,
-              "code": "HTTP_502",
-              "elapsedMs": 844
-            }
-          ],
-          "providerOddsUpdatedAt": null
-        },
-        "cause": "HTTP_ERROR",
-        "relay": {
-          "code": "HTTP_502",
-          "relays": [
-            {
-              "relay": 1,
-              "code": "HTTP_502"
-            }
-          ]
-        },
-        "evidenceIntegrity": "VALID"
-      },
-      {
-        "attempt": 2,
         "httpStatus": 200,
-        "elapsedMs": 1034,
-        "startedAt": "2026-12-31T09:37:08.212Z",
+        "elapsedMs": 2190,
+        "startedAt": "2026-12-31T09:47:02.330Z",
         "phase": "COMPLETE",
-        "requestId": "iad1::iad1::cqqbb-1798709828221-955edb8a6a82",
+        "requestId": "cle1::iad1::blv8h-1798710422407-97e04a3c30c2",
         "relayTrace": {
           "stage": "COMPLETE",
           "attempts": [
@@ -71,7 +39,7 @@
               "phase": "COMPLETE",
               "httpStatus": 200,
               "code": "OK",
-              "elapsedMs": 959
+              "elapsedMs": 1458
             }
           ],
           "providerOddsUpdatedAt": null
@@ -82,14 +50,14 @@
       }
     ],
     "diagnosticIntegrity": "COMPLETE",
-    "runOutcome": "RECOVERED_AFTER_RETRY",
-    "lastGoodFeedAt": "2026-12-31T09:37:09.246Z",
+    "runOutcome": "FIRST_ATTEMPT_OK",
+    "lastGoodFeedAt": "2026-12-31T09:47:04.521Z",
     "lastGoodFeedEvidence": "RELAY_RECEIPT_ONLY",
-    "sourceAgeMs": 3,
+    "sourceAgeMs": 2,
     "sourceStale": false,
     "archiveBytesAtRestore": {
       "research-state.json.gz": 1064990,
-      "collect-first-state.json.gz": 493547,
+      "collect-first-state.json.gz": 493558,
       "automation-history.json": 263188
     },
     "archiveSizeWarning": {
@@ -97,8 +65,8 @@
       "collect-first-state.json.gz": "BELOW_1MiB",
       "automation-history.json": "BELOW_1MiB"
     },
-    "preflightElapsedMs": 5689,
-    "preflightNodePeakRssKiB": 132948,
+    "preflightElapsedMs": 2194,
+    "preflightNodePeakRssKiB": 131260,
     "metricScope": "PREFLIGHT_NODE_PROCESS_AND_PINNED_ARCHIVE_ONLY"
   },
   "officialPre": {
@@ -141,14 +109,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18319995480,
-        "createdAt": "2026-12-31T09:28:19Z",
-        "workflowRunId": 52939528134,
+        "artifactId": 18319656995,
+        "createdAt": "2026-12-31T09:38:28Z",
+        "workflowRunId": 52940931569,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18319995480,
-            "createdAt": "2026-12-31T09:28:19Z",
+            "artifactId": 18319656995,
+            "createdAt": "2026-12-31T09:38:28Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 121,
             "missing": 0,
@@ -179,7 +147,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798709831063,
+    "at": 1798710425793,
     "eligible": 7,
     "settled": 0,
     "marketHit": 0,
@@ -193,7 +161,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798709831281,
+    "at": 1798710425943,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -209,7 +177,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798709906157,
+    "at": 1798710496911,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
