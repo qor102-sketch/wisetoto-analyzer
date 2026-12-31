@@ -2,6 +2,39 @@
 // with a different bookmaker, a stale response or fabricated market odds.
 const LEGACY_RELAY="https://champions-wishes-documented-modification.trycloudflare.com/betman";
 const errorCode=v=>String(v??"").replace(/[^A-Z0-9_]/g,"").slice(0,64);
+// Shared, pure public-diagnostic boundary. A successful HTTP transport can still
+// have a BODY or VALIDATION failure; only COMPLETE/OK requires a 2xx status.
+export const safeRelayCode=v=>typeof v==="string"&&v.length<=64&&/^(?:HTTP_[1345][0-9]{2}|NO_VALID_PROXY_CONFIG|INVALID_PROXY_CONFIG|NON_JSON|INVALID_BETMAN_PAYLOAD|TIMEOUT|NETWORK_ERROR|UNKNOWN|BETMAN_RELAY_FETCH_FAILED)$/.test(v)?v:null;
+export const safeHttpStatus=v=>Number.isInteger(v)&&v>=100&&v<=599?v:null;
+export const isHttpSuccess=v=>Number.isInteger(v)&&v>=200&&v<=299;
+export const safeElapsedMs=v=>Number.isFinite(v)&&v>=0&&v<=300000?Math.round(v):null;
+const transportCodes=["TIMEOUT","NETWORK_ERROR","UNKNOWN"];
+export function safeRelayTrace(v){
+ try{
+  if(!v||typeof v!=="object"||!["REQUEST","RELAY_FETCH","NORMALIZATION","RESPONSE","COMPLETE"].includes(v.stage)||!Array.isArray(v.attempts)||v.attempts.length>2)return null;
+  const attempts=[];
+  for(let i=0;i<v.attempts.length;i++){
+   const a=v.attempts[i];
+   if(!a||typeof a!=="object"||a.relay!==i+1)return null;
+   const code=a.code==="OK"?"OK":safeRelayCode(a.code),status=safeHttpStatus(a.httpStatus);
+   if(!code||(a.httpStatus!=null&&status===null))return null;
+   const phase=a.phase;
+   const consistent=phase==="COMPLETE"?code==="OK"&&isHttpSuccess(status):
+    phase==="CONFIG"?code==="INVALID_PROXY_CONFIG"&&status===null:
+    phase==="REQUEST"?transportCodes.includes(code)&&status===null:
+    phase==="RESPONSE"?status!==null&&!isHttpSuccess(status)&&code==="HTTP_"+status:
+    phase==="BODY"?isHttpSuccess(status)&&[...transportCodes,"NON_JSON"].includes(code):
+    phase==="VALIDATION"?isHttpSuccess(status)&&code==="INVALID_BETMAN_PAYLOAD":false;
+   if(!consistent||(code==="OK"&&i!==v.attempts.length-1))return null;
+   const elapsedMs=safeElapsedMs(a.elapsedMs);
+   if(a.elapsedMs!=null&&elapsedMs===null)return null;
+   attempts.push({relay:i+1,phase,httpStatus:status,code,elapsedMs});
+  }
+  const success=attempts.at(-1)?.code==="OK";
+  if(v.stage==="REQUEST"?attempts.length!==0:v.stage==="RELAY_FETCH"?success:!success)return null;
+  return {stage:v.stage,attempts,providerOddsUpdatedAt:null};
+ }catch{return null;}
+}
 export function betmanProxyEndpoints(env={}){
  const entries=[env.BETMAN_PROXY_URL||LEGACY_RELAY,env.BETMAN_PROXY_FALLBACK_URL];
  const out=[];

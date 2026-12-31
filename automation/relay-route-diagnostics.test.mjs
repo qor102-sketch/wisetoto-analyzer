@@ -36,3 +36,16 @@ test('all failed relays retain only safe classification codes and no raw respons
   assert(!JSON.stringify(y).includes('private.invalid'));assert(!JSON.stringify(y).includes('SECRET'));
  }finally{globalThis.fetch=oldFetch;}
 });
+test('public route preserves actual relay timeout and 2xx response-body parse failure separately',async()=>{
+ const oldFetch=globalThis.fetch;let i=0;
+ try{
+  globalThis.fetch=async()=>{
+   if(++i===1)throw new DOMException('MOCK_SECRET https://private.invalid','TimeoutError');
+   return new Response('not JSON MOCK_SECRET',{status:200});
+  };
+  const r=await GET(request());assert.equal(r.status,502);
+  const y=await r.json();assert.equal(y.errorCode,'TIMEOUT');assert.equal(y.relayTrace.stage,'RELAY_FETCH');
+  assert.deepEqual(y.relayTrace.attempts.map(a=>[a.relay,a.phase,a.httpStatus,a.code]),[[1,'REQUEST',null,'TIMEOUT'],[2,'BODY',200,'NON_JSON']]);
+  assert(!JSON.stringify(y).includes('MOCK_SECRET'));assert(!JSON.stringify(y).includes('private.invalid'));
+ }finally{globalThis.fetch=oldFetch;}
+});

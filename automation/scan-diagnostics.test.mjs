@@ -54,9 +54,9 @@ test('transport timeout, response-body timeout, invalid shape and transport fail
 });
 test('health marks recovery and persistent outage, never claims original provider quote freshness',async()=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'scan-telemetry-'));
- try{const at=Date.now();const attempt=(cause)=>({cause});const base={at,feedObservedAt:at-1000};
-  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:true,attempts:[attempt('HTTP_ERROR'),attempt('OK')]})).runOutcome,'RECOVERED_AFTER_RETRY');
-  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:false,attempts:[attempt('HTTP_ERROR'),attempt('HTTP_ERROR'),attempt('HTTP_ERROR')]})).runOutcome,'RETRIES_EXHAUSTED');
-  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:true,attempts:[attempt('OK')]})).lastGoodFeedEvidence,'RELAY_RECEIPT_ONLY');
+ try{const at=Date.now();const attempt=(n,cause)=>({attempt:n,cause,httpStatus:cause==="OK"?200:502,phase:cause==="OK"?"COMPLETE":"RESPONSE"});const base={at,feedObservedAt:at-1000};
+  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:true,attempts:[attempt(1,'HTTP_ERROR'),attempt(2,'OK')]})).runOutcome,'RECOVERED_AFTER_RETRY');
+  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:false,attempts:[attempt(1,'HTTP_ERROR'),attempt(2,'HTTP_ERROR'),attempt(3,'HTTP_ERROR')]})).runOutcome,'RETRIES_EXHAUSTED');
+  assert.equal((await scanDiagnostics(dir,{...base,sourceOk:true,attempts:[attempt(1,'OK')]})).lastGoodFeedEvidence,'RELAY_RECEIPT_ONLY');
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });

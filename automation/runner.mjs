@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {TRACKER_KEY,APPEND_KEY,STATE_FILE,getRecords,dueGames,dueVerifications,preserveFrozenRecords,auditChanges,sportCounts} from "./logic.mjs";
 import {liveFeed,loadFeed,saveFeed,validFeed,FEED_PATH} from "./feed.mjs";
-import {scanDiagnostics} from "./scan-diagnostics.mjs";
+import {scanDiagnostics,publicSourceError} from "./scan-diagnostics.mjs";
 import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
 import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
 import {auditSelectedLocks} from "./official-pre-audit.mjs";
@@ -41,7 +41,7 @@ if(!verifyOnly)try {
   if(saved&&JSON.stringify(focusFeed(saved.payload))===JSON.stringify(feedPayload))feedObservedAt=saved.fetchedAt;
   feedCounts=sportCounts(feedPayload.games);
   due=dueGames(feedPayload.games,previous,now);
-} catch(e){sourceAttempts=e?.diagnostics??sourceAttempts;sourceError=String(e); console.error("SOURCE_ERROR: "+sourceError);}
+} catch(e){sourceAttempts=e?.diagnostics??sourceAttempts;sourceError=publicSourceError(sourceAttempts); console.error("SOURCE_ERROR: "+sourceError);}
 const pending=dueVerifications(previous,now);
 const verifyDue=pending.length>0; // fair, bounded result check on every scan; never starve overdue fixtures
 const runBrowser=due.length>0||verifyDue;

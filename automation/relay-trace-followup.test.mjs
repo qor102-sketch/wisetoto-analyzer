@@ -49,7 +49,7 @@ test('no actual attempt evidence is not labeled a first-attempt success',async()
 
 test('nonempty attempt log without successful request is not evidence of first-attempt success',async()=>{
  const h=await scanDiagnostics('/nonexistent',{at:1700000000000,sourceOk:true,feedObservedAt:1699999999999,attempts:[{cause:'HTTP_ERROR'}]});
- assert.equal(h.runOutcome,'NO_ATTEMPT_EVIDENCE');
+ assert.equal(h.runOutcome,'INVALID_ATTEMPT_HISTORY');
 });
 
 test('trace ID permits real Vercel region-delimited form only, not arbitrary colon-delimited credentials',async()=>{
