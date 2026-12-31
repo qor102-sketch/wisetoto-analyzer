@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import "./dashboard.css";
 import {loadPublicProjection} from "./public-data-client.mjs";
 type Pick={key:string;market:string;pick:string;probability:number|null;odds:number|null;expectedValue:number|null;edge:number|null;grade:string;score:number|null;resultStatus:string;actualLabel:string|null;resultNote:string|null};
@@ -66,22 +66,28 @@ export default function AutomationDashboard(){
  const [sport,setSport]=useState("all");
  const [query,setQuery]=useState("");
  const [open,setOpen]=useState<string|null>(null);
+ const [listPage,setListPage]=useState(0);
+ const request=useRef<AbortController|null>(null);
  async function reload(){
+  request.current?.abort();
+  const current=new AbortController();request.current=current;
   setLoading(true);setError("");
   try{
    // Browser -> Vercel CDN rewrite -> public GitHub projection:
    // no Next.js function or mutation of the immutable PRE/TOP1 ledger.
    const [history,health]=await Promise.all([
-    loadPublicProjection<History>("history"),
-    loadPublicProjection<ScanHealth>("health").catch(()=>null)
+    loadPublicProjection<History>("history",{signal:current.signal}),
+    loadPublicProjection<ScanHealth>("health",{signal:current.signal}).catch(()=>null)
    ]);
+   if(current.signal.aborted||request.current!==current)return;
+   setListPage(0);
    setData({...history.data,scanHealth:health?.data??history.data.scanHealth??null});
    setEdgeNotice(history.transport==="legacy"
-    ?"공개 데이터 CDN 연결 문제로 임시 서버 대체 경로를 사용하고 있습니다.":"");
-  }catch(e){setError(e instanceof Error?e.message:"데이터 연결 오류");}
-  finally{setLoading(false);}
+    ?"공개 데이터 CDN 연결 문제로 임시 서버 대체 경로를 사용하고 있습니다.":history.transport==="paged"?"전체 공개 이력 페이지 조회 및 무결성 검증 완료.":"");
+  }catch(e){if(!current.signal.aborted&&request.current===current)setError(e instanceof Error?e.message:"데이터 연결 오류");}
+  finally{if(!current.signal.aborted&&request.current===current)setLoading(false);}
  }
- useEffect(()=>{void reload();},[]);
+ useEffect(()=>{void reload();return ()=>request.current?.abort();},[]);
  useEffect(()=>{
   let alive=true;
   void loadPublicProjection<CollectedLedger>("collection")
@@ -102,13 +108,17 @@ export default function AutomationDashboard(){
   (filter==="all"||(filter==="pending"&&r.status==="PENDING")||(filter==="verified"&&r.status==="VERIFIED")||(filter==="miss"&&r.top1?.resultStatus==="MISS")||(filter==="issues"&&(r.warnings?.length>0||r.status==="REVIEW_REQUIRED")))&&
   (r.home+" "+r.away+" "+r.league).toLowerCase().includes(query.toLowerCase())
  ),[data,sport,filter,query]);
+ const listPageSize=100;
+ const lastListPage=Math.max(0,Math.ceil(visible.length/listPageSize)-1);
+ const shownPage=Math.min(listPage,lastListPage);
+ const displayed=visible.slice(shownPage*listPageSize,(shownPage+1)*listPageSize);
  return <main className="auto-page"><div className="auto-background" aria-hidden="true"/><div className="auto-container">
   <nav className="auto-nav"><a className="auto-logo" href="/"><span>W</span> WISETOTO <small>ANALYZER</small></a><a href="/">← 실전 분석으로</a></nav>
   <header className="auto-header"><div className="auto-eyebrow"><i/> AUTOMATED MATCH INTELLIGENCE · V13.12.34</div>
     <div className="auto-heading"><div><h1>자동분석 결과</h1><p>경기 전 최초 예측을 고정하고, 종료 결과·TOP1·오차와 데이터 품질을 추적합니다.</p></div><button onClick={()=>void reload()} disabled={loading}>{loading?"조회 중…":"↻ 새로고침"}</button></div>
     <aside className="auto-explainer">이 화면은 <strong>GitHub Actions 자동 LIVE TRACKER</strong> 기록입니다. 브라우저에서 수동으로 분석한 기록과는 별도로 저장되며, 사후 검증으로 기존 λ·확률·TOP1을 변경하지 않습니다.</aside>
   </header>
-  {error&&<div className="auto-error" role="alert">{error} <button onClick={()=>void reload()}>재시도</button></div>}
+  {error&&<div className="auto-error" role="alert">{error}{data?" · 마지막 정상 확인 이력을 표시합니다.":""} <button disabled={loading} onClick={()=>void reload()}>재시도</button></div>}
   {edgeNotice&&<div className="auto-error" role="status">{edgeNotice}</div>}
   {data&&<><div className="auto-meta"><span><i/> 마지막 자동실행 {date(data.lastRunAt)} KST</span><span>공개 이력 갱신 {new Date(data.publishedAt).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})}</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/qor102-sketch/wisetoto-analyzer/actions/workflows/wisetoto-auto-analysis.yml">실행 로그 ↗</a></div>
    <section className="auto-scan-health" aria-label="최근 자동 경기검색 상태">
@@ -298,8 +308,9 @@ export default function AutomationDashboard(){
     </div>
    </section>
    <section className="auto-results"><div className="auto-section-title"><div><h2>경기별 추적 기록</h2><p>PRE 원본과 종료 후 검증 결과를 따로 표시</p></div><strong>{visible.length} / {records.length} 경기</strong></div>
-    <div className="auto-filters"><div className="auto-tabs">{[["all","전체"],["pending","검증 대기"],["verified","검증 완료"],["miss","미적중"],["issues","수집 점검"]].map(([k,label])=><button key={k} onClick={()=>setFilter(k)} aria-pressed={filter===k} className={filter===k?"active":""}>{label}</button>)}</div><div className="auto-fields"><select aria-label="종목" value={sport} onChange={e=>setSport(e.target.value)}><option value="all">모든 종목</option>{sports.map(x=><option key={x} value={x}>{x}</option>)}</select><input aria-label="팀 검색" value={query} onChange={e=>setQuery(e.target.value)} placeholder="팀명 · 리그 검색"/></div></div>
-    <div className="auto-game-list">{visible.length===0?<div className="auto-empty">해당 조건의 자동분석 기록이 없습니다.</div>:visible.map(r=>{
+    <div className="auto-filters"><div className="auto-tabs">{[["all","전체"],["pending","검증 대기"],["verified","검증 완료"],["miss","미적중"],["issues","수집 점검"]].map(([k,label])=><button key={k} onClick={()=>{setFilter(k);setListPage(0);}} aria-pressed={filter===k} className={filter===k?"active":""}>{label}</button>)}</div><div className="auto-fields"><select aria-label="종목" value={sport} onChange={e=>{setSport(e.target.value);setListPage(0);}}><option value="all">모든 종목</option>{sports.map(x=><option key={x} value={x}>{x}</option>)}</select><input aria-label="팀 검색" value={query} onChange={e=>{setQuery(e.target.value);setListPage(0);}} placeholder="팀명 · 리그 검색"/></div></div>
+    {visible.length>listPageSize&&<div className="auto-filters" aria-label="경기 목록 페이지"><button disabled={shownPage===0} onClick={()=>setListPage(shownPage-1)}>이전</button><span>{shownPage*listPageSize+1}–{Math.min((shownPage+1)*listPageSize,visible.length)} / {visible.length} 경기</span><button disabled={shownPage===lastListPage} onClick={()=>setListPage(shownPage+1)}>다음</button></div>}
+    <div className="auto-game-list">{visible.length===0?<div className="auto-empty">해당 조건의 자동분석 기록이 없습니다.</div>:displayed.map(r=>{
       const expanded=open===r.id,p=r.top1;
       return <article className="auto-game" key={r.id}>
        <button className="auto-game-button" onClick={()=>setOpen(expanded?null:r.id)} aria-expanded={expanded}>

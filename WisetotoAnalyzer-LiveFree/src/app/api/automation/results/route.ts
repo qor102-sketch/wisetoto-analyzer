@@ -22,7 +22,9 @@ export async function GET(request: Request) {
     }
     const history = await readHistory(res);
     let scanHealth: Record<string, unknown> | null = null;
+    // Compact clients fetch health independently; avoid repeating large health metadata.
     try {
+      if (page?.view !== "compact-v1") {
       const healthUrl = "https://raw.githubusercontent.com/qor102-sketch/wisetoto-analyzer/automation-data/automation-health.json?refresh=" + Math.floor(Date.now()/120000);
       const healthRes = await fetch(healthUrl, {
         cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)
@@ -32,6 +34,7 @@ export async function GET(request: Request) {
         if(candidate && typeof candidate === "object" &&
           (candidate as Record<string,unknown>).schema === "wisetoto-auto-scan-health-v1")
           scanHealth = candidate as Record<string,unknown>;
+      }
       }
     } catch {
       // Legacy dashboards remain readable if the health file is not published yet.

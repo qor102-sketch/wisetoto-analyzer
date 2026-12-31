@@ -302,6 +302,9 @@ jobs:
           exit 1
       - name: Verify automation bridge without fabricated game
         run: node automation/smoke.mjs
+      - name: Verify paged history in Chromium and real public API (read-only)
+        if: github.head_ref == 'fix/public-history-pagination-20261230'
+        run: node automation/public-history-browser.mjs
 
   pre-recovery-readonly:
     if: github.event_name == 'pull_request' && github.head_ref == 'fix/official-pre-large-archive-20261229'

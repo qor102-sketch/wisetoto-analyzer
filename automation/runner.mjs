@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {TRACKER_KEY,APPEND_KEY,STATE_FILE,getRecords,dueGames,dueVerifications,preserveFrozenRecords,auditChanges,sportCounts} from "./logic.mjs";
 import {liveFeed,loadFeed,saveFeed,validFeed,FEED_PATH} from "./feed.mjs";
+import {scanDiagnostics,publicSourceError} from "./scan-diagnostics.mjs";
 import {purgeNbaTrackerStorage} from "./nba-policy.mjs";
 import {focusFeed,splitFocusStorage,restoreFocusStorage,focusRows} from "./sport-focus.mjs";
 import {auditSelectedLocks} from "./official-pre-audit.mjs";
@@ -18,10 +19,10 @@ const old={...rawOld,localStorage:split.active};
 if(cleansed.changedKeys.length)console.log("NBA_LEGACY_TRACKER_PURGED "+JSON.stringify({
  changedKeys:cleansed.changedKeys.length,preserveNonNba:true}));
 const previous=getRecords(old);
-const now=Date.now();
+const now=Date.now(),scanStarted=performance.now();
 async function atomicJSON(file,value){await fs.writeFile(file+".tmp",JSON.stringify(value,null,2)+"\n");await fs.rename(file+".tmp",file);}
 const verifyOnly=process.argv.includes("--verify-only");
-let due=[],feedCounts={},sourceError=null,feedPayload=null,feedOrigin="none",feedObservedAt=null;
+let due=[],feedCounts={},sourceError=null,feedPayload=null,feedOrigin="none",feedObservedAt=null,sourceAttempts=[];
 if(!verifyOnly)try {
   // The preflight and browser MUST share the same verified offers. A second
   // upstream request is both unreliable and can silently lose valid fixtures.
@@ -29,6 +30,7 @@ if(!verifyOnly)try {
   if(feedPayload){feedOrigin="preflight-fresh-snapshot";}
   else{
     const fetched=await liveFeed(base);
+    sourceAttempts=fetched.diagnostics??[];
     feedPayload=focusFeed(fetched.payload);
     feedOrigin="fresh-fetch-attempt-"+fetched.attempt;
     await saveFeed({...fetched,payload:feedPayload});
@@ -39,7 +41,7 @@ if(!verifyOnly)try {
   if(saved&&JSON.stringify(focusFeed(saved.payload))===JSON.stringify(feedPayload))feedObservedAt=saved.fetchedAt;
   feedCounts=sportCounts(feedPayload.games);
   due=dueGames(feedPayload.games,previous,now);
-} catch(e){sourceError=String(e); console.error("SOURCE_ERROR: "+sourceError);}
+} catch(e){sourceAttempts=e?.diagnostics??sourceAttempts;sourceError=publicSourceError(sourceAttempts); console.error("SOURCE_ERROR: "+sourceError);}
 const pending=dueVerifications(previous,now);
 const verifyDue=pending.length>0; // fair, bounded result check on every scan; never starve overdue fixtures
 const runBrowser=due.length>0||verifyDue;
@@ -49,6 +51,8 @@ if(process.argv.includes("--preflight")){
     feedSports:feedCounts,eligibleForPregame:due.length,eligibleBySport:sportCounts(due),
     awaitingPostmatch:pending.length,feedOrigin,
     note:"A completed scan is not proof that every Betman game was captured before kickoff."};
+  // Diagnostic only; never modify eligibility, gate, official PRE or retry behavior.
+  try{health.diagnostics=await scanDiagnostics("automation-state",{at:Date.now(),sourceOk:!sourceError,feedObservedAt,attempts:sourceAttempts,elapsedMs:performance.now()-scanStarted,peakRssKiB:process.resourceUsage().maxRSS});console.log("SCAN_DIAGNOSTICS "+JSON.stringify(health.diagnostics));}catch{console.log("SCAN_DIAGNOSTICS_UNAVAILABLE");}
   await fs.writeFile("automation-state/scan-health.json",JSON.stringify(health,null,2)+"\n");
   console.log(JSON.stringify({date:new Date(now).toISOString(),frequency:"10 minutes (best effort)",feedSports:feedCounts,feedOrigin,upcoming:due.length,dueSports:sportCounts(due),verifyPending:pending.length,runBrowser,sourceError}));
   if(process.env.GITHUB_OUTPUT)await fs.appendFile(process.env.GITHUB_OUTPUT,
@@ -271,4 +275,5 @@ if(process.argv.includes("--preflight")){
     if(completeSnapshot.batchFailed>0){console.error("BATCH_FAILURES:",completeSnapshot.batchFailed);process.exitCode=1;}
   }finally{await browser.close();}
 }
+
 
