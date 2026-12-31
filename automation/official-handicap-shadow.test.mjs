@@ -105,6 +105,7 @@ test("adaptive candidate is genuinely frozen before kickoff, isolated from legac
  const legacy=lockHandicapShadows(null,[row],feed,observe,now).state;
  // Simulate an existing v1 lock created before adaptive candidates existed.
  delete legacy.locks[0].adaptiveDraw;
+ delete legacy.locks[0].conditionalDraw;
  const original=JSON.stringify(legacy.locks[0]);
  const added=lockHandicapShadows(legacy,[both],bothFeed,observe,now).state;
  assert.equal(JSON.stringify(added.locks[0]),original);
@@ -144,4 +145,25 @@ test("a settled alternative handicap line may not replace the original missing r
  assert.equal(a.goalProgress.coverage.missingMarkets,1);
  assert.equal(a.goalProgress.status,"COVERAGE_HOLD");
  assert.equal(a.manualReviewReady,false);
+});
+
+test("conditional research adds new frozen locks only, keeps legacy adaptive cohort and scores its own probabilities",()=>{
+ const original=lockHandicapShadows(null,[both],bothFeed,observe,now).state;
+ const r={...final,marketResults:[{...ordinary,actualLabel:"승",resultStatus:ordinary.pick==="승"?"HIT":"MISS"},...final.marketResults]};
+ const opt={campaignStart:captured-1},at=start+4*3600000;
+ const legacy=structuredClone(original);for(const l of legacy.locks)delete l.conditionalDraw;
+ const before=JSON.stringify(legacy);
+ assert.equal(JSON.stringify(lockHandicapShadows(legacy,[both],bothFeed,observe,now).state),before);
+ const old=handicapReview(state(r,legacy),ledger,at,opt),fresh=handicapReview(state(r,original),ledger,at,opt);
+ for(const [a,b] of [[old.prospective.adaptiveDraw,fresh.prospective.adaptiveDraw],[old.matchResult.prospective.adaptiveDraw,fresh.matchResult.prospective.adaptiveDraw]]){
+  assert.equal(a.verifiedFixtures,1);assert.equal(b.verifiedFixtures,1);
+  assert.equal(a.conditionalResearch.verifiedFixtures,0);assert.equal(a.conditionalResearch.legacyRepresentativeLocks,1);
+  assert.equal(b.conditionalResearch.verifiedFixtures,1);assert.equal(b.conditionalResearch.conditional.n,1);
+  assert.equal(b.conditionalResearch.manualReviewReady,false);assert.equal(b.conditionalResearch.requiredDays,28);
+  assert.equal(b.closeDraw.brier,b.adaptive.brier);assert.equal(b.closeDraw.logLoss,b.adaptive.logLoss);
+  assert.deepEqual(a.adaptive,b.adaptive);assert.deepEqual(a.goalProgress,b.goalProgress);
+ }
+ const modified=structuredClone(original);modified.locks.find(l=>l.line===0).conditionalDraw.stratum="INVALID";
+ assert.equal(handicapReview(state(r,modified),ledger,at,opt).matchResult.prospective.adaptiveDraw.conditionalResearch.verifiedFixtures,0);
+ assert.equal(JSON.stringify(legacy),before);
 });

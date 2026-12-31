@@ -8,10 +8,10 @@ const goal=(value,target,ok)=>({value,target,status:ok===null?"WAITING_EVIDENCE"
 export function drawGoalProgress(report,coverage){
  const n=report.verifiedFixtures,fitted=report.fittedFixtures,days=report.spanDays,base=report.base,market=report.market,model=report.adaptive;
  const integrity=coverage?.integrityOk===true,complete=coverage?.missingRepresentativeFixtures===0&&coverage?.overdueRepresentativeFixtures===0&&coverage?.conflictingFixtures===0;
- const compared=n>0&&[base,market,model,report.poisson,report.closeDraw].every(x=>x?.n===n&&Number.isSafeInteger(x.hit)&&x.hit>=0&&x.hit<=n);
- const probabilityComparable=compared&&[model.brier,model.logLoss,market.brier,market.logLoss,report.poisson.brier,report.poisson.logLoss].every(F);
- const probabilities=probabilityComparable?model.brier<market.brier&&model.logLoss<market.logLoss&&model.brier<=report.poisson.brier&&model.logLoss<=report.poisson.logLoss:null;
  const perCandidate=(metric,draw)=>{
+  const compared=n>0&&[base,market,report.poisson,metric].every(x=>x?.n===n&&Number.isSafeInteger(x.hit)&&x.hit>=0&&x.hit<=n);
+  const probabilityComparable=compared&&[metric.brier,metric.logLoss,market.brier,market.logLoss,report.poisson.brier,report.poisson.logLoss].every(F);
+  const probabilities=probabilityComparable?metric.brier<market.brier&&metric.logLoss<market.logLoss&&metric.brier<=report.poisson.brier&&metric.logLoss<=report.poisson.logLoss:null;
   const actual=report.draw.base.actualDraw,drawComparable=compared&&actual>0&&draw.actualDraw===actual;
   const delta=compared?100*(metric.hit-base.hit)/n:null;
   const improved=compared?100*(metric.hit-base.hit)>=3*n:null;
@@ -23,9 +23,9 @@ export function drawGoalProgress(report,coverage){
    drawHits:goal(draw.drawHit,report.draw.base.drawHit+1,drawImproved),
    drawRecallPct:goal(drawComparable?100*draw.drawHit/actual:null,drawComparable?100*report.draw.base.drawHit/actual:null,drawImproved),
    drawPrecisionPct:{value:pct(draw.drawHit,draw.predictedDraw),minimum:50},
-   brierVsMarket:goal(probabilityComparable?finiteDiff(model.brier,market.brier):null,"STRICTLY_LOWER",probabilities===null?null:model.brier<market.brier),
-   logLossVsMarket:goal(probabilityComparable?finiteDiff(model.logLoss,market.logLoss):null,"STRICTLY_LOWER",probabilities===null?null:model.logLoss<market.logLoss),
-   probabilityVsRaw:goal(probabilityComparable?model.brier-report.poisson.brier:null,"NOT_WORSE_BRIER_AND_LOGLOSS",probabilities===null?null:model.brier<=report.poisson.brier&&model.logLoss<=report.poisson.logLoss)
+   brierVsMarket:goal(probabilityComparable?finiteDiff(metric.brier,market.brier):null,"STRICTLY_LOWER",probabilities===null?null:metric.brier<market.brier),
+   logLossVsMarket:goal(probabilityComparable?finiteDiff(metric.logLoss,market.logLoss):null,"STRICTLY_LOWER",probabilities===null?null:metric.logLoss<market.logLoss),
+   probabilityVsRaw:goal(probabilityComparable?metric.brier-report.poisson.brier:null,"NOT_WORSE_BRIER_AND_LOGLOSS",probabilities===null?null:metric.brier<=report.poisson.brier&&metric.logLoss<=report.poisson.logLoss)
   };
   const ready=integrity&&complete&&n>=MIN&&fitted>=MIN&&days>=DAYS&&improved===true&&marketAccuracy===true&&drawImproved===true&&probabilities===true;
   return {goals,manualReviewReady:ready};

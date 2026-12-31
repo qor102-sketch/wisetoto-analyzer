@@ -93,7 +93,7 @@ if(process.argv.includes("--preflight")){
     const ledger=await fs.readFile("automation-state/collect-first-state.json","utf8").then(JSON.parse).catch(()=>null);
     // This is the immutable original tracker, not the current batch. Only
     // results verified before the exact preflight quote may train the model.
-    try{priorDrawHistory=buildDrawCalibrationHistory(previous,ledger,feedObservedAt);console.log("OFFICIAL_DRAW_PRIOR_HISTORY "+JSON.stringify({rows:priorDrawHistory.length,asOf:feedObservedAt}));}
+    try{priorDrawHistory=buildDrawCalibrationHistory(previous,ledger,feedObservedAt,old.meta?.officialHandicapShadow?.locks??[]);console.log("OFFICIAL_DRAW_PRIOR_HISTORY "+JSON.stringify({rows:priorDrawHistory.length,asOf:feedObservedAt}));}
     catch(e){console.error("OFFICIAL_DRAW_PRIOR_HELD",String(e.message).slice(0,120));}
 
     const enriched=await prepareOfficialForm(due,ledger?.records??[]);
