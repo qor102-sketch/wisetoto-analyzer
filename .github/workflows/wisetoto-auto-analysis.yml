@@ -37,6 +37,16 @@ jobs:
           node-version: "24"
       - name: Run immutable-record unit tests
         run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Compare exact 10 and 65 minute lead windows on real source data (read-only)
+        if: github.head_ref == 'research/pre-lock-65-coverage-20261230'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node automation/restore-operational-archives.mjs /tmp/pre-lock-audit /tmp/pre-lock-ref.json
+          sha256sum /tmp/pre-lock-audit/{research-state,collect-first-state,prior-public-history}.json >/tmp/pre-lock-audit.sha
+          node automation/pre-lock-65-audit.mjs /tmp/pre-lock-audit
+          sha256sum -c /tmp/pre-lock-audit.sha
       - name: Audit real official tracker backup recovery without publishing
         if: github.head_ref == 'fix/official-pre-archive-restore-20261219'
         env:
