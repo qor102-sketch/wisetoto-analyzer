@@ -14,10 +14,13 @@ function spec(m,s,ms){
  const n=names(m),soccer=/soccer|football|축구/i.test(s),ls=lineValues(m).filter(present),seq=[m.matchSeq,m.gameSeq,m.scheduleSeq,m.seqNo].filter(present);
  if(!seq.length||!seq.every(v=>decimalSpec(v)&&+v===+seq[0])||!Number.isSafeInteger(+seq[0])||+seq[0]<=0)return 'INVALID';
  if(ms.filter(x=>[x.matchSeq,x.gameSeq,x.scheduleSeq,x.seqNo].some(v=>decimalSpec(v)&&+v===+seq[0])).length!==1)return 'INVALID';
- if(quoteSuspended(m))return 'INVALID'; // stop flag semantics are shared source contract
+ if(m.inputHoldReason||quoteSuspended(m))return 'INVALID'; // stop flag semantics are shared source contract
  if(!['moneyline','handicap','total','other'].includes(m.type))return 'UNSUPPORTED';
+ if(/승[0-9nＮ]+패/i.test(n))return 'UNSUPPORTED';
+ if([[/언더오버|under|over|u\/o/i,'total'],[/핸디캡|handicap/i,'handicap'],[/sum|홀짝|홀\/짝/i,'other']].some(([pattern,t])=>pattern.test(n)&&t!==m.type))return 'INVALID';
  let expected;
  if(m.type==='handicap'||m.type==='total'){
+  if(m.type==='handicap'&&m.homeBased===false)return 'INVALID';
   if(!ls.length||!ls.every(v=>decimalSpec(v)&&+v===+ls[0])||!Number.isInteger(+ls[0]*2)||m.type==='total'&&+ls[0]<0)return 'INVALID';
   expected=m.type==='total'?['under','over']:soccer&&Number.isInteger(+ls[0])||!soccer&&/승무패|3.?way/i.test(n)?['home','draw','away']:['home','away'];
  }else if(m.type==='moneyline'){
@@ -27,6 +30,16 @@ function spec(m,s,ms){
  const q=m.selections??[];
  if(!Array.isArray(q)||q.length!==expected.length||q.some(x=>!decimalSpec(x.odds)||+x.odds<=1||quoteSuspended(x)))return 'INVALID';
  const outcomes=q.map(identity);
+ for(let i=0;i<q.length;i++){
+  const side=String(q[i].side??'').trim().toLowerCase(),key=outcomes[i];
+  const sideExpected=({win:expected[0],lose:expected.at(-1),draw:'draw'})[side]??side;
+  if(side&&sideExpected!==key)return 'INVALID';
+  if(present(q[i].line)&&['handicap','total'].includes(m.type)){
+   if(!decimalSpec(q[i].line))return 'INVALID';
+   const v=+q[i].line,l=+ls[0];
+   if(m.type==='total'?v!==l:key==='home'?v!==l:key==='away'?v!==-l:Math.abs(v)!==Math.abs(l))return 'INVALID';
+  }
+ }
  return expected.every(k=>outcomes.filter(x=>x===k).length===1)?'NORMAL':'INVALID';
 }
 const total=()=>({normal:0,normalPassed:0,invalid:0,invalidBlocked:0,unsupported:0,unsupportedPassed:0,mutations:0,mutationsBlocked:0});
@@ -41,10 +54,14 @@ function mutations(m){
  const missing={...m,matchSeq:null,gameSeq:null,scheduleSeq:null,seqNo:null};results.push([missing,[missing],'ID']);
  const conflicting={...m,gameSeq:marketSequence(m)+1};results.push([conflicting,[conflicting],'ID_CONFLICT']);
  results.push([d,[d,{...d}],'DUPLICATE']);
+ results.push([d,[d,{...d,matchSeq:marketSequence(m)+1,gameSeq:marketSequence(m)}],'DUPLICATE_CONFLICT_ALIAS']);
+ const mixed=structuredClone(m);mixed.selections[0].side='draw';results.push([mixed,[mixed],'SIDE_CONFLICT']);
+ const held={...m,inputHoldReason:'DUPLICATE_MARKET_ID'};results.push([held,[held],'SOURCE_ID_CONFLICT']);
  if(['handicap','total'].includes(m.type)){
   const noLine={...m};for(const k of ['line','handicap','baseValue','value','standard','criterion','point'])noLine[k]=null;
   results.push([noLine,[noLine],'LINE_MISSING']);
   const conflict={...m,handicap:Number(m.line)+1};results.push([conflict,[conflict],'LINE_CONFLICT']);
+  const wrong=structuredClone(m);wrong.selections[0].line=Number(m.line)+3;results.push([wrong,[wrong],'SELECTION_LINE_CONFLICT']);
  }
  return results;
 }
@@ -85,7 +102,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const integrity=assessTrackerRestore(state,pub);if(!integrity.ok)throw Error('RESTORE_INTEGRITY_FAILED');
  const raw=getRecords(state),archive=archiveQuotes(state,raw),historic=auditQuotes(archive.games),observations=[],seen=new Map();
  for(let i=0;i<2;i++)try{
-  const f=await liveFeed('https://wisetoto-analyzer.vercel.app',{retries:1});const games=f.payload.games.filter(g=>timestamp(g.gameDateMs??g.gameDate)>f.fetchedAt);
+  const f=await liveFeed('https://wisetoto-analyzer.vercel.app',{retries:1});const games=f.payload.games.filter(g=>['축구','야구','soccer','football','baseball'].includes(g.sport)&&timestamp(g.gameDateMs??g.gameDate)>f.fetchedAt);
   const a=auditQuotes(games);observations.push({at:f.fetchedAt,fixtures:games.length,...a});
   for(const g of games)for(const m of g.markets??[]){const key=JSON.stringify([g.sport,g.league,g.home,g.away,g.gameDateMs??g.gameDate,m.matchSeq,m.type,m.line]);const q=JSON.stringify(m),got=candidate(m,g.sport,g.markets);const v=seen.get(key)??[];v.push({q,got});seen.set(key,v);}
  }catch(e){observations.push({reason:String(e.message).slice(0,160)});}

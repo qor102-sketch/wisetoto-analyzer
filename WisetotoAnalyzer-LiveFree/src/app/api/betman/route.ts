@@ -1,5 +1,5 @@
-import {decimal,consistentNumber,timestamp,marketSequence,present,rawMarketFingerprint} from "../../../lib/market-input-guard.mjs";
-import {betmanProxyEndpoints,requestBetmanFromProxies} from "../../../lib/betman-proxy-failover.mjs";
+import {decimal,consistentNumber,timestamp,consistentTimestamp,consistentIdentity,fixtureIdentityReady,marketSequence,present,rawMarketFingerprint} from "../../../lib/market-input-guard.mjs";
+import {betmanProxyEndpoints,requestBetmanFromProxies,safeRelayTrace,safeRelayCode} from "../../../lib/betman-proxy-failover.mjs";
 // WISETOTO_ROUTE_DIAG_V4_20260823
 const BETMAN_PROXY_ENDPOINTS=betmanProxyEndpoints(process.env);
 
@@ -40,10 +40,14 @@ function firstText(
   return "";
 }
 
+function fixtureName(...values: any[]) {
+  return values.find(v=>typeof v==="string"&&v.trim())?.trim()??"";
+}
+
 function rowHome(
   row: AnyObj
 ) {
-  return firstText(
+  return fixtureName(
     row?.homeName,
     row?.homeTeamName,
     row?.home?.name,
@@ -54,7 +58,7 @@ function rowHome(
 function rowAway(
   row: AnyObj
 ) {
-  return firstText(
+  return fixtureName(
     row?.awayName,
     row?.awayTeamName,
     row?.away?.name,
@@ -93,14 +97,9 @@ function rowOdds(
             row?.awayOdds,
           ];
 
-  for (const value of aliases) {
-    if (!present(value)) continue;
-    const n = num(value);
-    // Explicit suspended/invalid primary odds must not fall back to stale aliases.
-    return n !== null && n > 1 ? n : null;
-  }
-
-  return null;
+  // A suspended/invalid primary or a conflicting alternate is not an offer.
+  const n = consistentNumber(aliases);
+  return n !== null && n > 1 ? n : null;
 }
 
 
@@ -314,7 +313,7 @@ function getSelections(row: AnyObj) {
 
 function summarizeRow(row: AnyObj) {
   const type = marketType(row);
-  const start = timestamp(row?.gameDate);
+  const start = consistentTimestamp([row?.gameDate,row?.gameDateMs]);
 
   return {
     matchSeq:
@@ -334,40 +333,21 @@ function summarizeRow(row: AnyObj) {
     sportName:
       getSportName(row),
 
-    leagueCode:
-      row?.leagueCode ??
-      row?.league?.code ??
-      row?.league?.id ??
-      null,
-
-    league:
-      firstText(
-        row?.leagueName,
-        row?.league?.name,
-        row?.meetName,
-        row?.tournamentName
-      ) || null,
-
-    homeId:
-      row?.homeId ??
-      row?.home?.id ??
-      row?.homeTeam?.id ??
-      null,
-
-    home:
-      rowHome(row) ||
-      null,
-
-    awayId:
-      row?.awayId ??
-      row?.away?.id ??
-      row?.awayTeam?.id ??
-      null,
-
-    away:
-      rowAway(row) ||
-      null,
-
+    leagueCode: consistentIdentity([row?.leagueCode,row?.league?.code]) ?? (!present(row?.leagueCode)&&!present(row?.league?.code)?consistentIdentity([row?.league?.id]):null),
+    league: firstText(row?.leagueName,row?.league?.name,row?.meetName,row?.tournamentName) || null,
+    homeId: consistentIdentity([row?.homeId,row?.home?.id,row?.homeTeam?.id]),
+    home: rowHome(row) || null,
+    awayId: consistentIdentity([row?.awayId,row?.away?.id,row?.awayTeam?.id]),
+    away: rowAway(row) || null,
+    identityConflict: [
+      [[row?.homeName,row?.homeTeamName,row?.home?.name,row?.homeTeam?.name],[row?.homeId,row?.home?.id,row?.homeTeam?.id]],
+      [[row?.awayName,row?.awayTeamName,row?.away?.name,row?.awayTeam?.name],[row?.awayId,row?.away?.id,row?.awayTeam?.id]],
+    ].some(([names,ids])=>names.some(v=>present(v)&&typeof v!=="string")||
+      (!ids.some(present)&&new Set(names.filter(v=>typeof v==="string"&&v.trim()).map(normalizeName)).size>1)) || [
+      [row?.leagueCode,row?.league?.code],
+      [row?.homeId,row?.home?.id,row?.homeTeam?.id],
+      [row?.awayId,row?.away?.id,row?.awayTeam?.id],
+    ].some(xs=>xs.some(present)&&consistentIdentity(xs)===null),
     stadium:
       row?.meetStadiumFullName ??
       row?.meetStadium ??
@@ -437,10 +417,15 @@ function summarizeRow(row: AnyObj) {
 
 function groupSchedules(rows: AnyObj[]): AnyObj[] {
   const groups = new Map<string, AnyObj>();
-
+  const sequenceCounts = new Map<number,number>();
+  // Include conflicted rows: a corrupt alternate alias cannot hide the collision.
+  for(const raw of rows){
+    const ids=new Set([raw?.matchSeq,raw?.gameSeq,raw?.scheduleSeq,raw?.seqNo].map(decimal).filter((v):v is number=>v!==null&&Number.isSafeInteger(v)&&v>0));
+    for(const id of ids)sequenceCounts.set(id,(sequenceCounts.get(id)??0)+1);
+  }
   for (const raw of rows) {
     const row = summarizeRow(raw);
-    if (!row.home || !row.away || row.gameDateMs === null || row.matchSeq === null || !row.sport) continue;
+    if (!fixtureIdentityReady(row) || row.matchSeq === null || !row.sport) continue;
 
     const key = [
       normalizeName(row.home),
@@ -483,7 +468,7 @@ function groupSchedules(rows: AnyObj[]): AnyObj[] {
 
     // Track the first nonmissing identity. A missing first row must not
     // hide conflicts between two later source rows.
-    for (const [k,v] of [["leagueCode",row.leagueCode],["league",row.league],["homeId",row.homeId],["awayId",row.awayId]]) {
+    for (const [k,v] of [["gameKey",row.gameKey],["leagueCode",row.leagueCode],["league",row.league],["homeId",row.homeId],["awayId",row.awayId]]) {
       if (v == null || String(v).trim() === "") continue;
       const prior = group[String(k)];
       if (prior == null || String(prior).trim() === "") group[String(k)] = v;
@@ -491,7 +476,8 @@ function groupSchedules(rows: AnyObj[]): AnyObj[] {
     }
     group.markets.push({
       matchSeq: row.matchSeq,
-      sourceIdentity: {gameKey:row.gameKey, gameDate:raw?.gameDate ?? null, leagueCode:row.leagueCode, homeId:row.homeId, awayId:row.awayId, matchSeq:raw?.matchSeq ?? null},
+      sourceIdentity: {gameKey:row.gameKey, gameDate:raw?.gameDate ?? null, gameDateMs:raw?.gameDateMs ?? null, leagueCode:row.leagueCode, homeId:row.homeId, awayId:row.awayId, matchSeq:raw?.matchSeq ?? null, gameSeq:raw?.gameSeq ?? null, scheduleSeq:raw?.scheduleSeq ?? null, seqNo:raw?.seqNo ?? null},
+      inputHoldReason: (sequenceCounts.get(row.matchSeq)??0)>1 ? "DUPLICATE_MARKET_ID" : null,
       ...row.market,
       status: row.status,
     });
@@ -653,9 +639,7 @@ function isScheduleLikeRow(
       rowAway(value)
     );
 
-  const hasMatchSeq =
-    rowMatchSeq(value) !==
-    null;
+  const hasMatchSeq = [value?.matchSeq,value?.gameSeq,value?.scheduleSeq,value?.seqNo].some(present);
 
   const hasOdds =
     (
@@ -929,7 +913,7 @@ function rowHasUsableOdds(row: AnyObj) {
 
 function rowIsFuture(row: AnyObj, now = Date.now()) {
   const value =
-    timestamp(row?.gameDate ?? row?.gameDateMs);
+    consistentTimestamp([row?.gameDate,row?.gameDateMs]);
 
   return (
     value !== null &&
@@ -947,7 +931,7 @@ function marketHasUsableOdds(market: AnyObj) {
 
 function gameIsFutureWithOdds(game: AnyObj, now = Date.now()) {
   const value =
-    timestamp(game?.gameDateMs ?? game?.gameDate);
+    consistentTimestamp([game?.gameDateMs,game?.gameDate]);
 
   return (
     value !== null &&
@@ -1003,6 +987,9 @@ async function fetchBetman(gmTs?:number|null,gmId="G101"){
 export async function GET(
   req: Request
 ) {
+  // Diagnostic-only route phase. Provider quote update time is not supplied.
+  let stage="REQUEST";
+  let relayTrace: AnyObj | null=null;
   try {
     const url =
       new URL(req.url);
@@ -1015,11 +1002,14 @@ export async function GET(
     const requestedGmId =
       String(url.searchParams.get("gmId") ?? "G101").trim() || "G101";
 
+    stage="RELAY_FETCH";
     const fetched=await fetchBetman(requestedGmTs,requestedGmId);
+    relayTrace=safeRelayTrace(fetched.relayTrace);
+    stage="NORMALIZATION";
     const raw=fetched.data;
     if(url.searchParams.get("health")==="1")
       return Response.json({ok:true,source:"Betman",relay:fetched.relayIndex===0?"primary":"fallback",
-        fresh:true,checkedAt:new Date().toISOString()},
+        fresh:true,checkedAt:new Date().toISOString(),relayTrace},
         {headers:{"cache-control":"no-store"}});
 
     /*
@@ -1130,7 +1120,7 @@ export async function GET(
     const days = Number.isFinite(daysRaw) && daysRaw > 0 ? Math.min(daysRaw, 365) : null;
     const scopedGames = games.filter((game: AnyObj) => {
       if (scope === "all") return true;
-      const value = timestamp(game?.gameDateMs ?? game?.gameDate);
+      const value = consistentTimestamp([game?.gameDateMs,game?.gameDate]);
       if (value === null || !Number.isFinite(value)) return false;
       if (scope === "future") return value > now;
       if (scope === "past") {
@@ -1151,8 +1141,10 @@ export async function GET(
       raw?.currentLottery ??
       null;
 
+    stage="RESPONSE";
     return Response.json({
       ok: true,
+      relayTrace,
 
       source:
         "Betman",
@@ -1405,6 +1397,17 @@ export async function GET(
       },
     });
   } catch (e: any) {
+    // Never expose arbitrary exception messages or properties in a public response.
+    // Only the relay helper's own bounded codes are admissible during a relay failure.
+    const failedRelay=stage==="RELAY_FETCH";
+    // Revalidate even the helper's evidence before it crosses the public API boundary.
+    const trace=safeRelayTrace({stage,attempts:relayTrace?.attempts??(failedRelay?e?.relayTrace?.attempts:[])??[]});
+    const first=trace?.attempts[0]?.code;
+    const code=failedRelay?(safeRelayCode(first)??(trace?.attempts.length===0&&e?.code==="NO_VALID_PROXY_CONFIG"?"NO_VALID_PROXY_CONFIG":"UNKNOWN")):"BETMAN_RELAY_FETCH_FAILED";
+    const publicError=failedRelay
+      ? "BETMAN_PROXY_UNAVAILABLE:"+code+(trace?.attempts.length?" ["+trace.attempts
+          .map((a: AnyObj)=>"relay"+a.relay+":"+a.code).join(", ")+"]":"")
+      : "BETMAN_ROUTE_FAILED:"+stage;
     return Response.json(
       {
         ok: false,
@@ -1415,10 +1418,9 @@ export async function GET(
         proxyUrl:
           "configured-Betman-relay",
 
-        errorCode:String(e?.code??"BETMAN_RELAY_FETCH_FAILED"),
-        error:
-          e?.message ||
-          "Betman 데이터 수집 실패",
+        errorCode:code,
+        relayTrace: trace,
+        error:publicError,
 
         fetchedAt:
           new Date().toISOString(),

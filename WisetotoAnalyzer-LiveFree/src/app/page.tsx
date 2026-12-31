@@ -33,7 +33,7 @@
 // DEPLOY_MARKER_V13_8_41_NAVER_KBO_NPB_RECENT_FORM_FALLBACK_20260904
 // DEPLOY_MARKER_V13_8_34_NAVER_RECENT_BATTING_V1_20260903
 
-import {decimal,consistentNumber,timestamp,quoteReady,uniqueQuote} from "../lib/market-input-guard.mjs";
+import {decimal,consistentNumber,timestamp,consistentTimestamp,fixtureIdentityReady,marketSequence,quoteReady,uniqueQuote} from "../lib/market-input-guard.mjs";
 import { useEffect, useMemo, useState, useRef } from "react";
 import {gradeOfficialSoccerPick} from "../lib/official-soccer-settlement.mjs";
 import {positiveValueCandidate,scorePlausibility} from "../lib/postmatch-guards.mjs";
@@ -4023,7 +4023,7 @@ function independentlyVerifiedSoccerRecent(...sources: any[]): RecentSummary | n
 function verifiedAutomationForm(game: BetmanMatch, ...sources: any[]): RecentSummary | null {
   const primary = independentlyVerifiedSoccerRecent(...sources);
   if (typeof window === "undefined" || new URLSearchParams(window.location.search).get("automation") !== "1") return primary;
-  const t = Number(game?.gameDateMs ?? Date.parse(game?.gameDate ?? ""));
+  const t = consistentTimestamp([game?.gameDateMs,game?.gameDate,game?.startTime]) ?? NaN;
   const now = Date.now(), norm = (x: unknown) => String(x ?? "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9가-힣]/g, "");
   const entries = (window as any).__wisetotoRecentFormV1;
   if (!Number.isFinite(t) || t <= now || !Array.isArray(entries)) return primary;
@@ -4098,7 +4098,7 @@ function actualGameIdentity(game: BetmanMatch) {
 }
 
 function betmanStartMs(game: BetmanMatch) {
-  return timestamp(game?.gameDateMs ?? game?.gameDate ?? game?.startTime ?? null);
+  return consistentTimestamp([game?.gameDateMs,game?.gameDate,game?.startTime]);
 }
 
 function betmanMarketIdentifiers(game: BetmanMatch) {
@@ -4944,9 +4944,9 @@ function trackerRecordCourtGroup(record: LiveTrackerRecord) {
 }
 
 function trackerRecordToCourtFixture(record: LiveTrackerRecord) {
-  const homeScore = Number(record.result?.homeScore);
-  const awayScore = Number(record.result?.awayScore);
-  if (!Number.isFinite(homeScore) || !Number.isFinite(awayScore)) return null;
+  const homeScore = decimal(record.result?.homeScore);
+  const awayScore = decimal(record.result?.awayScore);
+  if (homeScore === null || awayScore === null || !scorePlausibility(record.sport,homeScore,awayScore).ok) return null;
   return {
     id: record.id,
     startTime: new Date(record.startMs).toISOString(),
@@ -9223,8 +9223,8 @@ function marketStableKey(
     market?.betName ?? market?.displayName ?? market?.betTypeName ?? ""
   );
   const line = marketNumber(market);
-  const seq = Number(market?.matchSeq ?? market?.gameSeq ?? market?.seq);
-  if (Number.isFinite(seq) && seq > 0) return `seq:${seq}`;
+  const seq = marketSequence(market);
+  if (seq !== null) return `seq:${seq}`;
 
   const explicit = market?.betId ?? market?.betTypeId ?? null;
   if (explicit !== null && explicit !== undefined && String(explicit) !== "") {
@@ -10197,6 +10197,7 @@ function buildZeroPickMarketFallback(
 ): MarketPick[] {
   if (
     !game ||
+    !fixtureIdentityReady(game) ||
     !Array.isArray(
       game?.markets
     )
@@ -12640,7 +12641,7 @@ function buildActualMarketPicks(
   baseballChallenger: BaseballChallengerSnapshot | null = null,
   footballLineupReady = false
 ): MarketPick[] {
-  if (!game || !Array.isArray(game?.markets) || !factors.hasRealData) return [];
+  if (!game || !fixtureIdentityReady(game) || !Array.isArray(game?.markets) || !factors.hasRealData) return [];
 
   const baseballLambda =
     sport === "야구"
@@ -17014,7 +17015,7 @@ export default function Home() {
   }
 
   function gameTimeMs(game: BetmanMatch) {
-    return timestamp(game?.gameDateMs ?? game?.gameDate ?? game?.startTime ?? null) ?? NaN;
+    return consistentTimestamp([game?.gameDateMs,game?.gameDate,game?.startTime]) ?? NaN;
   }
 
   function firstMarket(game: BetmanMatch, key: string) {
@@ -21214,16 +21215,12 @@ export default function Home() {
               `실전 추적 Fixture #${record.fixtureId}`
             );
 
-            if (response.ok && payload?.ok && payload?.result && payload?.finalConfirmed === true) {
+            if (response.ok && payload?.ok && payload?.result && payload?.finalConfirmed === true && scorePlausibility(koreanSport(record.sport),payload.result.homeScore,payload.result.awayScore).ok) {
               truth = {
                 homeScore: Number(payload.result.homeScore),
                 awayScore: Number(payload.result.awayScore),
-                firstHalfHomeScore: Number.isFinite(Number(payload.result.firstHalfHomeScore))
-                  ? Number(payload.result.firstHalfHomeScore)
-                  : null,
-                firstHalfAwayScore: Number.isFinite(Number(payload.result.firstHalfAwayScore))
-                  ? Number(payload.result.firstHalfAwayScore)
-                  : null,
+                firstHalfHomeScore: scoreNumber(payload.result.firstHalfHomeScore),
+                firstHalfAwayScore: scoreNumber(payload.result.firstHalfAwayScore),
                 sourceLabel: `SportsAPI Fixture #${record.fixtureId} · 실전 PRE 잠금 후 검증`,
               };
             } else if (response.status === 429) {
@@ -25872,8 +25869,7 @@ export default function Home() {
           !String(name ?? "").trim() || /^(미정|tbd|tba|unknown|to be determined|-)$/i.test(String(name ?? "").trim())
         )) return false;
         const markets = Array.isArray(game.markets) ? game.markets : [];
-        if (!markets.some((m:any) => Array.isArray(m.selections) &&
-            m.selections.some((v:any) => Number(v.odds) > 1))) return false;
+        if (!fixtureIdentityReady(game) || !markets.some((m:any) => uniqueQuote(m,markets) && quoteReady(m,String(game?.sport??""),selectionIdentity,marketNumber(m)))) return false;
         const identity = actualGameIdentity(game);
         return !liveTrackerRecords.some((row) =>
           row.betmanIdentity === identity && row.startMs === start &&
@@ -25957,14 +25953,14 @@ export default function Home() {
     try {
       const response = await fetch(`/api/fixture/result?id=${encodeURIComponent(String(fixtureId))}`, { cache: "no-store" });
       const payload = await readApiResponse(response, "Fixture 결과 검증 API");
-      if (!response.ok || !payload?.ok || !payload?.result) {
+      if (!response.ok || !payload?.ok || !payload?.result || !scorePlausibility(currentSport,payload.result.homeScore,payload.result.awayScore).ok) {
         throw new Error(readableError(payload?.error, "실제 경기결과를 확인하지 못했습니다."));
       }
       const result: BacktestValidationResult = {
         homeScore: Number(payload.result.homeScore),
         awayScore: Number(payload.result.awayScore),
-        firstHalfHomeScore: Number.isFinite(Number(payload.result.firstHalfHomeScore)) ? Number(payload.result.firstHalfHomeScore) : null,
-        firstHalfAwayScore: Number.isFinite(Number(payload.result.firstHalfAwayScore)) ? Number(payload.result.firstHalfAwayScore) : null,
+        firstHalfHomeScore: scoreNumber(payload.result.firstHalfHomeScore),
+        firstHalfAwayScore: scoreNumber(payload.result.firstHalfAwayScore),
         sourceLabel: `SportsAPI Fixture #${fixtureId} · 예측 확정 후 검증 전용`,
       };
       setDynamicValidationResults((previous) => ({ ...previous, [String(fixtureId)]: result }));

@@ -23,15 +23,23 @@ concurrency:
 jobs:
   smoke:
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
       - name: Run immutable-record unit tests
         run: node --test --test-concurrency=1 automation/*.test.mjs automation/repair/*.test.mjs automation/research/*.test.mjs
+      - name: Probe deployed public history against canonical ledger (read-only)
+        if: github.head_ref == 'fix/public-history-pagination-20261230'
+        run: node automation/public-history-live-audit.mjs
       - name: Audit real official tracker backup recovery without publishing
         if: github.head_ref == 'fix/official-pre-archive-restore-20261219'
         env:
@@ -62,8 +70,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data" --jq '.content' |
-            base64 -d | gzip -dc > /tmp/wisetoto-readonly-current-ledger.json
+          node automation/restore-operational-archives.mjs /tmp/wisetoto-readonly-archives /tmp/wisetoto-readonly-archive-ref.json
+          cp /tmp/wisetoto-readonly-archives/collect-first-state.json /tmp/wisetoto-readonly-current-ledger.json
           node automation/research/probe-espn-clock-live.mjs /tmp/wisetoto-readonly-current-ledger.json
       - name: Audit real independent football form coverage without creating PRE
         if: github.head_ref == 'fix/official-pre-durability-form-20261219'
@@ -199,7 +207,12 @@ jobs:
           export WISETOTO_STATE_ROOT="$(mktemp -d)"
           node automation/restore-tracker.mjs
           cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
-          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {readPublicHistory,githubRead} from "./automation/restore-operational-archives.mjs";
+            const {value}=await readPublicHistory(githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN));
+            fs.writeFileSync(process.env.WISETOTO_STATE_ROOT+"/prior-public-history.json",JSON.stringify(value));
+          ' 
           sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
           node automation/pipeline-audit.mjs "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-pipeline-audit.json "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json"
           sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
@@ -219,9 +232,20 @@ jobs:
           set -euo pipefail
           export WISETOTO_STATE_ROOT="$(mktemp -d)"
           node automation/restore-tracker.mjs
-          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > "$WISETOTO_STATE_ROOT/prior-public-history.json"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {readPublicHistory,githubRead} from "./automation/restore-operational-archives.mjs";
+            const {value}=await readPublicHistory(githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN));
+            fs.writeFileSync(process.env.WISETOTO_STATE_ROOT+"/prior-public-history.json",JSON.stringify(value));
+          ' 
           sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
           node automation/market-input-deep-audit.mjs "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-market-input-deep-audit.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const r=JSON.parse(fs.readFileSync("/tmp/wisetoto-market-input-deep-audit.json","utf8"));
+            const check=x=>x.summary.normal===x.summary.normalPassed&&x.summary.invalid===x.summary.invalidBlocked&&x.summary.unsupportedPassed===0&&x.summary.mutations===x.summary.mutationsBlocked&&!x.disagreements.length;
+            if(!r.integrity.ok||!r.historic.summary.normal||!check(r.historic)||r.observations.filter(x=>x.summary).some(x=>!check(x))||r.recollection.inconsistent||r.officialChanged)throw Error("INPUT_SAFETY_AUDIT_DISAGREEMENT");
+          ' 
           sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
       - name: Retain input safety audit
         if: github.head_ref == 'audit/prediction-pipeline-20261227'
@@ -343,9 +367,117 @@ jobs:
           exit 1
       - name: Verify automation bridge without fabricated game
         run: node automation/smoke.mjs
+      - name: Verify paged history in Chromium and real public API (read-only)
+        if: github.head_ref == 'fix/public-history-pagination-20261230'
+        run: node automation/public-history-browser.mjs
+
+  pre-recovery-readonly:
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/official-pre-large-archive-20261229'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Test oversized archives, corruption, retries and coverage
+        run: node --test automation/restore-operational-archives.test.mjs automation/pre-coverage-audit.test.mjs automation/pre-recovery-large-publish.test.mjs
+      - name: Restore actual operational data (no writes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node automation/restore-operational-archives.mjs /tmp/pre-audit /tmp/pre-audit-ref.json
+          pinned="$(jq -r .commit /tmp/pre-audit/operational-archive-manifest.json)"
+          gh api --header 'Accept: application/vnd.github+json' "/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=$pinned" --jq '{size,sha,encoding,contentLength:(.content|length)}'
+          export WISETOTO_STATE_ROOT=/tmp/pre-audit
+          node automation/restore-tracker.mjs
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
+            const r=assessTrackerRestore(JSON.parse(fs.readFileSync("/tmp/pre-audit/state.json")),JSON.parse(fs.readFileSync("/tmp/pre-audit/prior-public-history.json")));
+            console.log("RECOVERY_TRACKER_INTEGRITY "+JSON.stringify(r));
+            if(!r.ok)throw Error("RECOVERY_TRACKER_INTEGRITY_FAILURE");
+          '
+          sha256sum /tmp/pre-audit/{research-state,collect-first-state,prior-public-history,state}.json >/tmp/pre-audit.sha
+          node automation/pre-coverage-audit.mjs /tmp/pre-audit
+          sha256sum -c /tmp/pre-audit.sha
+
+      - name: Checkout exact independent research ledger (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: d392515623bc42a467537d77c2250e171dd596ae
+          path: pre-recovery-shadow-ledger
+          persist-credentials: false
+      - name: Back up original operational and research files before deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pre-recovery-originals
+          cp /tmp/pre-audit/operational-archive-manifest.json /tmp/pre-recovery-originals/
+          cp /tmp/pre-audit/tracker-restore-diagnostics.json /tmp/pre-recovery-originals/
+          pinned="$(jq -r .commit /tmp/pre-audit/operational-archive-manifest.json)"
+          tree="$(jq -r .tree /tmp/pre-audit/operational-archive-manifest.json)"
+          # Binary-safe Node reader; do not pass binary data through the gh text transformer.
+          PINNED_DATA="$pinned" node --input-type=module -e '
+            import fs from "node:fs/promises";
+            import {githubRead,pinnedTree,readPinnedBlob} from "./automation/restore-operational-archives.mjs";
+            const api=githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN);
+            const snapshot=await pinnedTree(api,{commit:process.env.PINNED_DATA});
+            const root="/tmp/pre-recovery-originals/";
+            await fs.writeFile(root+"data-tree.json",JSON.stringify({sha:snapshot.tree,tree:snapshot.entries})+"\n");
+            for(const name of ["research-state.json.gz","collect-first-state.json.gz","research-public.json","automation-history.json","collect-first-public.json","automation-health.json"]){
+              const {raw,sha,size}=await readPinnedBlob(api,snapshot,name);
+              await fs.writeFile(root+name,raw);
+              console.log("BACKUP_BLOB "+name+" "+sha+" "+size);
+            }
+          '
+          tracker_artifact="$(jq -er '.artifactId' /tmp/pre-audit/tracker-restore-diagnostics.json)"
+          TRACKER_ARTIFACT="$tracker_artifact" node --input-type=module -e '
+            import fs from "node:fs/promises";
+            import {createHash} from "node:crypto";
+            import {githubRead} from "./automation/restore-operational-archives.mjs";
+            const api=githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN);
+            const path="/actions/artifacts/"+process.env.TRACKER_ARTIFACT;
+            const meta=await api(path);
+            const res=await fetch("https://api.github.com/repos/"+process.env.GITHUB_REPOSITORY+path+"/zip",{
+              headers:{Authorization:"Bearer "+process.env.GH_TOKEN,Accept:"application/vnd.github+json"},
+              signal:AbortSignal.timeout(30000)});
+            if(!res.ok)throw Error("TRACKER_BACKUP_HTTP_"+res.status);
+            const bytes=Buffer.from(await res.arrayBuffer());
+            const digest="sha256:"+createHash("sha256").update(bytes).digest("hex");
+            if(meta.digest!==digest||bytes.length!==meta.size_in_bytes)throw Error("TRACKER_BACKUP_DIGEST_OR_SIZE_MISMATCH");
+            await fs.writeFile("/tmp/pre-recovery-originals/tracker-artifact.json",JSON.stringify(meta)+"\n");
+            await fs.writeFile("/tmp/pre-recovery-originals/original-tracker.zip",bytes);
+            console.log("BACKUP_TRACKER "+meta.id+" "+digest);
+          '
+          unzip -p /tmp/pre-recovery-originals/original-tracker.zip state.json > /tmp/pre-recovery-originals/original-state.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+            assert.deepEqual(JSON.parse(fs.readFileSync("/tmp/pre-recovery-originals/original-state.json")),JSON.parse(fs.readFileSync("/tmp/pre-audit/state.json")));
+          '
+          git -C pre-recovery-shadow-ledger archive --format=zip HEAD ledger > /tmp/pre-recovery-originals/shadow-ledger.zip
+          git -C pre-recovery-shadow-ledger rev-parse HEAD > /tmp/pre-recovery-originals/shadow-ledger-commit.txt
+          printf '%s\n' "$pinned" > /tmp/pre-recovery-originals/data-commit.txt
+          (cd /tmp/pre-recovery-originals && sha256sum * > SHA256SUMS && sha256sum -c SHA256SUMS)
+          echo "PRE_RECOVERY_BACKUP data=$pinned tracker=$tracker_artifact shadow=$(cat /tmp/pre-recovery-originals/shadow-ledger-commit.txt)"
+      - name: Keep verified pre-deployment originals
+        uses: actions/upload-artifact@v4
+        with:
+          name: pre-recovery-originals
+          path: /tmp/pre-recovery-originals/
+          retention-days: 90
+          if-no-files-found: error
 
   auto-audit:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -366,73 +498,17 @@ jobs:
           mkdir -p automation-state
           rm -f automation-state/collection-checkpoint-ready automation-state/checkpoint-ready automation-state/official-pre-run.json automation-state/scan-health.json automation-state/official-tracker-integrity.json automation-state/prior-public-history.json automation-state/official-postmatch.json automation-state/official-backlog-recovery.json automation-state/official-handicap-review.json
           node automation/restore-tracker.mjs
-      - name: Restore persistent pregame market evidence
+      - name: Restore persistent pregame market evidence and collection ledger (verified raw bytes)
         id: evidence_restore
-        # A 28-day research clock must never restart after GitHub 429/5xx.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          status="$(curl -sSL -w '%{http_code}' -o /tmp/evidence-ref.json \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/research-state.json.gz?ref=automation-data")"
-          case "$status" in
-            200)
-              jq -er '.content' /tmp/evidence-ref.json | base64 -d | gzip -dc > automation-state/research-state.json
-              node --input-type=module -e '
-                import fs from "node:fs";
-                const s=JSON.parse(fs.readFileSync("automation-state/research-state.json","utf8"));
-                if(s.schema!=="wisetoto-market-evidence-v1"||!Array.isArray(s.fixtures)||
-                  (s.pilot!==undefined&&s.pilot!==null&&
-                    (!Number.isFinite(s.pilot.startedAt)||s.pilot.startedAt<=0)))
-                  throw Error("Invalid research archive or fixed pilot start");
-              '
-              ;;
-            404)
-              if ! gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" >/dev/null; then
-                echo "RESEARCH_ARCHIVE_BRANCH_UNAVAILABLE" >&2
-                exit 1
-              fi
-              echo "RESEARCH_FIRST_RUN: branch exists; archive absent"
-              ;;
-            *)
-              echo "RESEARCH_RESTORE_FAILED: HTTP $status — refusing to reset 28-day pilot" >&2
-              exit 1
-              ;;
-          esac
-      - name: Restore 30-minute collection ledger
+        run: node automation/restore-operational-archives.mjs automation-state /tmp/evidence-ref.json
+      - name: Confirm 30-minute collection ledger from same pinned commit
         id: ledger_restore
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          status="$(curl -sSL -w '%{http_code}' -o /tmp/collect-ledger-ref.json \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/collect-first-state.json.gz?ref=automation-data")"
-          case "$status" in
-            200)
-              jq -er '.content' /tmp/collect-ledger-ref.json | base64 -d | gzip -dc > automation-state/collect-first-state.json
-              node --input-type=module -e '
-                import fs from "node:fs";
-                const state=JSON.parse(fs.readFileSync("automation-state/collect-first-state.json","utf8"));
-                if(state.schema!=="wisetoto-collect-first-v1"||!Array.isArray(state.records))
-                  throw Error("Existing collection ledger has invalid schema; refusing replacement");
-              '
-              ;;
-            404)
-              # First-run absence is safe only if the archive branch itself is readable.
-              # An authorization/branch failure must never initialize an empty ledger.
-              if ! gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/automation-data" >/dev/null; then
-                echo "COLLECT_LEDGER_BRANCH_UNAVAILABLE: cannot establish safe first-run baseline" >&2
-                exit 1
-              fi
-              echo "COLLECT_LEDGER_FIRST_RUN: file absent, archive branch confirmed"
-              ;;
-            *)
-              echo "COLLECT_LEDGER_RESTORE_FAILED: GitHub HTTP $status; refusing to overwrite prior data" >&2
-              exit 1
-              ;;
-          esac
+          test -s automation-state/collect-first-state.json
+          test -s automation-state/operational-archive-manifest.json
+          test -s automation-state/prior-public-history.json
       - name: Apply NBA deletion and preserve excluded-sport history before collection
         id: nba_optout
         if: steps.ledger_restore.outcome == 'success' && steps.evidence_restore.outcome == 'success'
@@ -470,15 +546,7 @@ jobs:
       - name: Check restored official PRE archive against published record IDs
         id: tracker_validate
         if: always() && steps.nba_optout.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq '.content' | base64 -d > automation-state/prior-public-history.json; then
-            :
-          else
-            rm -f automation-state/prior-public-history.json
-          fi
-          node automation/official-pre-health.mjs --tracker-integrity
+        run: node automation/official-pre-health.mjs --tracker-integrity
       - name: Due match and verification preflight
         id: due
         if: steps.nba_optout.outcome == 'success'
@@ -626,10 +694,13 @@ jobs:
           set -euo pipefail
           test -s automation-state/state.json
           node automation/publish.mjs
-          gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" > /tmp/old-public-history.json
-          jq -r '.content' /tmp/old-public-history.json | base64 -d > /tmp/old-public-history-data.json
-          node automation/reconcile-public.mjs /tmp/old-public-history-data.json automation-state/public-history.json
-          current_sha="$(jq -er .sha /tmp/old-public-history.json)"
+          # Reconcile only with the exact byte-verified prior history captured at restore.
+          # Reading Contents JSON .content here repeats the 1 MiB outage; compare only SHA.
+          current_sha="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-history.json?ref=automation-data" --jq .sha)"
+          expected_sha="$(jq -er '.files["automation-history.json"].sha' automation-state/operational-archive-manifest.json)"
+          test "$current_sha" = "$expected_sha"
+          test "$(git hash-object automation-state/prior-public-history.json)" = "$expected_sha"
+          node automation/reconcile-public.mjs automation-state/prior-public-history.json automation-state/public-history.json
           PUBLIC_SHA="$current_sha" node --input-type=module -e '
             import fs from "node:fs";
             import {assessTrackerRestore} from "./automation/official-pre-audit.mjs";
@@ -682,17 +753,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ ! -s automation-state/scan-health.json ]; then exit 0; fi
-          encoded="$(base64 -w 0 automation-state/scan-health.json)"
-          current="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-health.json?ref=automation-data" --jq .sha 2>/dev/null || true)"
-          if [ -n "$current" ]; then
-            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
-              -f branch="automation-data" -f message="Scan health heartbeat" \
-              -f sha="$current" -f content="$encoded" >/dev/null
-          else
-            gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" \
-              -f branch="automation-data" -f message="Initialize scan health heartbeat" \
-              -f content="$encoded" >/dev/null
-          fi
+          # File-based request body avoids Linux's approximately 128 KiB argument cap.
+          set -euo pipefail
+          current="$(gh api "/repos/$GITHUB_REPOSITORY/contents/automation-health.json?ref=automation-data" --jq .sha)"
+          CURRENT_SHA="$current" node --input-type=module -e '
+            import fs from "node:fs";
+            if(!/^[a-f0-9]{40}$/.test(process.env.CURRENT_SHA??""))throw Error("HEALTH_SHA_UNAVAILABLE");
+            fs.writeFileSync("/tmp/wisetoto-health-put.json",JSON.stringify({
+              branch:"automation-data",message:"Scan health heartbeat",sha:process.env.CURRENT_SHA,
+              content:fs.readFileSync("automation-state/scan-health.json").toString("base64")
+            }));
+          '
+          gh api --method PUT "/repos/$GITHUB_REPOSITORY/contents/automation-health.json" --input /tmp/wisetoto-health-put.json >/dev/null
       - name: Summarize OOS report
         if: steps.sample_gate.outputs.browser_needed == 'true'
         run: if [ -s automation-state/report.md ]; then cat automation-state/report.md >> "$GITHUB_STEP_SUMMARY"; fi
