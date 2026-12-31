@@ -48,6 +48,18 @@ export function quoteSuspended(m){
  return [m?.suspended,m?.closed,m?.gameReject,m?.buyReject,s?.suspended,s?.gameReject,s?.buyReject,s?.live].some(marked)||
  [m?.status,s?.protoStatus,s?.matchState].some(v=>typeof v==='string'&&/^(?:suspended|closed|cancelled|canceled|stopped|판매중지|판매마감)$/i.test(v.trim()));
 }
+// Same canonical labels as Betman’s browser selection logic. Generic win/lose
+// are column positions and only a total/SUM label may disambiguate them.
+export function canonicalQuoteIdentity(row){
+ const label=typeof row?.label==='string'?row.label.trim().toLowerCase():'';
+ const side=typeof row?.side==='string'?row.side.trim().toLowerCase():'';
+ if(/오버|over/.test(label))return 'over';if(/언더|under/.test(label))return 'under';
+ if(/^(홀|odd)$/.test(label)||label.includes('홀'))return 'odd';if(/^(짝|even)$/.test(label)||label.includes('짝'))return 'even';
+ if(/^(승|홈|home)$/.test(label)||label.includes('home'))return 'home';
+ if(/^(무|draw|①|1)$/.test(label)||label.includes('draw'))return 'draw';
+ if(/^(패|원정|away)$/.test(label)||label.includes('away'))return 'away';
+ return ({win:'home',lose:'away',home:'home',away:'away',draw:'draw',over:'over',under:'under',odd:'odd',even:'even'})[side]??null;
+}
 export function quoteReady(m,sport,identity,line){
  if(!m||m.inputHoldReason||quoteSuspended(m)||typeof identity!=='function')return false;
  const name=[m.betName,m.displayName,m.betTypeName].filter(Boolean).join(' '),type=String(m.type??'').toLowerCase();
@@ -66,7 +78,7 @@ export function quoteReady(m,sport,identity,line){
   // A named three-way handicap for another sport is permitted only when explicit.
   if(!soccer&&/승무패|3.?way/i.test(name))expected=['home','draw','away'];
  }else if(type==='moneyline'||/승무패|승패/.test(name)){
-  expected=(soccer&&!/승패/.test(name)||/승무패|3.?way/i.test(name))?['home','draw','away']:['home','away'];
+  expected=(soccer||/승무패|3.?way/i.test(name))?['home','draw','away']:['home','away'];
  }else if(/sum|홀짝|홀\/짝/i.test(name))expected=['odd','even'];
  else return false;
  const rows=Array.isArray(m.selections)?m.selections:[],seen=new Set();

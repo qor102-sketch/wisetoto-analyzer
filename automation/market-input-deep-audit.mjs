@@ -25,7 +25,7 @@ function spec(m,s,ms){
   expected=m.type==='total'?['under','over']:soccer&&Number.isInteger(+ls[0])||!soccer&&/승무패|3.?way/i.test(n)?['home','draw','away']:['home','away'];
  }else if(m.type==='moneyline'){
   if(/승1패|승5패|승n패/i.test(n))return 'UNSUPPORTED';
-  expected=soccer&&!/승패/.test(n)||/승무패|3.?way/i.test(n)?['home','draw','away']:['home','away'];
+  expected=soccer||/승무패|3.?way/i.test(n)?['home','draw','away']:['home','away'];
  }else if(/sum|홀짝|홀\/짝/i.test(n))expected=['odd','even'];else return 'UNSUPPORTED';
  const q=m.selections??[];
  if(!Array.isArray(q)||q.length!==expected.length||q.some(x=>!decimalSpec(x.odds)||+x.odds<=1||quoteSuspended(x)))return 'INVALID';

@@ -64,30 +64,37 @@ try{
  if(visible.length<1)throw Error("No non-NBA published PRE records for dashboard smoke");
  console.log("DASHBOARD OK: non-NBA PRE records shown, NBA excluded, no raw model snapshots");
 
- // All-sports scan must not silently follow the default UI sport filter.
- // Feed four distinct real-looking offers, but DO NOT execute any prediction.
+ // Focus policy and strict input validation must not silently depend on the UI filter.
+ // Entirely synthetic offers: inspect counts only; never execute a prediction.
  const now=Date.now();
  const sportFeed=["soccer","basketball","baseball","volleyball"].map((sport,i)=>({
    key:"mock:"+sport,gameKey:"mock:"+sport,gameDateMs:now+(60+i*2)*60_000,
    gameDate:new Date(now+(60+i*2)*60_000).toISOString(),
    sport,league:"MOCK",home:"HOME "+sport,away:"AWAY "+sport,
-   markets:[{type:"moneyline",matchSeq:i+1,selections:[{side:"home",odds:1.71},{side:"away",odds:2.11}]}]
+   markets:[{type:"moneyline",matchSeq:i+1,selections:[{side:"home",odds:1.71},...(sport==="soccer"?[{side:"draw",odds:3.2}]:[]),{side:"away",odds:2.11}]}]
  }));
+ const bad=[
+  {...sportFeed[0],key:"mock:partial",home:"Partial",markets:[{...sportFeed[0].markets[0],matchSeq:51,selections:[{side:"home",odds:1.71}]}]},
+  {...sportFeed[0],key:"mock:duplicate",home:"Duplicate",markets:[{...sportFeed[0].markets[0],matchSeq:52},{...sportFeed[0].markets[0],matchSeq:52}]},
+  {...sportFeed[0],key:"mock:time-conflict",home:"Clock",gameDate:new Date(now+65*60_000).toISOString(),markets:[{...sportFeed[0].markets[0],matchSeq:53}]},
+  {...sportFeed[0],key:"mock:invalid-odds",home:"Odds",markets:[{...sportFeed[0].markets[0],matchSeq:54,selections:[{side:"home",odds:null},{side:"draw",odds:3.2},{side:"away",odds:2.11}]}]},
+ ];
  await page.unroute("**/api/betman");
  await page.route("**/api/betman",route=>route.fulfill({
    status:200,contentType:"application/json",body:JSON.stringify({
-     ok:true,games:sportFeed,diagnostics:{rawCompScheduleRows:4}
+     ok:true,games:[...sportFeed,...bad],diagnostics:{rawCompScheduleRows:8}
    })
  }));
  await page.goto("http://127.0.0.1:3100/?automation=1",{waitUntil:"domcontentloaded",timeout:90_000});
- await page.waitForFunction(()=>window.__wisetotoAutomation?.snapshot().dueCount===4,null,{timeout:50000});
+ await page.waitForFunction(()=>window.__wisetotoAutomation?.snapshot().dueCount===2,null,{timeout:50000});
  const multi=await page.evaluate(()=>window.__wisetotoAutomation.snapshot());
- for(const sport of ["축구","농구","야구","배구"]) {
-   if(multi.dueBySport?.[sport]!==1)throw Error("Missing "+sport+": "+JSON.stringify(multi));
+ for(const sport of ["축구","야구","농구","배구"]) {
+   const expected=["축구","야구"].includes(sport)?1:0;
+   if(multi.dueBySport?.[sport]!==expected)throw Error("Unexpected input gate "+sport+": "+JSON.stringify(multi));
  }
  if(multi.batchRunning||multi.trackerCount)throw Error("Scan alone must never freeze/mock a PRE");
 
-  console.log("ALL SPORTS SCAN OK: soccer/basketball/baseball/volleyball visible; none auto-executed by smoke");
+  console.log("INPUT GATE SCAN OK: 2 normal focus-sport offers; 4 invalid and 2 excluded-sport offers not due; zero PRE created");
  // Result-only runs must still mount the bridge if fresh Betman list fails.
  await page.unroute("**/api/betman");
  await page.route("**/api/betman",route=>route.fulfill({

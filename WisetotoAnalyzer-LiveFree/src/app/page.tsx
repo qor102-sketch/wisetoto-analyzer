@@ -25857,9 +25857,8 @@ export default function Home() {
     const automationDueGames = () => {
       const time = Date.now();
       // Scan *all* sports in the unfiltered Betman list; no UI sport selection.
-      const supported = new Set(["축구", "농구", "야구", "배구"]);
-      const supportedRaw = new Set(["축구","농구","야구","배구","soccer","football",
-        "basketball","baseball","volleyball","sc","bs","bk","bb","vl","vb","1","2","3","4"]);
+      const supported = new Set(["축구", "야구"]);
+      const supportedRaw = new Set(["축구","야구","soccer","football","baseball","sc","bs","1","2"]);
       return visibleBetmanGames.filter((game) => {
         const start = gameTimeMs(game);
         if (!supportedRaw.has(String((game as any)?.sport ?? "").trim().toLowerCase()) ||

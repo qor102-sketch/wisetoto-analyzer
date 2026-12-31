@@ -1,4 +1,4 @@
-import {decimal,consistentNumber,timestamp,consistentTimestamp,consistentIdentity,fixtureIdentityReady,marketSequence,present,rawMarketFingerprint} from "../../../lib/market-input-guard.mjs";
+import {decimal,consistentNumber,timestamp,consistentTimestamp,consistentIdentity,fixtureIdentityReady,marketSequence,present,rawMarketFingerprint,quoteReady,canonicalQuoteIdentity} from "../../../lib/market-input-guard.mjs";
 import {betmanProxyEndpoints,requestBetmanFromProxies,safeRelayTrace,safeRelayCode} from "../../../lib/betman-proxy-failover.mjs";
 // WISETOTO_ROUTE_DIAG_V4_20260823
 const BETMAN_PROXY_ENDPOINTS=betmanProxyEndpoints(process.env);
@@ -415,7 +415,7 @@ function summarizeRow(row: AnyObj) {
   };
 }
 
-function groupSchedules(rows: AnyObj[]): AnyObj[] {
+function groupSchedules(rows: AnyObj[], inputAudit: Record<string,number>): AnyObj[] {
   const groups = new Map<string, AnyObj>();
   const sequenceCounts = new Map<number,number>();
   // Include conflicted rows: a corrupt alternate alias cannot hide the collision.
@@ -425,7 +425,11 @@ function groupSchedules(rows: AnyObj[]): AnyObj[] {
   }
   for (const raw of rows) {
     const row = summarizeRow(raw);
-    if (!fixtureIdentityReady(row) || row.matchSeq === null || !row.sport) continue;
+    if (!fixtureIdentityReady(row) || row.matchSeq === null || !row.sport) {
+      const reason=row.matchSeq===null?"invalidMarketIdRows":!row.sport?"unknownSportRows":"invalidFixtureIdentityRows";
+      inputAudit[reason]=(inputAudit[reason]??0)+1;
+      continue;
+    }
 
     const key = [
       normalizeName(row.home),
@@ -483,11 +487,19 @@ function groupSchedules(rows: AnyObj[]): AnyObj[] {
     });
   }
 
+  inputAudit.conflictingFixtureGroups=[...groups.values()].filter(g=>g.identityConflict).length;
   return [...groups.values()].filter(g=>!g.identityConflict).map((game: AnyObj): AnyObj => {
-    const markets = arr(game.markets);
+    const markets = arr(game.markets).map(m=>{
+      const valid=quoteReady(m,game.sport,canonicalQuoteIdentity,m.line);
+      if(valid)return m;
+      // No downstream caller can mistake a partial/suspended/conflicting market
+      // for an analyzable quote. Keep bounded normalized evidence for audit.
+      return {...m,inputHoldReason:m.inputHoldReason??"INVALID_OR_INCOMPLETE_QUOTE",heldSelections:m.selections,selections:[]};
+    });
 
     return {
       ...game,
+      markets,
 
       moneyline:
         markets.filter(
@@ -1083,7 +1095,8 @@ export async function GET(
         deduped.values()
       );
 
-    const grouped: AnyObj[] = groupSchedules(schedules).filter(game => !isExcludedNba(game));
+    const inputAudit: Record<string,number>={invalidMarketIdRows:0,unknownSportRows:0,invalidFixtureIdentityRows:0,conflictingFixtureGroups:0};
+    const grouped: AnyObj[] = groupSchedules(schedules,inputAudit).filter(game => !isExcludedNba(game));
     const games = grouped.filter(game => ["soccer","baseball"].includes(getSport(game)??""));
 
     const now =
@@ -1289,6 +1302,8 @@ export async function GET(
         ),
 
       diagnostics: {
+        inputSafetyVersion:1,
+        inputSafety:{...inputAudit,normalMarkets:games.flatMap(g=>arr(g.markets)).filter(m=>!m.inputHoldReason).length,heldMarkets:games.flatMap(g=>arr(g.markets)).filter(m=>m.inputHoldReason).length},
         rawCompScheduleRows:
           expandedCompSchedules.length,
 

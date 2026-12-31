@@ -25,7 +25,7 @@ test('compressed raw row: normal market, real zero line, complete market identit
 });
 test('partial, suspended, conflicting odds and missing line are not eligible quotes',async()=>{
  const games=await run([row(1,{drawAllot:null}),row(2,{winAllot:2,homeOdds:2.2}),row(3,{buyReject:'Y'}),row(4,{betNm:'축구 핸디캡',betTypNm:'일반 정수핸디캡',winHandi:null,loseHandi:1})]);
- assert.equal(games.length,1);assert.equal(games[0].markets.length,4);assert.ok(games[0].markets.every(m=>!ready(m)));
+ assert.equal(games.length,1);assert.equal(games[0].markets.length,4);assert.ok(games[0].markets.every(m=>!ready(m)&&m.selections.length===0&&Array.isArray(m.heldSelections)&&m.inputHoldReason));
 });
 test('same raw market ID across distinct fixtures/bad aliases is quarantined; exact repeats dedupe',async()=>{
  const games=await run([row(1),row(1,{homeName:'Other',homeId:'33'}),row(2),row(2),row(3),row(4,{gameSeq:3})]);
