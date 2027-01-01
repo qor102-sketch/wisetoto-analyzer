@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2027-01-01T10:36:20.495Z",
+  "scannedAt": "2027-01-01T10:46:29.658Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -17,7 +17,7 @@
     "야구": 0,
     "배구": 0
   },
-  "awaitingPostmatch": 4,
+  "awaitingPostmatch": 3,
   "feedOrigin": "fresh-fetch-attempt-1",
   "note": "A completed scan is not proof that every Betman game was captured before kickoff.",
   "diagnostics": {
@@ -27,10 +27,10 @@
       {
         "attempt": 1,
         "httpStatus": 200,
-        "elapsedMs": 2720,
-        "startedAt": "2027-01-01T10:36:20.496Z",
+        "elapsedMs": 2990,
+        "startedAt": "2027-01-01T10:46:29.659Z",
         "phase": "COMPLETE",
-        "requestId": "cle1::iad1::qmdh4-1798799780628-afda046fe736",
+        "requestId": "iad1::iad1::8fqzl-1798800389706-4db353dafd27",
         "relayTrace": {
           "stage": "COMPLETE",
           "attempts": [
@@ -39,7 +39,7 @@
               "phase": "COMPLETE",
               "httpStatus": 200,
               "code": "OK",
-              "elapsedMs": 1869
+              "elapsedMs": 2331
             }
           ],
           "providerOddsUpdatedAt": null
@@ -51,22 +51,22 @@
     ],
     "diagnosticIntegrity": "COMPLETE",
     "runOutcome": "FIRST_ATTEMPT_OK",
-    "lastGoodFeedAt": "2027-01-01T10:36:23.216Z",
+    "lastGoodFeedAt": "2027-01-01T10:46:32.649Z",
     "lastGoodFeedEvidence": "RELAY_RECEIPT_ONLY",
-    "sourceAgeMs": 16,
+    "sourceAgeMs": 7,
     "sourceStale": false,
     "archiveBytesAtRestore": {
-      "research-state.json.gz": 1093167,
-      "collect-first-state.json.gz": 500079,
-      "automation-history.json": 271291
+      "research-state.json.gz": 1093913,
+      "collect-first-state.json.gz": 500195,
+      "automation-history.json": 271613
     },
     "archiveSizeWarning": {
       "research-state.json.gz": "1MiB",
       "collect-first-state.json.gz": "BELOW_1MiB",
       "automation-history.json": "BELOW_1MiB"
     },
-    "preflightElapsedMs": 2736,
-    "preflightNodePeakRssKiB": 148848,
+    "preflightElapsedMs": 2997,
+    "preflightNodePeakRssKiB": 148556,
     "metricScope": "PREFLIGHT_NODE_PROCESS_AND_PINNED_ARCHIVE_ONLY"
   },
   "officialPre": {
@@ -109,14 +109,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18396685206,
-        "createdAt": "2027-01-01T10:27:33Z",
-        "workflowRunId": 53125440876,
+        "artifactId": 18395987982,
+        "createdAt": "2027-01-01T10:37:44Z",
+        "workflowRunId": 53126506922,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18396685206,
-            "createdAt": "2027-01-01T10:27:33Z",
+            "artifactId": 18395987982,
+            "createdAt": "2027-01-01T10:37:44Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 125,
             "missing": 0,
@@ -147,62 +147,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798799785958,
-    "eligible": 8,
-    "settled": 1,
-    "marketHit": 1,
-    "marketMiss": 3,
+    "at": 1798800394614,
+    "eligible": 7,
+    "settled": 0,
+    "marketHit": 0,
+    "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
       "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 7
     },
-    "matches": [
-      {
-        "id": "live:betman:웨스턴시드니원더러스|맥아서|1798790400000|축구:1798790400000",
-        "home": "웨스턴시드니 원더러스",
-        "away": "맥아서FC",
-        "startMs": 1798790400000,
-        "score": [
-          3,
-          1
-        ],
-        "source": "ESPN",
-        "providerGameId": "401892108",
-        "hits": 1,
-        "misses": 3,
-        "markets": [
-          {
-            "market": "승무패",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "H -1",
-            "pick": "패",
-            "actual": "승",
-            "status": "MISS"
-          },
-          {
-            "market": "U/O 3.5",
-            "pick": "언더",
-            "actual": "오버",
-            "status": "MISS"
-          },
-          {
-            "market": "SUM",
-            "pick": "짝",
-            "actual": "짝",
-            "status": "HIT"
-          }
-        ]
-      }
-    ]
+    "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798799786272,
+    "at": 1798800394788,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -218,7 +177,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798799861345,
+    "at": 1798800461648,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -610,7 +569,7 @@
             "missingRepresentativeFixtures": 0,
             "verifiedRepresentativeFixtures": 55,
             "pendingRepresentativeFixtures": 8,
-            "overdueRepresentativeFixtures": 6,
+            "overdueRepresentativeFixtures": 7,
             "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
           },
           "adaptive": {
@@ -1063,7 +1022,7 @@
               "missingRepresentativeFixtures": 0,
               "verifiedRepresentativeFixtures": 55,
               "pendingRepresentativeFixtures": 8,
-              "overdueRepresentativeFixtures": 6,
+              "overdueRepresentativeFixtures": 7,
               "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
             },
             "adaptive": {
