@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2027-01-01T12:25:21.355Z",
+  "scannedAt": "2027-01-01T12:35:23.451Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 4,
+  "eligibleForPregame": 1,
   "eligibleBySport": {
-    "축구": 4,
+    "축구": 1,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -27,10 +27,10 @@
       {
         "attempt": 1,
         "httpStatus": 200,
-        "elapsedMs": 2562,
-        "startedAt": "2027-01-01T12:25:21.356Z",
+        "elapsedMs": 2828,
+        "startedAt": "2027-01-01T12:35:23.452Z",
         "phase": "COMPLETE",
-        "requestId": "cle1::iad1::dwp9t-1798806321518-30671faf46ac",
+        "requestId": "cle1::iad1::g6kfr-1798806923585-ee678714b108",
         "relayTrace": {
           "stage": "COMPLETE",
           "attempts": [
@@ -39,7 +39,7 @@
               "phase": "COMPLETE",
               "httpStatus": 200,
               "code": "OK",
-              "elapsedMs": 1743
+              "elapsedMs": 2062
             }
           ],
           "providerOddsUpdatedAt": null
@@ -51,22 +51,22 @@
     ],
     "diagnosticIntegrity": "COMPLETE",
     "runOutcome": "FIRST_ATTEMPT_OK",
-    "lastGoodFeedAt": "2027-01-01T12:25:23.918Z",
+    "lastGoodFeedAt": "2027-01-01T12:35:26.280Z",
     "lastGoodFeedEvidence": "RELAY_RECEIPT_ONLY",
-    "sourceAgeMs": 13,
+    "sourceAgeMs": 10,
     "sourceStale": false,
     "archiveBytesAtRestore": {
-      "research-state.json.gz": 1097172,
-      "collect-first-state.json.gz": 500793,
-      "automation-history.json": 283387
+      "research-state.json.gz": 1097183,
+      "collect-first-state.json.gz": 500743,
+      "automation-history.json": 288985
     },
     "archiveSizeWarning": {
       "research-state.json.gz": "1MiB",
       "collect-first-state.json.gz": "BELOW_1MiB",
       "automation-history.json": "BELOW_1MiB"
     },
-    "preflightElapsedMs": 2575,
-    "preflightNodePeakRssKiB": 150760,
+    "preflightElapsedMs": 2838,
+    "preflightNodePeakRssKiB": 151776,
     "metricScope": "PREFLIGHT_NODE_PROCESS_AND_PINNED_ARCHIVE_ONLY"
   },
   "officialPre": {
@@ -82,50 +82,50 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 131,
-      "restoredCount": 131,
+      "publishedCount": 134,
+      "restoredCount": 134,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 175,
-        "restored": 175,
+        "previous": 181,
+        "restored": 181,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 131,
-        "restoredCount": 131,
+        "publishedCount": 134,
+        "restoredCount": 134,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 175,
-          "restored": 175,
+          "previous": 181,
+          "restored": 181,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18401180517,
-        "createdAt": "2027-01-01T12:18:12Z",
-        "workflowRunId": 53137001505,
+        "artifactId": 18401078222,
+        "createdAt": "2027-01-01T12:28:31Z",
+        "workflowRunId": 53138101314,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18401180517,
-            "createdAt": "2027-01-01T12:18:12Z",
+            "artifactId": 18401078222,
+            "createdAt": "2027-01-01T12:28:31Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 131,
+            "restoredCount": 134,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 175,
-              "restored": 175,
+              "previous": 181,
+              "restored": 181,
               "missing": 0,
               "mismatch": 0
             }
@@ -134,54 +134,30 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_PARTIAL_DEFERRED",
-    "preflightDue": 4,
-    "runnerDue": 4,
-    "selected": 3,
-    "saved": 3,
-    "published": 3,
+    "status": "PRE_SAVED",
+    "preflightDue": 1,
+    "runnerDue": 1,
+    "selected": 1,
+    "saved": 1,
+    "published": 1,
     "rejected": 0,
-    "analysisCompleted": 3,
+    "analysisCompleted": 1,
     "analysisFailed": 0,
     "excludeRetrospective": true,
-    "deferred": 1,
-    "analysisCoveragePct": 75,
-    "publicationCoveragePct": 75,
+    "deferred": 0,
+    "analysisCoveragePct": 100,
+    "publicationCoveragePct": 100,
     "independentForm": {
       "version": "official-espn-form-v1",
-      "requested": 3,
-      "eligible": 3,
-      "ready": 3,
+      "requested": 1,
+      "eligible": 1,
+      "ready": 1,
       "diagnosticOnly": false,
       "results": [
         {
-          "key": "축구|1798815600000|스완지시티|찰턴애슬레틱",
-          "home": "스완지 시티",
-          "away": "찰턴 애슬레틱",
-          "league": "잉글랜드 챔피언십",
-          "homeCount": 7,
-          "awayCount": 6,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 24,
-          "extraHistoryDaysAttempted": 0,
-          "expansionStatus": "NOT_REQUIRED"
-        },
-        {
-          "key": "축구|1798815600000|왓포드|퀸즈파크레인저스",
-          "home": "왓포드",
-          "away": "퀸즈파크 레인저스",
-          "league": "잉글랜드 챔피언십",
-          "homeCount": 6,
-          "awayCount": 6,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 24,
-          "extraHistoryDaysAttempted": 0,
-          "expansionStatus": "NOT_REQUIRED"
-        },
-        {
-          "key": "축구|1798815600000|웨스트브로미치앨비언|스토크시티",
-          "home": "웨스트브로미치 앨비언",
-          "away": "스토크 시티",
+          "key": "축구|1798815600000|렉섬|볼턴원더러스",
+          "home": "렉섬",
+          "away": "볼턴 원더러스",
           "league": "잉글랜드 챔피언십",
           "homeCount": 6,
           "awayCount": 6,
@@ -193,35 +169,25 @@
       ]
     },
     "handicapCapture": {
-      "attemptedFixtures": 3,
-      "newLocks": 3,
-      "moneylineNewLocks": 3,
-      "eligibleHandicapMarkets": 3,
-      "eligibleMoneylineMarkets": 3,
+      "attemptedFixtures": 1,
+      "newLocks": 1,
+      "moneylineNewLocks": 1,
+      "eligibleHandicapMarkets": 1,
+      "eligibleMoneylineMarkets": 1,
       "reasons": {},
       "moneylineReasons": {}
     },
     "watchdog": {
       "reason": "BATCH_FINISHED",
-      "elapsedMs": 109339,
-      "idleMs": 3557,
+      "elapsedMs": 29173,
+      "idleMs": 3944,
       "budgetMs": 480000,
       "idleLimitMs": 180000,
       "events": [
         {
-          "atMs": 25275,
+          "atMs": 25229,
           "processed": 0,
           "saved": 1
-        },
-        {
-          "atMs": 81560,
-          "processed": 1,
-          "saved": 2
-        },
-        {
-          "atMs": 105782,
-          "processed": 2,
-          "saved": 3
         }
       ]
     },
@@ -231,21 +197,21 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798806325781,
-    "eligible": 7,
+    "at": 1798806930500,
+    "eligible": 8,
     "settled": 0,
     "marketHit": 0,
     "marketMiss": 0,
     "top1Hit": 0,
     "top1Miss": 0,
     "reasons": {
-      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 7
+      "INDEPENDENT_REGULATION_FINAL_UNCONFIRMED": 8
     },
     "matches": []
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798806325994,
+    "at": 1798806930744,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -261,7 +227,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798806508276,
+    "at": 1798807040263,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -436,8 +402,8 @@
       }
     },
     "prospective": {
-      "locks": 109,
-      "pending": 18,
+      "locks": 110,
+      "pending": 19,
       "verifiedMarkets": 91,
       "verifiedFixtures": 63,
       "spanDays": 12,
@@ -518,7 +484,7 @@
       },
       "changedSelection": 2,
       "adaptiveDraw": {
-        "locks": 98,
+        "locks": 99,
         "verifiedFixtures": 55,
         "fittedFixtures": 55,
         "spanDays": 12,
@@ -641,18 +607,18 @@
           },
           "coverage": {
             "integrityOk": true,
-            "expectedFixtures": 72,
-            "expectedMarkets": 98,
-            "lockedMarkets": 98,
+            "expectedFixtures": 73,
+            "expectedMarkets": 99,
+            "lockedMarkets": 99,
             "missingMarkets": 0,
             "conflictingFixtures": 0,
             "invalidMarkets": 0,
             "unusableFixtures": 0,
-            "expectedRepresentativeFixtures": 72,
-            "lockedRepresentativeFixtures": 72,
+            "expectedRepresentativeFixtures": 73,
+            "lockedRepresentativeFixtures": 73,
             "missingRepresentativeFixtures": 0,
             "verifiedRepresentativeFixtures": 55,
-            "pendingRepresentativeFixtures": 17,
+            "pendingRepresentativeFixtures": 18,
             "overdueRepresentativeFixtures": 7,
             "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
           },
@@ -874,8 +840,8 @@
         }
       },
       "prospective": {
-        "locks": 72,
-        "pending": 17,
+        "locks": 73,
+        "pending": 18,
         "verifiedMarkets": 55,
         "verifiedFixtures": 55,
         "spanDays": 12,
@@ -971,7 +937,7 @@
         },
         "changedSelection": 10,
         "adaptiveDraw": {
-          "locks": 72,
+          "locks": 73,
           "verifiedFixtures": 55,
           "fittedFixtures": 55,
           "spanDays": 12,
@@ -1094,18 +1060,18 @@
             },
             "coverage": {
               "integrityOk": true,
-              "expectedFixtures": 72,
-              "expectedMarkets": 72,
-              "lockedMarkets": 72,
+              "expectedFixtures": 73,
+              "expectedMarkets": 73,
+              "lockedMarkets": 73,
               "missingMarkets": 0,
               "conflictingFixtures": 0,
               "invalidMarkets": 0,
               "unusableFixtures": 0,
-              "expectedRepresentativeFixtures": 72,
-              "lockedRepresentativeFixtures": 72,
+              "expectedRepresentativeFixtures": 73,
+              "lockedRepresentativeFixtures": 73,
               "missingRepresentativeFixtures": 0,
               "verifiedRepresentativeFixtures": 55,
-              "pendingRepresentativeFixtures": 17,
+              "pendingRepresentativeFixtures": 18,
               "overdueRepresentativeFixtures": 7,
               "representativePolicy": "FIRST_STABLE_COHERENT_PRE_MARKET_NO_RESULT_BASED_SUBSTITUTION"
             },
@@ -1209,17 +1175,17 @@
   },
   "officialHandicapCapture": {
     "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 3,
-    "newLocks": 3,
-    "eligibleMarkets": 3,
+    "attemptedFixtures": 1,
+    "newLocks": 1,
+    "eligibleMarkets": 1,
     "coveragePct": 100,
     "reasons": {}
   },
   "officialMatchResultCapture": {
     "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 3,
-    "newLocks": 3,
-    "eligibleMarkets": 3,
+    "attemptedFixtures": 1,
+    "newLocks": 1,
+    "eligibleMarkets": 1,
     "coveragePct": 100,
     "reasons": {}
   }
