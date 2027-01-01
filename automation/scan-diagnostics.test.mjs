@@ -25,7 +25,7 @@ test('three failed relay calls still fail closed and preserve original retry pol
 });
 test('successful retry uses only actual fresh offer; no stale data synthesized',async()=>{
  const {liveFeed}=await import('./feed.mjs');
- let n=0;const q=await liveFeed('https://example.invalid',{fetchFn:async()=>++n===1?new Response('{}',{status:502}):new Response(JSON.stringify({ok:true,games:[{sport:'soccer',home:'A'}]})),sleep:async()=>{}});
+ let n=0;const q=await liveFeed('https://example.invalid',{fetchFn:async()=>++n===1?new Response('{}',{status:502}):new Response(JSON.stringify({ok:true,fetchedAt:new Date().toISOString(),games:[{sport:'soccer',home:'A'}]})),sleep:async()=>{}});
  assert.equal(q.attempt,2);assert.equal(q.diagnostics.length,2);assert.equal(q.diagnostics[1].cause,'OK');assert.equal(q.payload.games.length,1);
 });
 

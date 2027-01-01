@@ -118,7 +118,7 @@ test("node-only collector writes a durable state and public summary without Chro
  try{
   const dir=join(root,"automation-state");await mkdir(dir,{recursive:true});
   const now=Date.now(),g=betman("basketball",now+5*60*MIN,[1.9,1.8],"농구 승패");
-  await writeFile(join(dir,"betman-feed.json"),JSON.stringify({fetchedAt:now,payload:feed([g])}));
+  await writeFile(join(dir,"betman-feed.json"),JSON.stringify({fetchedAt:now,payload:{...feed([g]),fetchedAt:new Date(now).toISOString()}}));
   const out=spawnSync(process.execPath,[new URL("./run.mjs",import.meta.url).pathname],
     {cwd:root,encoding:"utf8",timeout:15000});
   assert.equal(out.status,0,out.stderr||out.stdout);
@@ -183,7 +183,7 @@ test("runner trains only pregame-captured collect-first finals, excluding result
      verifiedAt:start+160*MIN,final:{homeScore:2,awayScore:1},resultSource:"NAVER"
    }))}));
   const game=betman("soccer",now+150*MIN);
-  await writeFile(join(dir,"betman-feed.json"),JSON.stringify({fetchedAt:now,payload:feed([game])}));
+  await writeFile(join(dir,"betman-feed.json"),JSON.stringify({fetchedAt:now,payload:{...feed([game]),fetchedAt:new Date(now).toISOString()}}));
   const out=spawnSync(process.execPath,[new URL("./run.mjs",import.meta.url).pathname],
    {cwd:root,encoding:"utf8",timeout:15000});
   assert.equal(out.status,0,out.stderr||out.stdout);

@@ -64,7 +64,7 @@ test('duplicate, reversed, out of range and continuing after success are invalid
 test('normal one, two, three request paths preserve actual collection and retry classification',async()=>{
  for(let n=1;n<=3;n++){
   let calls=0;const delays=[];
-  const result=await liveFeed('https://example.invalid',{fetchFn:async()=>++calls===n?new Response(JSON.stringify({ok:true,games:[{}]})):new Response('{}',{status:502}),sleep:async ms=>delays.push(ms),now:()=>at});
+  const result=await liveFeed('https://example.invalid',{fetchFn:async()=>++calls===n?new Response(JSON.stringify({ok:true,fetchedAt:new Date(at).toISOString(),games:[{}]})):new Response('{}',{status:502}),sleep:async ms=>delays.push(ms),now:()=>at});
   const h=await scan(result.diagnostics);
   assert.equal(h.sourceOk,true);assert.equal(h.diagnosticIntegrity,'COMPLETE');assert.equal(h.attempts.length,n);
   assert.equal(h.runOutcome,n===1?'FIRST_ATTEMPT_OK':'RECOVERED_AFTER_RETRY');assert.equal(calls,n);assert.deepEqual(delays,[3000,6000].slice(0,n-1));
@@ -106,7 +106,7 @@ test('legacy HTTP 2xx failure codes are rejected and unknown secrets cannot ente
  assert.equal(publicSourceError([row(1),row(2),row(3)]),'Error: Betman unavailable after 3 attempts: Error: Betman HTTP 502 ; Error: Betman HTTP 502 ; Error: Betman HTTP 502');
 });
 test('malformed live relay evidence never flips valid offers into a failed fetch',async()=>{
- const result=await liveFeed('https://example.invalid',{fetchFn:async()=>new Response(JSON.stringify({ok:true,games:[{id:1}],relayTrace:trace([relay(502,'OK')])})),sleep:async()=>{throw Error('unnecessary retry')},now:()=>at});
+ const result=await liveFeed('https://example.invalid',{fetchFn:async()=>new Response(JSON.stringify({ok:true,fetchedAt:new Date(at).toISOString(),games:[{id:1}],relayTrace:trace([relay(502,'OK')])})),sleep:async()=>{throw Error('unnecessary retry')},now:()=>at});
  assert.equal(result.payload.games.length,1);assert.equal(result.attempt,1);
  const h=await scan(result.diagnostics);assert.equal(h.sourceOk,true);assert.equal(h.attempts[0].relayTrace,null);
  assert.equal(h.attempts[0].cause,'OK');assert.equal(h.diagnosticIntegrity,'INVALID_ATTEMPT_HISTORY');

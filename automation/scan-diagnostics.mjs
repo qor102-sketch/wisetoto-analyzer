@@ -60,7 +60,7 @@ function consistentOuter(phase,cause,status){
   phase==='REQUEST'?status===null&&transport.includes(cause):
   phase==='RESPONSE'?status!==null&&!isHttpSuccess(status)&&cause==='HTTP_ERROR':
   phase==='BODY'?isHttpSuccess(status)&&[...transport,'PARSE_ERROR'].includes(cause):
-  phase==='VALIDATION'?isHttpSuccess(status)&&['INVALID_PAYLOAD','UNKNOWN','NETWORK_ERROR'].includes(cause):false;
+  phase==='VALIDATION'?isHttpSuccess(status)&&['INVALID_PAYLOAD','FEED_TIME_INVALID','FEED_TIME_STALE','UNKNOWN','NETWORK_ERROR'].includes(cause):false;
 }
 // Rebuild every record from a fixed schema, whether it came from liveFeed or a caller.
 function sanitizeAttempt(v){
