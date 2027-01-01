@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2027-01-01T05:05:55.832Z",
+  "scannedAt": "2027-01-01T05:15:48.488Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -10,9 +10,9 @@
     "야구": 0,
     "배구": 0
   },
-  "eligibleForPregame": 1,
+  "eligibleForPregame": 0,
   "eligibleBySport": {
-    "축구": 1,
+    "축구": 0,
     "농구": 0,
     "야구": 0,
     "배구": 0
@@ -27,10 +27,10 @@
       {
         "attempt": 1,
         "httpStatus": 200,
-        "elapsedMs": 2033,
-        "startedAt": "2027-01-01T05:05:55.833Z",
+        "elapsedMs": 2531,
+        "startedAt": "2027-01-01T05:15:48.489Z",
         "phase": "COMPLETE",
-        "requestId": "iad1::iad1::q2bmm-1798779955874-a6a52b1c8e31",
+        "requestId": "cle1::iad1::w7f9b-1798780548616-68a7e6fb20b7",
         "relayTrace": {
           "stage": "COMPLETE",
           "attempts": [
@@ -39,7 +39,7 @@
               "phase": "COMPLETE",
               "httpStatus": 200,
               "code": "OK",
-              "elapsedMs": 1867
+              "elapsedMs": 1751
             }
           ],
           "providerOddsUpdatedAt": null
@@ -51,22 +51,22 @@
     ],
     "diagnosticIntegrity": "COMPLETE",
     "runOutcome": "FIRST_ATTEMPT_OK",
-    "lastGoodFeedAt": "2027-01-01T05:05:57.867Z",
+    "lastGoodFeedAt": "2027-01-01T05:15:51.021Z",
     "lastGoodFeedEvidence": "RELAY_RECEIPT_ONLY",
-    "sourceAgeMs": 7,
+    "sourceAgeMs": 8,
     "sourceStale": false,
     "archiveBytesAtRestore": {
-      "research-state.json.gz": 1088775,
-      "collect-first-state.json.gz": 499865,
-      "automation-history.json": 267227
+      "research-state.json.gz": 1089044,
+      "collect-first-state.json.gz": 499929,
+      "automation-history.json": 269086
     },
     "archiveSizeWarning": {
       "research-state.json.gz": "1MiB",
       "collect-first-state.json.gz": "BELOW_1MiB",
       "automation-history.json": "BELOW_1MiB"
     },
-    "preflightElapsedMs": 2041,
-    "preflightNodePeakRssKiB": 148552,
+    "preflightElapsedMs": 2540,
+    "preflightNodePeakRssKiB": 149100,
     "metricScope": "PREFLIGHT_NODE_PROCESS_AND_PINNED_ARCHIVE_ONLY"
   },
   "officialPre": {
@@ -82,50 +82,50 @@
     "trackerIntegrity": {
       "ok": true,
       "status": "TRACKER_RESTORE_CONFIRMED",
-      "publishedCount": 123,
-      "restoredCount": 123,
+      "publishedCount": 124,
+      "restoredCount": 124,
       "missing": 0,
       "frozenMismatch": 0,
       "finalConflict": 0,
       "shadowIntegrity": {
         "ok": true,
-        "previous": 158,
-        "restored": 158,
+        "previous": 160,
+        "restored": 160,
         "missing": 0,
         "mismatch": 0
       },
       "restore": {
         "ok": true,
         "status": "TRACKER_ARCHIVE_SELECTED",
-        "publishedCount": 123,
-        "restoredCount": 123,
+        "publishedCount": 124,
+        "restoredCount": 124,
         "missing": 0,
         "frozenMismatch": 0,
         "finalConflict": 0,
         "shadowIntegrity": {
           "ok": true,
-          "previous": 158,
-          "restored": 158,
+          "previous": 160,
+          "restored": 160,
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18382810246,
-        "createdAt": "2027-01-01T04:57:10Z",
-        "workflowRunId": 53091211636,
+        "artifactId": 18381878528,
+        "createdAt": "2027-01-01T05:07:34Z",
+        "workflowRunId": 53092215382,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18382810246,
-            "createdAt": "2027-01-01T04:57:10Z",
+            "artifactId": 18381878528,
+            "createdAt": "2027-01-01T05:07:34Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
-            "restoredCount": 123,
+            "restoredCount": 124,
             "missing": 0,
             "frozenMismatch": 0,
             "finalConflict": 0,
             "shadowIntegrity": {
               "ok": true,
-              "previous": 158,
-              "restored": 158,
+              "previous": 160,
+              "restored": 160,
               "missing": 0,
               "mismatch": 0
             }
@@ -134,70 +134,20 @@
       }
     },
     "gateStatus": "READY",
-    "status": "PRE_SAVED",
-    "preflightDue": 1,
-    "runnerDue": 1,
-    "selected": 1,
-    "saved": 1,
-    "published": 1,
+    "status": "NO_DUE_GAMES",
+    "preflightDue": 0,
+    "runnerDue": null,
+    "selected": 0,
+    "saved": 0,
+    "published": 0,
     "rejected": 0,
-    "analysisCompleted": 1,
+    "analysisCompleted": 0,
     "analysisFailed": 0,
-    "excludeRetrospective": true,
-    "deferred": 0,
-    "analysisCoveragePct": 100,
-    "publicationCoveragePct": 100,
-    "independentForm": {
-      "version": "official-espn-form-v1",
-      "requested": 1,
-      "eligible": 1,
-      "ready": 1,
-      "diagnosticOnly": false,
-      "results": [
-        {
-          "key": "축구|1798790400000|웨스턴시드니원더러스|맥아서fc",
-          "home": "웨스턴시드니 원더러스",
-          "away": "맥아서FC",
-          "league": "호주 A리그",
-          "homeCount": 7,
-          "awayCount": 7,
-          "reason": "FORM_READY",
-          "historyDaysAttempted": 60,
-          "extraHistoryDaysAttempted": 36,
-          "expansionStatus": "EXPANDED"
-        }
-      ]
-    },
-    "handicapCapture": {
-      "attemptedFixtures": 1,
-      "newLocks": 1,
-      "moneylineNewLocks": 1,
-      "eligibleHandicapMarkets": 1,
-      "eligibleMoneylineMarkets": 1,
-      "reasons": {},
-      "moneylineReasons": {}
-    },
-    "watchdog": {
-      "reason": "BATCH_FINISHED",
-      "elapsedMs": 28728,
-      "idleMs": 3561,
-      "budgetMs": 480000,
-      "idleLimitMs": 180000,
-      "events": [
-        {
-          "atMs": 25167,
-          "processed": 0,
-          "saved": 1
-        }
-      ]
-    },
-    "retryEligibleAtFinish": 0,
-    "nearKickoffAtFinish": 0,
-    "kickoffPassedAtFinish": 0
+    "excludeRetrospective": true
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798779960369,
+    "at": 1798780553024,
     "eligible": 8,
     "settled": 0,
     "marketHit": 0,
@@ -211,7 +161,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798779960544,
+    "at": 1798780553224,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -227,7 +177,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798780052330,
+    "at": 1798780612249,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -1174,19 +1124,19 @@
     "excluded": {}
   },
   "officialHandicapCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 1,
-    "newLocks": 1,
-    "eligibleMarkets": 1,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   },
   "officialMatchResultCapture": {
-    "status": "SHADOW_LOCKED",
-    "attemptedFixtures": 1,
-    "newLocks": 1,
-    "eligibleMarkets": 1,
-    "coveragePct": 100,
+    "status": "NO_DUE_GAMES",
+    "attemptedFixtures": 0,
+    "newLocks": 0,
+    "eligibleMarkets": null,
+    "coveragePct": null,
     "reasons": {}
   }
 }
