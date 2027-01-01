@@ -57,3 +57,33 @@ test('saveFeed rejects even recent receipt with an expired envelope before writi
  const at=Date.now();
  await assert.rejects(saveFeed({fetchedAt:at,payload:offer(stamp(at-FEED_MAX_AGE_MS-1))}),/invalid or stale feed/);
 });
+
+test('attempt evidence preserves the signed envelope skew through public sanitization',async()=>{
+ let n=0;
+ const result=await liveFeed('https://example.invalid',{fetchFn:async()=>response(offer(stamp(NOW+1200))),now:()=>NOW,sleep:async()=>{},retries:3});
+ assert.deepEqual(result.diagnostics[0].freshness,{serverAt:stamp(NOW+1200),receivedAt:stamp(NOW),serverMinusReceivedMs:1200});
+ const scan=await scanDiagnostics('/nonexistent',{at:NOW,sourceOk:true,feedObservedAt:NOW,attempts:result.diagnostics});
+ assert.deepEqual(scan.attempts[0].freshness,result.diagnostics[0].freshness);
+ assert.equal(scan.diagnosticIntegrity,'COMPLETE');
+});
+test('stale and invalid envelopes retain safe timing evidence without exposing raw input',async()=>{
+ for(const [value,serverAt,delta,cause] of [[stamp(NOW-360000),stamp(NOW-360000),-360000,'FEED_TIME_STALE'],['https://private.example/token',null,null,'FEED_TIME_INVALID']]){
+  await assert.rejects(liveFeed('https://example.invalid',{fetchFn:async()=>response(offer(value)),now:()=>NOW,sleep:async()=>{}}),e=>{
+   assert.equal(e.diagnostics.length,3);
+   for(const a of e.diagnostics){
+    assert.equal(a.cause,cause);
+    assert.deepEqual(a.freshness,{serverAt,receivedAt:stamp(NOW),serverMinusReceivedMs:delta});
+   }
+   assert.ok(!JSON.stringify(e.diagnostics).includes('private.example'));
+   return true;
+  });
+ }
+});
+test('public timing evidence is reconstructed, not trusted from caller-supplied delta',async()=>{
+ const out=await liveFeed('https://example.invalid',{fetchFn:async()=>response(offer(stamp(NOW))),now:()=>NOW});
+ const attempt={...out.diagnostics[0],freshness:{serverAt:stamp(NOW),receivedAt:stamp(NOW),serverMinusReceivedMs:999,secret:'PRIVATE'}};
+ const scan=await scanDiagnostics('/nonexistent',{at:NOW,sourceOk:true,feedObservedAt:NOW,attempts:[attempt]});
+ assert.equal(scan.diagnosticIntegrity,'INVALID_ATTEMPT_HISTORY');
+ assert.equal(scan.attempts[0].freshness.serverMinusReceivedMs,0);
+ assert.ok(!JSON.stringify(scan).includes('PRIVATE'));
+});

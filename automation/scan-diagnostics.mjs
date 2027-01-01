@@ -76,14 +76,24 @@ function sanitizeAttempt(v){
   if(!traceCompatible)relayTrace=null;
   const summaryCompatible=!relay||v.cause==='HTTP_ERROR'&&status===502;
   const summariesAgree=!relay||!relayTrace||!relay.relays.length||relay.relays.length===relayTrace.attempts.length&&relay.relays.every((a,i)=>a.relay===relayTrace.attempts[i].relay&&a.code===relayTrace.attempts[i].code);
-  const invalid=v.evidenceIntegrity==='INVALID'||(v.requestId!=null&&!requestId)||(v.elapsedMs!=null&&elapsedMs===null)||(v.startedAt!=null&&!startedAt)||(v.relayTrace!=null&&!relayTrace)||(v.relay!=null&&!relay)||!summaryCompatible||!summariesAgree;
+  // Optional envelope timing is not a provider odds-update timestamp.
+  let freshness=null,invalidFreshness=false;
+  if(v.freshness!=null){
+   const f=v.freshness,serverAt=safeIso(f.serverAt),receivedAt=safeIso(f.receivedAt);
+   const serverMinusReceivedMs=serverAt&&receivedAt?Date.parse(serverAt)-Date.parse(receivedAt):null;
+   const compatible=['OK','FEED_TIME_INVALID','FEED_TIME_STALE'].includes(v.cause)&&isHttpSuccess(status);
+   invalidFreshness=!isObject(f)||!compatible||(f.serverAt!=null&&!serverAt)||!receivedAt||
+    (v.cause!=='FEED_TIME_INVALID'&&!serverAt)||(Object.hasOwn(f,'serverMinusReceivedMs')&&f.serverMinusReceivedMs!==serverMinusReceivedMs);
+   if(compatible&&isObject(f))freshness={serverAt,receivedAt,serverMinusReceivedMs};
+  }
+  const invalid=invalidFreshness||v.evidenceIntegrity==='INVALID'||(v.requestId!=null&&!requestId)||(v.elapsedMs!=null&&elapsedMs===null)||(v.startedAt!=null&&!startedAt)||(v.relayTrace!=null&&!relayTrace)||(v.relay!=null&&!relay)||!summaryCompatible||!summariesAgree;
   return {attempt,httpStatus:status,elapsedMs,startedAt,phase:v.phase,requestId,
-   relayTrace:summariesAgree?relayTrace:null,cause:v.cause,relay:summaryCompatible&&summariesAgree?relay:null,evidenceIntegrity:invalid?'INVALID':'VALID'};
+   relayTrace:summariesAgree?relayTrace:null,cause:v.cause,relay:summaryCompatible&&summariesAgree?relay:null,...(freshness?{freshness}:{}),evidenceIntegrity:invalid?'INVALID':'VALID'};
  }catch{return null;}
 }
-export function attemptDiagnostic(attempt,status,elapsedMs,relay,cause,{startedAt,phase,requestId,relayTrace}={}){
+export function attemptDiagnostic(attempt,status,elapsedMs,relay,cause,{startedAt,phase,requestId,relayTrace,freshness}={}){
  const raw={attempt,httpStatus:status,elapsedMs,startedAt:isoTime(startedAt),phase,requestId,
-  relayTrace:relayTrace??relay?.trace,cause,relay,evidenceIntegrity:relay?.traceIntegrity==='INVALID'?'INVALID':'VALID'};
+  relayTrace:relayTrace??relay?.trace,cause,relay,freshness,evidenceIntegrity:relay?.traceIntegrity==='INVALID'?'INVALID':'VALID'};
  if(startedAt!=null&&!raw.startedAt)raw.evidenceIntegrity='INVALID';
  return sanitizeAttempt(raw)??{attempt:attemptNumber(attempt),httpStatus:safeHttpStatus(status),elapsedMs:null,startedAt:null,phase:null,requestId:null,relayTrace:null,cause:'UNKNOWN',relay:null,evidenceIntegrity:'INVALID'};
 }
@@ -133,3 +143,4 @@ export async function scanDiagnostics(root,opts){
  if(Buffer.byteLength(JSON.stringify(h),'utf8')>MAX_PUBLIC_DIAGNOSTIC_BYTES)return {...h,attempts:[],diagnosticIntegrity:'SIZE_LIMIT_EXCEEDED',runOutcome:'INVALID_ATTEMPT_HISTORY'};
  return h;
 }
+
