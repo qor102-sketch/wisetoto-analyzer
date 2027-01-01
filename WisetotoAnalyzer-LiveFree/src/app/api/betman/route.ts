@@ -1,4 +1,4 @@
-import {decimal,consistentNumber,timestamp,consistentTimestamp,consistentIdentity,fixtureIdentityReady,marketSequence,present,rawMarketFingerprint,quoteReady,canonicalQuoteIdentity} from "../../../lib/market-input-guard.mjs";
+import {decimal,consistentNumber,timestamp,consistentTimestamp,consistentIdentity,fixtureInputReason,marketSequence,present,rawMarketFingerprint,quoteInputReason,canonicalQuoteIdentity} from "../../../lib/market-input-guard.mjs";
 import {betmanProxyEndpoints,requestBetmanFromProxies,safeRelayTrace,safeRelayCode} from "../../../lib/betman-proxy-failover.mjs";
 // WISETOTO_ROUTE_DIAG_V4_20260823
 const BETMAN_PROXY_ENDPOINTS=betmanProxyEndpoints(process.env);
@@ -146,64 +146,29 @@ function marketType(row: AnyObj): MarketType {
   return "other";
 }
 
+function sportAliases(row:AnyObj){
+ return [row?.sportsItem?.sportsItemEngName,row?.sportsItemEngName,row?.sport,row?.sportCode,row?.itemCode,row?.matchSportId];
+}
+function recognizedSport(value:any){
+ const v=typeof value==="string"||typeof value==="number"?text(value).toLowerCase():"";
+ if(["sc","1","soccer","football","축구"].includes(v))return "soccer";
+ if(["bs","2","baseball","야구"].includes(v))return "baseball";
+ if(["bk","bb","3","basketball","농구"].includes(v))return "basketball";
+ if(["vl","vb","4","volleyball","배구"].includes(v))return "volleyball";
+ return null;
+}
 function getSport(row: AnyObj) {
-  const values = [
-    row?.sportsItem?.sportsItemEngName,
-    row?.sportsItemEngName,
-    row?.sport,
-    row?.sportCode,
-    row?.itemCode,
-    row?.matchSportId,
-  ]
-    .map((value) => text(value).toLowerCase())
-    .filter(Boolean);
-
-  for (const value of values) {
-    if (
-      value === "sc" ||
-      value === "1" ||
-      value === "soccer" ||
-      value === "football" ||
-      value === "축구"
-    ) {
-      return "soccer";
-    }
-
-    if (
-      value === "bs" ||
-      value === "2" ||
-      value === "baseball" ||
-      value === "야구"
-    ) {
-      return "baseball";
-    }
-
-    if (
-      value === "bk" ||
-      value === "bb" ||
-      value === "3" ||
-      value === "basketball" ||
-      value === "농구"
-    ) {
-      return "basketball";
-    }
-
-    if (
-      value === "vl" ||
-      value === "vb" ||
-      value === "4" ||
-      value === "volleyball" ||
-      value === "배구"
-    ) {
-      return "volleyball";
-    }
-  }
-
-  return firstText(
-    row?.itemCode,
-    row?.sportCode,
-    row?.sport
-  ) || null;
+ for(const value of sportAliases(row)){
+  const sport=recognizedSport(value);
+  if(sport)return sport;
+ }
+ return firstText(row?.itemCode,row?.sportCode,row?.sport)||null;
+}
+function conflictingSport(row:AnyObj){
+ // Compare recognized textual sport aliases; numeric vendor taxonomy IDs
+ // may be different across fields and are not independent identity proof.
+ const known=sportAliases(row).filter(v=>typeof v==="string"&&!/^\d+$/.test(v.trim())).map(recognizedSport).filter(Boolean);
+ return new Set(known).size>1;
 }
 
 // Mirror the Node collector's NBA-only optout at the source route itself.
@@ -339,7 +304,7 @@ function summarizeRow(row: AnyObj) {
     home: rowHome(row) || null,
     awayId: consistentIdentity([row?.awayId,row?.away?.id,row?.awayTeam?.id]),
     away: rowAway(row) || null,
-    identityConflict: [
+    identityConflict: conflictingSport(row)||(present(row.gameKey)&&consistentIdentity([row.gameKey])===null)||[
       [[row?.homeName,row?.homeTeamName,row?.home?.name,row?.homeTeam?.name],[row?.homeId,row?.home?.id,row?.homeTeam?.id]],
       [[row?.awayName,row?.awayTeamName,row?.away?.name,row?.awayTeam?.name],[row?.awayId,row?.away?.id,row?.awayTeam?.id]],
     ].some(([names,ids])=>names.some(v=>present(v)&&typeof v!=="string")||
@@ -415,7 +380,9 @@ function summarizeRow(row: AnyObj) {
   };
 }
 
-function groupSchedules(rows: AnyObj[], inputAudit: Record<string,number>): AnyObj[] {
+type InputAudit = {invalidMarketIdRows:number;unknownSportRows:number;invalidFixtureIdentityRows:number;conflictingFixtureGroups:number;fixtureRowHoldReasons:Record<string,number>;fixtureGroupHoldReasons:Record<string,number>;exactDuplicateRowsRemoved:number};
+function incrementReason(counts:Record<string,number>,reason:string){counts[reason]=(counts[reason]??0)+1;}
+function groupSchedules(rows: AnyObj[], inputAudit: InputAudit): AnyObj[] {
   const groups = new Map<string, AnyObj>();
   const sequenceCounts = new Map<number,number>();
   // Include conflicted rows: a corrupt alternate alias cannot hide the collision.
@@ -425,9 +392,13 @@ function groupSchedules(rows: AnyObj[], inputAudit: Record<string,number>): AnyO
   }
   for (const raw of rows) {
     const row = summarizeRow(raw);
-    if (!fixtureIdentityReady(row) || row.matchSeq === null || !row.sport) {
-      const reason=row.matchSeq===null?"invalidMarketIdRows":!row.sport?"unknownSportRows":"invalidFixtureIdentityRows";
-      inputAudit[reason]=(inputAudit[reason]??0)+1;
+    const fixtureReason=fixtureInputReason(row);
+    if (fixtureReason || row.matchSeq === null || !row.sport) {
+      // These dimensions may overlap; a row with two defects is counted once
+      // in each relevant dimension, never as a successfully parsed quote.
+      if(row.matchSeq===null)inputAudit.invalidMarketIdRows++;
+      if(!row.sport)inputAudit.unknownSportRows++;
+      if(fixtureReason){inputAudit.invalidFixtureIdentityRows++;incrementReason(inputAudit.fixtureRowHoldReasons,fixtureReason);}
       continue;
     }
 
@@ -481,20 +452,26 @@ function groupSchedules(rows: AnyObj[], inputAudit: Record<string,number>): AnyO
     group.markets.push({
       matchSeq: row.matchSeq,
       sourceIdentity: {gameKey:row.gameKey, gameDate:raw?.gameDate ?? null, gameDateMs:raw?.gameDateMs ?? null, leagueCode:row.leagueCode, homeId:row.homeId, awayId:row.awayId, matchSeq:raw?.matchSeq ?? null, gameSeq:raw?.gameSeq ?? null, scheduleSeq:raw?.scheduleSeq ?? null, seqNo:raw?.seqNo ?? null},
-      inputHoldReason: (sequenceCounts.get(row.matchSeq)??0)>1 ? "DUPLICATE_MARKET_ID" : null,
+      inputHoldReason: (sequenceCounts.get(row.matchSeq)??0)>1 ? "DUPLICATE_MARKET_ID" :
+        (row.market.type==="handicap"||row.market.type==="total") &&
+          row.market.selections.some((selection:AnyObj)=>{
+            const rawLine=raw?.[selection.side==="win"?"winHandi":selection.side==="draw"?"drawHandi":"loseHandi"];
+            return present(rawLine)&&decimal(rawLine)===null;
+          }) ? "INVALID_SELECTION_LINE" : null,
       ...row.market,
       status: row.status,
     });
   }
 
   inputAudit.conflictingFixtureGroups=[...groups.values()].filter(g=>g.identityConflict).length;
+  if(inputAudit.conflictingFixtureGroups)inputAudit.fixtureGroupHoldReasons.FIXTURE_SOURCE_IDENTITY_CONFLICT=inputAudit.conflictingFixtureGroups;
   return [...groups.values()].filter(g=>!g.identityConflict).map((game: AnyObj): AnyObj => {
     const markets = arr(game.markets).map(m=>{
-      const valid=quoteReady(m,game.sport,canonicalQuoteIdentity,m.line);
-      if(valid)return m;
+      const reason=quoteInputReason(m,game.sport,canonicalQuoteIdentity,m.line);
+      if(reason===null)return m;
       // No downstream caller can mistake a partial/suspended/conflicting market
       // for an analyzable quote. Keep bounded normalized evidence for audit.
-      return {...m,inputHoldReason:m.inputHoldReason??"INVALID_OR_INCOMPLETE_QUOTE",heldSelections:m.selections,selections:[]};
+      return {...m,inputHoldReason:reason,heldSelections:m.selections,selections:[]};
     });
 
     return {
@@ -1069,10 +1046,10 @@ export async function GET(
       const row of mergedRows
     ) {
       /*
-       * matchSeq는 "실제 경기"를 가리키는 값이라 같은 경기의
-       * 승패/승1패/핸디/UO/SUM 행에서 반복될 수 있습니다.
-       * 따라서 matchSeq 하나만으로 중복 제거하면 서로 다른 마켓이
-       * 사라질 수 있으므로, 마켓 식별값과 기준값/배당까지 함께 사용합니다.
+       * 현재 라운드의 관측된 matchSeq는 시장 행 식별자입니다.
+       * 원본 공급사 계약이 확인되지 않아 동일 ID의 상이한 행을
+       * 임의로 병합하거나 선택하지 않습니다. 완전 동일 행만 제거하고
+       * 나머지는 groupSchedules에서 충돌로 보류합니다.
        */
       const key = rawMarketFingerprint(row);
 
@@ -1095,9 +1072,11 @@ export async function GET(
         deduped.values()
       );
 
-    const inputAudit: Record<string,number>={invalidMarketIdRows:0,unknownSportRows:0,invalidFixtureIdentityRows:0,conflictingFixtureGroups:0};
+    const inputAudit: InputAudit={invalidMarketIdRows:0,unknownSportRows:0,invalidFixtureIdentityRows:0,conflictingFixtureGroups:0,fixtureRowHoldReasons:{},fixtureGroupHoldReasons:{},exactDuplicateRowsRemoved:mergedRows.length-schedules.length};
     const grouped: AnyObj[] = groupSchedules(schedules,inputAudit).filter(game => !isExcludedNba(game));
     const games = grouped.filter(game => ["soccer","baseball"].includes(getSport(game)??""));
+    const marketHoldReasons:Record<string,number>={};
+    for(const game of games)for(const market of arr(game.markets))if(market.inputHoldReason)incrementReason(marketHoldReasons,market.inputHoldReason);
 
     const now =
       Date.now();
@@ -1302,8 +1281,8 @@ export async function GET(
         ),
 
       diagnostics: {
-        inputSafetyVersion:1,
-        inputSafety:{...inputAudit,normalMarkets:games.flatMap(g=>arr(g.markets)).filter(m=>!m.inputHoldReason).length,heldMarkets:games.flatMap(g=>arr(g.markets)).filter(m=>m.inputHoldReason).length},
+        inputSafetyVersion:2,
+        inputSafety:{...inputAudit,marketHoldReasons,fixturesWithHeldMarkets:games.filter(g=>arr(g.markets).some(m=>m.inputHoldReason)).length,fixturesWithNoNormalMarkets:games.filter(g=>arr(g.markets).every(m=>m.inputHoldReason)).length,normalMarkets:games.flatMap(g=>arr(g.markets)).filter(m=>!m.inputHoldReason).length,heldMarkets:games.flatMap(g=>arr(g.markets)).filter(m=>m.inputHoldReason).length},
         rawCompScheduleRows:
           expandedCompSchedules.length,
 
