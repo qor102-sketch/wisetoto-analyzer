@@ -1,0 +1,40 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {weeklyWindows,fetchV2Window} from "./score-grid-v2-form.mjs";
+import {buildLock} from "./score-grid-ledger.mjs";
+import {emptyV2,buildV2Lock,appendV2,assertV2AppendOnly,gradeV2,reportV2,expected} from "./score-grid-v2-ledger.mjs";
+const M=60000,D=86400000,now=1798880000000,start=now+200*M,status={live:"N",gameReject:"0",buyReject:"0"};
+const game={key:"fixture-test-v2",sport:"축구",league:"호주 A리그",home:"시드니FC",away:"브리즈번 로어",startMs:start,gameDateMs:start,gameDate:new Date(start).toISOString(),markets:[{type:"moneyline",matchSeq:1,line:null,status,selections:[{side:"win",label:"승",odds:2.5},{side:"draw",label:"무",odds:3.1},{side:"lose",label:"패",odds:2.8}]},...[-1,1].map((line,i)=>({type:"handicap",matchSeq:i+2,line,homeBased:true,status,selections:[{side:"win",label:"승",odds:2.6,line},{side:"draw",label:"무",odds:3.1,line},{side:"lose",label:"패",odds:2.7,line:-line}]}))]};
+const form=(n=10)=>({version:"form-research-v1",observedAt:now-1000,startMs:start,providerLeague:"aus.1",providerGameId:"99999",...Object.fromEntries(["home","away"].map((p,i)=>[p,{fixtures:Array.from({length:n},(_,j)=>({id:String(200+i*30+j),startTime:new Date(now-(j+2)*D).toISOString(),home:p==="home"?game.home:"opponent",away:p==="away"?game.away:"opponent",teamSide:p,homeScore:j%4,awayScore:1,source:"official-espn-form-v1"}))}]))});
+const base=n=>buildLock(game,form(n),{receivedAt:now-2000,serverAt:now-2100,round:270002},now);
+const ev={sourceCoverage:{coveredDays:92,requestedDays:92},competitionType:"LEAGUE",opponents:null,playerEvidence:null};
+test("weekly source window covers 90 days without date gaps; bounded range failure is visible",async()=>{
+ const w=weeklyWindows(now-90*D,now);assert.equal(w.length,13);assert.equal(w.reduce((a,[s,e])=>a+(e-s)/D+1,0),91);
+ const v=await fetchV2Window("aus.1",now-90*D,now,{fetchFn:async()=>({ok:true,json:async()=>({leagues:[{slug:"aus.1"}],events:[]})})});
+ assert.equal(v.coveredDays,91);assert.equal(v.requests,13);
+ const bad=await fetchV2Window("aus.1",now-90*D,now,{fetchFn:async()=>({ok:false,status:429})});assert.equal(bad.coveredDays,0);assert.equal(bad.requests,13);
+});
+test("v2 frozen separate candidate sets, fixed signed draw calibration, identical probability/selection pair",()=>{
+ const b=base(10),l=buildV2Lock(b,ev,now,now-1);assert.ok(l);
+ const m=l.markets.find(m=>m.line===-1),p=l.markets.find(m=>m.line===1),ordinary=l.markets.find(m=>m.line===0);
+ assert.ok(m.candidatesV2.form5&&m.candidatesV2.form10);
+ assert.deepEqual(m.candidatesV2.lineCalibrated10.prob,m.candidatesV2.lineSelection10.prob);
+ assert.equal(ordinary.candidatesV2.lineCalibrated10.pick,ordinary.candidatesV2.lineSelection10.pick);
+ assert.notDeepEqual(m.candidatesV2.lineCalibrated10.prob,p.candidatesV2.lineCalibrated10.prob);
+ assert.equal(buildV2Lock(b,ev,now,now+1),null);assert.equal(expected(base(5),10),null);
+ const short=buildV2Lock(base(5),ev,now,now-1);assert.ok(short.markets.every(x=>x.candidatesV2.form5&&!x.candidatesV2.form10));
+ assert.equal(l.markets.some(x=>x.candidatesV2.opponent10),false);
+ const before=emptyV2(now-1),after=appendV2(before,"locks",l);assertV2AppendOnly(before,after);assert.throws(()=>assertV2AppendOnly(after,before));
+ const mutated=structuredClone(after);mutated.locks[0].markets[0].candidatesV2.form5.pick="무";assert.throws(()=>assertV2AppendOnly(after,mutated));
+});
+test("opponent feature requires actual earlier evidence; independent grade and same-sample paired stats",()=>{
+ const b=base(10),opponents=Object.fromEntries(["home","away"].map((p,i)=>[p,b.form[p].fixtures.map((f,j)=>({fixtureId:f.id,opponentId:"o",prior:Array.from({length:3},(_,k)=>({id:String(1000+i*100+j*4+k),startMs:Date.parse(f.startTime)-(k+1)*D,homeId:"o",awayId:"u",homeScore:2,awayScore:1,league:"aus.1"}))}))]));
+ assert.ok(expected(b,10,true,opponents));const bad=structuredClone(opponents);bad.home[0].prior[0].startMs=now;assert.equal(expected(b,10,true,bad),null);
+ const l=buildV2Lock(b,{...ev,opponents},now,now-1),before=appendV2(emptyV2(now-1),"locks",l),at=start+3*60*M;
+ const e={id:"99999",date:new Date(start).toISOString(),statusName:"STATUS_FULL_TIME",statusDescription:"Full Time",completed:true,competitors:[{homeAway:"home",name:"Sydney FC",shortName:"Sydney FC",teamId:"1",score:"2"},{homeAway:"away",name:"Brisbane Roar",shortName:"Brisbane Roar",teamId:"2",score:"1"}]};
+ const url="https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20270102";
+ assert.equal(gradeV2(l,[{...e,id:"99998"}],url,at),null);
+ const r=gradeV2(l,[e],url,at);assert.ok(r);
+ const after=appendV2(before,"results",r),report=reportV2(after,at);
+ assert.equal(report.verifiedFixtures,1);assert.equal(report.verifiedMarkets,3);assert.equal(report.byMarket["H -1"].stats.form10.candidate.actualDraw,1);
+ assert.equal(report.form5vs10SameSample.overall,undefined);assert.equal(report.form5vs10SameSample.n,3);assert.equal(report.autoPromote,false);
+});
