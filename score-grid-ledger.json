@@ -726,6 +726,16 @@
       "finalChecks": 0,
       "issues": [],
       "digest": "455453fce1cdf1598a7c84121836be96f1efb2101dea2cad3014de58f972e5a6"
+    },
+    {
+      "id": "53260125395-1",
+      "at": 1798871258711,
+      "eligible": 0,
+      "stage": "NO_NEW_ELIGIBLE",
+      "fixtures": [],
+      "finalChecks": 0,
+      "issues": [],
+      "digest": "1443550e18a692dbcc51409a35325058acbb43bd7e46359a543592fb32db4314"
     }
   ]
 }
