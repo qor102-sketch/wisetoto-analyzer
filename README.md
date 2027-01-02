@@ -1,2 +1,1 @@
-# Isolated prospective score grid research ledger
-Append-only research data only. No production files, official PRE, TOP1, or official settlement. No deployment. Do not merge this branch.
+Research-only dispatch infrastructure. Update trigger.json to run the exact isolated research branch workflow. Never merge to main; no official data, credentials, or production deployment. No direct ledger writes from this branch.

@@ -1,0 +1,21 @@
+name: Score grid research dispatch only
+on:
+  push:
+    branches: [research-grid-trigger-v1]
+    paths: [trigger.json, .github/workflows/score-grid-trigger.yml]
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: score-grid-trigger-v1
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/research-grid-trigger-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Dispatch isolated research workflow only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "/repos/$GITHUB_REPOSITORY/actions/workflows/wisetoto-auto-analysis.yml/dispatches" -f ref='research/form10-scoregrid-20270102'
