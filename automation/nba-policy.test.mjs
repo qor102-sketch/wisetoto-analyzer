@@ -176,7 +176,7 @@ test("NBA is blocked by all public source routes, while other league proxies rem
  assert.match(scoreboard,/"uefa.champions"/);
  assert.match(scoreboard,/mlb:\["baseball","mlb"\]/);
  assert.match(lineup,/"eng.1"/);
- assert.match(betman,/groupSchedules\(\s*schedules\s*\)\.filter\(game => !isExcludedNba\(game\)\)/);
+ assert.match(betman,/groupSchedules\(\s*schedules\s*,\s*inputAudit\s*\)\.filter\(game => !isExcludedNba\(game\)\)/);
 });
 
 test("actual restored-state migration purges NBA on disk and is idempotent without touching KBL PRE",async()=>{

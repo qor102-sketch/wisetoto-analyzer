@@ -198,6 +198,71 @@ jobs:
             for(const x of [h,m]){const g=x.goalProgress;if(!g||g.sample.verified.value!==x.verifiedFixtures||g.coverage.verifiedRepresentativeFixtures!==x.verifiedFixtures||g.sample.verified.target!==80||g.sample.spanDays.target!==28||x.verifiedFixtures<80&&(x.manualReviewReady||x.closeDrawManualReviewReady)||x.verifiedFixtures===0&&g.adaptive.goals.accuracyGainPp.value!==null)throw Error("DRAW_CAMPAIGN_SAMPLE_INCONSISTENT");}
             console.log("REAL_DRAW_CAMPAIGN_GOALS_CONFIRMED",JSON.stringify({integrity,campaign:r.drawCampaign,handicap:h.goalProgress,matchResult:m.goalProgress}));
           '
+      - name: Audit current prediction pipeline and frozen vectors (read-only)
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          cp /tmp/wisetoto-readonly-current-ledger.json "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {readPublicHistory,githubRead} from "./automation/restore-operational-archives.mjs";
+            const {value}=await readPublicHistory(githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN));
+            fs.writeFileSync(process.env.WISETOTO_STATE_ROOT+"/prior-public-history.json",JSON.stringify(value));
+          ' 
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/pipeline-audit.mjs "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-pipeline-audit.json "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/collect-first-state.json"
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const r=JSON.parse(fs.readFileSync("/tmp/wisetoto-pipeline-audit.json","utf8"));
+            if(!r.integrity.ok||r.public.invalidPregame||r.public.duplicateIds||r.public.duplicateMarkets||r.frozen.verifiedComparable<80||r.frozen.officialChanged||r.frozen.autoPromote)throw Error("PIPELINE_AUDIT_INCOMPLETE");
+          '
+      - name: Inspect actual current market quote completeness (read only)
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        run: node automation/market-input-live-audit.mjs
+      - name: Compare archived complete quotes and repeated live snapshots (read only)
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export WISETOTO_STATE_ROOT="$(mktemp -d)"
+          node automation/restore-tracker.mjs
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {readPublicHistory,githubRead} from "./automation/restore-operational-archives.mjs";
+            const {value}=await readPublicHistory(githubRead(process.env.GITHUB_REPOSITORY,process.env.GH_TOKEN));
+            fs.writeFileSync(process.env.WISETOTO_STATE_ROOT+"/prior-public-history.json",JSON.stringify(value));
+          ' 
+          sha256sum "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" > "$WISETOTO_STATE_ROOT/before.sha"
+          node automation/market-input-deep-audit.mjs "$WISETOTO_STATE_ROOT/state.json" "$WISETOTO_STATE_ROOT/prior-public-history.json" /tmp/wisetoto-market-input-deep-audit.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const r=JSON.parse(fs.readFileSync("/tmp/wisetoto-market-input-deep-audit.json","utf8"));
+            const check=x=>x.summary.normal===x.summary.normalPassed&&x.summary.invalid===x.summary.invalidBlocked&&x.summary.unsupportedPassed===0&&x.summary.mutations===x.summary.mutationsBlocked&&!x.disagreements.length;
+            if(!r.integrity.ok||!r.historic.summary.normal||!check(r.historic)||r.observations.filter(x=>x.summary).some(x=>!check(x))||r.recollection.inconsistent||r.officialChanged)throw Error("INPUT_SAFETY_AUDIT_DISAGREEMENT");
+          ' 
+          sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
+      - name: Retain input safety audit
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-market-input-deep-audit
+          path: /tmp/wisetoto-market-input-deep-audit.json
+          retention-days: 14
+          if-no-files-found: error
+      - name: Upload sanitized pipeline audit report
+        if: github.head_ref == 'audit/prediction-pipeline-20261227'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wisetoto-pipeline-audit-readonly
+          path: /tmp/wisetoto-pipeline-audit.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
         run: node automation/official-form-europe-audit.mjs /tmp/wisetoto-readonly-current-ledger.json
