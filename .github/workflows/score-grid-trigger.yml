@@ -19,3 +19,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "/repos/$GITHUB_REPOSITORY/actions/workflows/wisetoto-auto-analysis.yml/dispatches" -f ref='research/form10-scoregrid-20270102'
+
+  dispatch-v2:
+    if: github.ref == 'refs/heads/research-grid-trigger-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Dispatch separate v2 prospective workflow only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "/repos/$GITHUB_REPOSITORY/actions/workflows/wisetoto-auto-analysis.yml/dispatches" -f ref='research/scoregrid-v2-20270102'
