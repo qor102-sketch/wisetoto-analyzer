@@ -135,7 +135,7 @@ test("real Node collector preserves a past fixture and settles Naver after Sport
  try{
   await mkdir(join(root,"automation-state"));
   await writeFile(join(root,"automation-state/betman-feed.json"),
-    JSON.stringify({fetchedAt:now,payload:{ok:true,games:[game]}}));
+    JSON.stringify({fetchedAt:now,payload:{ok:true,fetchedAt:new Date(now).toISOString(),games:[game]}}));
   await new Promise(resolve=>srv.listen(0,"127.0.0.1",resolve));
   const port=srv.address().port;
   const result=await new Promise((resolve,reject)=>{
@@ -189,7 +189,7 @@ test("real scheduled collector with Naver disabled never calls Naver or verifies
  try{
   await mkdir(join(root,"automation-state"));
   await writeFile(join(root,"automation-state/betman-feed.json"),
-   JSON.stringify({fetchedAt:now,payload:{ok:true,games:[game]}}));
+   JSON.stringify({fetchedAt:now,payload:{ok:true,fetchedAt:new Date(now).toISOString(),games:[game]}}));
   await new Promise(resolve=>srv.listen(0,"127.0.0.1",resolve));
   const port=srv.address().port;
   const result=await new Promise((resolve,reject)=>{
@@ -219,31 +219,44 @@ test("real scheduled collector with Naver disabled never calls Naver or verifies
 });
 
 test("collection ledger restore fails closed on GitHub HTTP 503 or untrusted 404",async()=>{
- const {readFile,mkdtemp,mkdir,writeFile,rm}=await import("node:fs/promises");
+ const {readFile,mkdtemp,writeFile,rm}=await import("node:fs/promises");
  const {tmpdir}=await import("node:os");
  const {join}=await import("node:path");
- const {spawnSync}=await import("node:child_process");
+ const {gzipSync}=await import("node:zlib");
+ const {githubRead,gitBlobHash,restoreArchive}=await import("../restore-operational-archives.mjs");
  const workflow=await readFile(new URL("../../.github/workflows/wisetoto-auto-analysis.yml",import.meta.url),"utf8");
- const block=workflow.split("      - name: Restore 30-minute collection ledger\n")[1]
-   ?.split("      - name: Due match and verification preflight")[0];
- assert.ok(block,"restore step must exist");
- const restoreScript=block.split("        run: |\n")[1]
-   ?.split("\n").map(x=>x.replace(/^          /,"")).join("\n");
- assert.ok(restoreScript,"shell script must exist");
- assert.match(workflow,/id: ledger_restore/);
+ const block=workflow.split("      - name: Restore persistent pregame market evidence and collection ledger (verified raw bytes)\n")[1]?.split("      - name: Apply NBA deletion")[0];
+ assert.ok(block,"verified restore step must exist");
+ assert.match(block,/id: evidence_restore/);
+ assert.match(block,/run: node automation\/restore-operational-archives\.mjs/);
+ assert.match(block,/id: ledger_restore/);
  assert.match(workflow,/steps\.ledger_restore\.outcome == 'success'/);
  assert.match(workflow,/steps\.ledger_capture\.outcome == 'success'/);
  const root=await mkdtemp(join(tmpdir(),"ledger-restore-failclosed-"));
  try{
-   await mkdir(join(root,"bin"));await mkdir(join(root,"automation-state"));
+   const prior=join(root,"collect-first-state.json");await writeFile(prior,"original ledger");
+   const commit="a".repeat(40),tree="b".repeat(40);
+   const raw={
+     "research-state.json.gz":gzipSync(JSON.stringify({schema:"wisetoto-market-evidence-v1",fixtures:[],pilot:{startedAt:100}})),
+     "collect-first-state.json.gz":gzipSync(JSON.stringify({schema:"wisetoto-collect-first-v1",records:[]})),
+     "research-public.json":Buffer.from(JSON.stringify({schema:"wisetoto-public-evidence-v1",records:[],pilot:{startedAt:100}})),
+     "automation-history.json":Buffer.from(JSON.stringify({schema:"wisetoto-public-history-v1",records:[],publishedAt:"2026-12-28T01:30:13.750Z"}))
+   };
    for(const code of [503,404]){
-     await writeFile(join(root,"bin","curl"),"#!/bin/sh\necho "+code+"\n",{mode:0o755});
-     await writeFile(join(root,"bin","gh"),"#!/bin/sh\nexit 1\n",{mode:0o755});
-     const run=spawnSync("bash",["-c",restoreScript],{
-       cwd:root,encoding:"utf8",env:{...process.env,PATH:join(root,"bin")+":"+process.env.PATH,
-         GH_TOKEN:"synthetic-test-token",GITHUB_REPOSITORY:"test/project"}});
-     assert.notEqual(run.status,0,"HTTP "+code+" must block restore: "+run.stdout);
-     assert.match(run.stderr,code===503?/COLLECT_LEDGER_RESTORE_FAILED/:/./);
+     let attempts=0;
+     const api=githubRead("test/project","synthetic-test-token",{wait:async()=>{},fetchFn:async url=>{
+       const p=new URL(url).pathname;
+       if(p.endsWith("/git/ref/heads/automation-data"))return Response.json({object:{sha:commit}});
+       if(p.endsWith("/git/commits/"+commit))return Response.json({tree:{sha:tree}});
+       if(p.endsWith("/git/trees/"+tree))return Response.json({tree:Object.entries(raw).map(([path,b])=>({path,type:"blob",sha:gitBlobHash(b),size:b.length}))});
+       if(p.endsWith("/contents/collect-first-state.json.gz")){attempts++;return new Response("",{status:code});}
+       return new Response(raw[p.split("/").at(-1)]);
+     }});
+     await assert.rejects(restoreArchive(api,root),new RegExp("ARCHIVE_READ_HTTP_"+code));
+     assert.equal(attempts,code===503?3:1);
+     assert.equal(await readFile(prior,"utf8"),"original ledger");
+     await assert.rejects(readFile(join(root,"evidence-ref.json")),/ENOENT/);
+     await assert.rejects(readFile(join(root,"operational-archive-manifest.json")),/ENOENT/);
    }
  }finally{await rm(root,{recursive:true,force:true})}
 });

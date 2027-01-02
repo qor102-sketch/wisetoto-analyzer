@@ -7,6 +7,7 @@ import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {assessTrackerRestore} from "./official-pre-audit.mjs";
 import {splitFocusStorage} from "./sport-focus.mjs";
+import {githubRead,readPublicHistory} from "./restore-operational-archives.mjs";
 
 export const ARTIFACT_NAME="wisetoto-auto-state", CANDIDATE_LIMIT=8;
 const MAX_ZIP=20*1024*1024,MAX_STATE=64*1024*1024;
@@ -69,9 +70,9 @@ async function run(){
  try{
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo??"")||!token)throw Error("GITHUB_IDENTITY_UNAVAILABLE");
   const api="https://api.github.com/repos/"+repo;
-  const p=await (await request(api+"/contents/automation-history.json?ref=automation-data",token)).json();
-  if(p.encoding!=="base64"||typeof p.content!=="string")throw Error("PUBLIC_HISTORY_ENCODING");
-  const pub=JSON.parse(Buffer.from(p.content,"base64").toString("utf8"));
+  // Use the same pinned, byte-verified raw reader as the research archives.
+  // JSON Contents responses omit content at >=1 MiB.
+  const {value:pub}=await readPublicHistory(githubRead(repo,token));
   // API ordering is not a creation-time guarantee. Read the bounded recent inventory and rank explicitly.
   const inventory=[];
   for(let page=1;page<=2;page++){
