@@ -135,7 +135,7 @@ test("real Node collector preserves a past fixture and settles Naver after Sport
  try{
   await mkdir(join(root,"automation-state"));
   await writeFile(join(root,"automation-state/betman-feed.json"),
-    JSON.stringify({fetchedAt:now,payload:{ok:true,games:[game]}}));
+    JSON.stringify({fetchedAt:now,payload:{ok:true,fetchedAt:new Date(now).toISOString(),games:[game]}}));
   await new Promise(resolve=>srv.listen(0,"127.0.0.1",resolve));
   const port=srv.address().port;
   const result=await new Promise((resolve,reject)=>{
@@ -189,7 +189,7 @@ test("real scheduled collector with Naver disabled never calls Naver or verifies
  try{
   await mkdir(join(root,"automation-state"));
   await writeFile(join(root,"automation-state/betman-feed.json"),
-   JSON.stringify({fetchedAt:now,payload:{ok:true,games:[game]}}));
+   JSON.stringify({fetchedAt:now,payload:{ok:true,fetchedAt:new Date(now).toISOString(),games:[game]}}));
   await new Promise(resolve=>srv.listen(0,"127.0.0.1",resolve));
   const port=srv.address().port;
   const result=await new Promise((resolve,reject)=>{

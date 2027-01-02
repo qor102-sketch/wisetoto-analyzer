@@ -56,6 +56,26 @@ const makeError=(code,details=[],attempts=[])=>{
  err.relayTrace={stage:"RELAY_FETCH",attempts,providerOddsUpdatedAt:null};
  return err;
 };
+// Accept a genuine empty schedule, not an empty or array-shaped envelope.
+ // Only enforce round identity when explicitly requested and actually reported;
+ // legacy relay responses lacking round metadata retain their existing behavior.
+ function validBetmanPayload(json,gmTs,gmId){
+  if(json?.ok!==true||!json.data||typeof json.data!=="object"||
+   Array.isArray(json.data)||Object.keys(json.data).length===0)return false;
+  if(Number.isFinite(gmTs)&&gmTs>0){
+   const lottery=json.data.currentLottery;
+   if(lottery!=null){
+    if(typeof lottery!=="object"||Array.isArray(lottery))return false;
+    if(Object.hasOwn(lottery,"gmTs")){
+     const v=lottery.gmTs;
+     if(!(typeof v==="number"||typeof v==="string"&&/^\d+$/.test(v))||
+      !Number.isSafeInteger(Number(v))||Number(v)!==gmTs)return false;
+    }
+    if(Object.hasOwn(lottery,"gmId")&&lottery.gmId!==String(gmId||"G101"))return false;
+   }
+  }
+  return true;
+ }
 /** @param {string[]} endpoints
  * @param {{gmTs?: number|null, gmId?:string, fetchFn?:typeof fetch, timeoutMs?:number}} [options] */
 export async function requestBetmanFromProxies(endpoints,{
@@ -87,7 +107,7 @@ export async function requestBetmanFromProxies(endpoints,{
    }
    let json;
    try{json=await res.json()}catch(e){const code=bodyFailureCode(e);errors.push(code);save("BODY",code);continue}
-   if(json?.ok!==true||!json.data||typeof json.data!=="object"){
+   if(!validBetmanPayload(json,gmTs,gmId)){
     errors.push("INVALID_BETMAN_PAYLOAD");save("VALIDATION","INVALID_BETMAN_PAYLOAD");continue;
    }
    save("COMPLETE","OK");

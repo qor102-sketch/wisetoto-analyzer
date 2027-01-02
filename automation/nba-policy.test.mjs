@@ -48,7 +48,7 @@ test("NBA opt-out normalizes spaces and full-width league names without excludin
  assert.deepEqual(withoutNba(rows).map(x=>x.league),allowed);
 });
 test("all Betman cached/live readers enforce policy including legacy pre-filter snapshots",async()=>{
- const payload={ok:true,games:[nba,kbl,wnba,soccer]};
+ const payload={ok:true,fetchedAt:new Date(T-500).toISOString(),games:[nba,kbl,wnba,soccer]};
  const clean=excludeNbaFeed(payload);
  assert.equal(clean.games.length,3);
  assert.equal(clean.nbaExcludedCount,1);
@@ -56,7 +56,7 @@ test("all Betman cached/live readers enforce policy including legacy pre-filter 
  assert.equal(validFeed(clean),true);
  assert.equal(cachedFeed({fetchedAt:T-500,payload},T).games.length,3);
  const result=await liveFeed("https://example.invalid",{retries:1,now:()=>T,
-  fetchFn:async()=>({ok:true,json:async()=>payload})});
+  fetchFn:async()=>({ok:true,status:200,json:async()=>payload})});
  assert.equal(result.payload.games.length,3);
  assert.equal(result.payload.games.some(isNbaGame),false);
  assert.equal(excludeNbaFeed({ok:true,games:[nba]}).games.length,0);

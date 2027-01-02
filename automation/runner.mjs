@@ -41,7 +41,13 @@ if(!verifyOnly)try {
   if(saved&&JSON.stringify(focusFeed(saved.payload))===JSON.stringify(feedPayload))feedObservedAt=saved.fetchedAt;
   feedCounts=sportCounts(feedPayload.games);
   due=dueGames(feedPayload.games,previous,now);
-} catch(e){sourceAttempts=e?.diagnostics??sourceAttempts;sourceError=publicSourceError(sourceAttempts); console.error("SOURCE_ERROR: "+sourceError);}
+} catch(e){
+ // A failed fetch/cache write cannot leave a previous or partially accepted
+ // payload available for Chromium, shadow locks or other downstream consumers.
+ feedPayload=null;feedObservedAt=null;feedOrigin="none";due=[];feedCounts={};
+ sourceAttempts=e?.diagnostics??sourceAttempts;sourceError=publicSourceError(sourceAttempts);
+ console.error("SOURCE_ERROR: "+sourceError);
+}
 const pending=dueVerifications(previous,now);
 const verifyDue=pending.length>0; // fair, bounded result check on every scan; never starve overdue fixtures
 const runBrowser=due.length>0||verifyDue;

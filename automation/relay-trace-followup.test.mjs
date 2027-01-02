@@ -5,7 +5,7 @@ import {liveFeed} from './feed.mjs';
 import {scanDiagnostics} from './scan-diagnostics.mjs';
 const endpoints=['https://example.invalid/relay','https://fallback.invalid/relay'];
 const failure=(name)=>new DOMException('private error text',name);
-const reply=(relayTrace)=>new Response(JSON.stringify({ok:true,games:[{home:'A',away:'B'}],relayTrace}),{headers:{'x-vercel-id':'iad1::test-1234567890-abcd'}});
+const reply=(relayTrace)=>new Response(JSON.stringify({ok:true,fetchedAt:new Date().toISOString(),games:[{home:'A',away:'B'}],relayTrace}),{headers:{'x-vercel-id':'iad1::test-1234567890-abcd'}});
 test('response body timeout is a timeout, not invalid JSON',async()=>{
  await assert.rejects(requestBetmanFromProxies(endpoints.slice(0,1),{fetchFn:async()=>({ok:true,status:200,json:async()=>{throw failure('TimeoutError')}})}),e=>{
   assert.equal(e.code,'TIMEOUT');assert.equal(e.relayTrace.attempts[0].phase,'BODY');assert.equal(e.relayTrace.attempts[0].httpStatus,200);return true;
@@ -39,7 +39,7 @@ test('route normalization failure does not masquerade as upstream failure',async
 });
 test('untrusted trace data and request header are not copied into diagnostics',async()=>{
  const trace={stage:'https://secret.invalid',attempts:[{relay:1,phase:'RESPONSE',httpStatus:502,code:'PRIVATE_TOKEN',elapsedMs:1}],providerOddsUpdatedAt:'2026-12-30T01:00:00Z'};
- const r=await liveFeed('https://example.invalid',{fetchFn:async()=>new Response(JSON.stringify({ok:true,games:[{}],relayTrace:trace}),{headers:{'x-vercel-id':'https://secret.invalid/token'}}),sleep:async()=>{}});
+ const r=await liveFeed('https://example.invalid',{fetchFn:async()=>new Response(JSON.stringify({ok:true,fetchedAt:new Date().toISOString(),games:[{}],relayTrace:trace}),{headers:{'x-vercel-id':'https://secret.invalid/token'}}),sleep:async()=>{}});
  assert.equal(r.diagnostics[0].requestId,null);assert.equal(r.diagnostics[0].relayTrace,null);assert(!JSON.stringify(r.diagnostics).includes('secret.invalid'));
 });
 test('no actual attempt evidence is not labeled a first-attempt success',async()=>{
