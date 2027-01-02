@@ -10,6 +10,8 @@ on:
     branches: [main, research/form10-scoregrid-20270102, research/scoregrid-v2-20270102]
     paths:
       - ".github/workflows/wisetoto-auto-analysis.yml"
+      - "automation/research/score-grid-v2*.mjs"
+      - "automation/research/run-score-grid-v2.mjs"
 
 permissions:
   contents: write  # publish projected data to automation-data branch

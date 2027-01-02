@@ -11,7 +11,9 @@ test("weekly source window covers 90 days without date gaps; bounded range failu
  const w=weeklyWindows(now-90*D,now);assert.equal(w.length,13);assert.equal(w.reduce((a,[s,e])=>a+(e-s)/D+1,0),91);
  const v=await fetchV2Window("aus.1",now-90*D,now,{fetchFn:async()=>({ok:true,json:async()=>({leagues:[{slug:"aus.1"}],events:[]})})});
  assert.equal(v.coveredDays,91);assert.equal(v.requests,13);
- const bad=await fetchV2Window("aus.1",now-90*D,now,{fetchFn:async()=>({ok:false,status:429})});assert.equal(bad.coveredDays,0);assert.equal(bad.requests,13);
+ const bad=await fetchV2Window("aus.1",now-90*D,now,{fetchFn:async()=>({ok:false,status:429})});assert.equal(bad.coveredDays,0);assert.equal(bad.requests,1);
+ const daily=await fetchV2Window("aus.1",now-90*D,now,{fetchFn:async url=>url.includes("-")&&new URL(url).searchParams.get("dates").includes("-")?({ok:false,status:400}):({ok:true,json:async()=>({leagues:[{slug:"aus.1"}],events:[]})})});
+ assert.equal(daily.coveredDays,91);assert.equal(daily.requests,92);
 });
 test("v2 frozen separate candidate sets, fixed signed draw calibration, identical probability/selection pair",()=>{
  const b=base(10),l=buildV2Lock(b,ev,now,now-1);assert.ok(l);

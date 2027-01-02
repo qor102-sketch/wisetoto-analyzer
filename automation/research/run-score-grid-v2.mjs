@@ -14,18 +14,18 @@ const [priorPath,collectPath,historyPath,outPath,reportPath]=paths,raw=paths.sli
 const [prior,collect,official]=raw.map(JSON.parse);assertV2(prior);let next=prior;
 const id=String(process.env.GITHUB_RUN_ID??"")+"-"+String(process.env.GITHUB_RUN_ATTEMPT??"");
 if(!/^\d+-\d+$/.test(id))throw Error("V2_WORKFLOW_ID");
-const began=Date.now(),checks=[],finalChecks=[],issues=[],fixtures=[];
+const began=Date.now(),formCache=new Map(),checks=[],finalChecks=[],issues=[],fixtures=[];
 try{
- const one=await liveFeed(base),plan=planScan(one.payload.games,next.locks,Date.now(),{max:9});
+ const one=await liveFeed(base),plan=planScan(one.payload.games,next.locks,Date.now(),{max:18});
  checks.push({phase:"DISCOVERY",ok:true,attempts:one.diagnostics});
  for(const batch of plan.batches){
   if(Date.now()-began>420000){for(const x of batch)x.reason="DEFERRED_TIME_BUDGET";continue;}
   const active=batch.filter(x=>{if(x.g.startMs-Date.now()<65*M){x.reason="CUTOFF_BEFORE_FORM";return false;}return true;});
   if(!active.length)continue;
-  const forms=await acquireV2Forms(active.map(x=>x.g),collect.records??[]);const ready=[];
+  const forms=await acquireV2Forms(active.map(x=>x.g),collect.records??[],{cache:formCache,horizonMs:began+6*60*M});const ready=[];
   for(const x of active){
    const rr=forms.filter(r=>r.game.key===x.g.key),r=rr.length===1?rr[0]:null;
-   x.homeCount=r?.homeCount??null;x.awayCount=r?.awayCount??null;x.coveredDays=r?.sourceCoverage?.coveredDays??null;x.requestedDays=r?.sourceCoverage?.requestedDays??null;x.requests=r?.sourceCoverage?.requests??null;
+   x.homeCount=r?.homeCount??null;x.awayCount=r?.awayCount??null;x.coveredDays=r?.sourceCoverage?.coveredDays??null;x.requestedDays=r?.sourceCoverage?.requestedDays??null;x.requests=r?.sourceCoverage?.requests??null;x.sourceReasons=r?.sourceCoverage?Object.fromEntries([...new Set(r.sourceCoverage.windows.map(w=>w.reason??"OK"))].map(k=>[k,r.sourceCoverage.windows.filter(w=>(w.reason??"OK")===k).length])):null;
    if(!r?.research||r.reason!=="FORM_READY"){x.reason=formFailure(r?.reason);continue;}
    if(x.g.startMs-Date.now()<65*M){x.reason="CUTOFF_DURING_FORM";continue;}
    // Exact event-specific published XI only. Source capture time after the
