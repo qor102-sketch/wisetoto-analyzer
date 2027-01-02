@@ -7,7 +7,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, research/form10-scoregrid-20270102]
     paths:
       - ".github/workflows/wisetoto-auto-analysis.yml"
 
@@ -17,7 +17,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: wisetoto-automatic-pre-post-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+  group: wisetoto-automatic-pre-post-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || (github.ref == 'refs/heads/research/form10-scoregrid-20270102' && 'research-scoregrid-v1') || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -308,6 +308,86 @@ jobs:
       - name: Verify paged history in Chromium and real public API (read-only)
         if: github.head_ref == 'fix/public-history-pagination-20261230'
         run: node automation/public-history-browser.mjs
+
+  score-grid-research:
+    # Draft branch only. Never runs on main, pull_request, or official data branch.
+    if: github.ref == 'refs/heads/research/form10-scoregrid-20270102' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify research ledger rules before any write
+        run: node --test automation/research/score-grid-ledger.test.mjs automation/research/score-grid-candidates.test.mjs
+      - name: Read isolated research ledger and pinned official source archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/research/form10-scoregrid-20270102
+          mkdir -p /tmp/grid-research
+          head="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/research-data-scoregrid-v1" --jq .object.sha)"
+          tree="$(gh api "/repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)"
+          blob="$(gh api "/repos/$GITHUB_REPOSITORY/git/trees/$tree" --jq '.tree[] | select(.path=="score-grid-ledger.json" and .type=="blob") | .sha')"
+          test -n "$blob"
+          printf '%s\n' "$head" > /tmp/grid-research/parent
+          printf '%s\n' "$tree" > /tmp/grid-research/tree
+          gh api "/repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq .content | base64 -d > /tmp/grid-research/prior.json
+          EXPECTED_BLOB="$blob" node --input-type=module -e '
+            import fs from "node:fs";
+            import {gitBlobHash} from "./automation/restore-operational-archives.mjs";
+            import {assertLedger} from "./automation/research/score-grid-ledger.mjs";
+            const bytes=fs.readFileSync("/tmp/grid-research/prior.json");
+            if(gitBlobHash(bytes)!==process.env.EXPECTED_BLOB)throw Error("RESEARCH_RESTORE_HASH");
+            assertLedger(JSON.parse(bytes));
+          '
+          node automation/restore-operational-archives.mjs /tmp/grid-research/official /tmp/grid-research/official-ref.json
+          sha256sum /tmp/grid-research/official/collect-first-state.json /tmp/grid-research/official/prior-public-history.json > /tmp/grid-research/official.sha
+      - name: Collect live pregame evidence and independently verify due results
+        run: |
+          set -euo pipefail
+          node automation/research/run-score-grid-ledger.mjs /tmp/grid-research/prior.json /tmp/grid-research/official/collect-first-state.json /tmp/grid-research/official/prior-public-history.json /tmp/grid-research/next.json /tmp/grid-research/report.json
+          sha256sum -c /tmp/grid-research/official.sha
+      - name: Commit only the isolated research data branch with non-force CAS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/research/form10-scoregrid-20270102
+          parent="$(cat /tmp/grid-research/parent)"
+          base_tree="$(cat /tmp/grid-research/tree)"
+          test "$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/research-data-scoregrid-v1" --jq .object.sha)" = "$parent"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {assertAppendOnly} from "./automation/research/score-grid-ledger.mjs";
+            const p="/tmp/grid-research/",a=fs.readFileSync(p+"prior.json"),b=fs.readFileSync(p+"next.json");
+            assertAppendOnly(JSON.parse(a),JSON.parse(b));
+            fs.writeFileSync(p+"blob-put.json",JSON.stringify({content:b.toString("base64"),encoding:"base64"}));
+          '
+          blob="$(gh api --method POST "/repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/grid-research/blob-put.json --jq .sha)"
+          jq -n --arg base "$base_tree" --arg blob "$blob" '{base_tree:$base,tree:[{path:"score-grid-ledger.json",mode:"100644",type:"blob",sha:$blob}]}' > /tmp/grid-research/tree-put.json
+          tree="$(gh api --method POST "/repos/$GITHUB_REPOSITORY/git/trees" --input /tmp/grid-research/tree-put.json --jq .sha)"
+          jq -n --arg p "$parent" --arg t "$tree" --arg m "Research-only prospective scan $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" '{message:$m,tree:$t,parents:[$p]}' > /tmp/grid-research/commit-put.json
+          commit="$(gh api --method POST "/repos/$GITHUB_REPOSITORY/git/commits" --input /tmp/grid-research/commit-put.json --jq .sha)"
+          test "$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/research-data-scoregrid-v1" --jq .object.sha)" = "$parent"
+          jq -n --arg sha "$commit" '{sha:$sha,force:false}' > /tmp/grid-research/ref-put.json
+          gh api --method PATCH "/repos/$GITHUB_REPOSITORY/git/refs/heads/research-data-scoregrid-v1" --input /tmp/grid-research/ref-put.json >/dev/null
+          test "$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/research-data-scoregrid-v1" --jq .object.sha)" = "$commit"
+          echo "SCORE_GRID_RESEARCH_PERSISTED $commit"
+      - name: Retain research evidence report
+        uses: actions/upload-artifact@v4
+        with:
+          name: score-grid-prospective-report
+          path: /tmp/grid-research/report.json
+          retention-days: 90
+          if-no-files-found: error
 
   pre-recovery-readonly:
     if: github.event_name == 'pull_request' && github.head_ref == 'fix/official-pre-large-archive-20261229'
@@ -736,5 +816,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node automation/chain.mjs
+
 
 
