@@ -153,7 +153,11 @@ export function appendAttempt(ledger,attempt){
 export function reportLedger(ledger,now,official=[]){
  assertLedger(ledger);
  const by=new Map(ledger.results.map(r=>[r.fixtureId,r])),rows=[];
- const attempts=new Map();for(const a of ledger.attempts)for(const f of a.fixtures)attempts.set(f.sourceFixtureId,f);
+ const attempts=new Map(),observed=new Map(),reasonCounts={};for(const a of ledger.attempts)for(const f of a.fixtures){
+  observed.set(f.sourceFixtureId,f);reasonCounts[f.reason??"UNCLASSIFIED"]=(reasonCounts[f.reason??"UNCLASSIFIED"]??0)+1;
+  if(Number.isInteger(f.homeCount)&&Number.isInteger(f.awayCount))attempts.set(f.sourceFixtureId,f);
+ }
+ const missed=[...observed.values()].filter(f=>Number.isSafeInteger(f.startMs)&&f.startMs-now<65*M&&!ledger.locks.some(l=>l.sourceFixtureId===f.sourceFixtureId)&&!["UNSUPPORTED_LEAGUE","DUPLICATE_OR_INVALID_FEED_KEY"].includes(f.reason));
  for(const l of ledger.locks){
   const r=by.get(l.fixtureId);if(!r)continue;
   for(const m of l.markets){
@@ -176,7 +180,7 @@ export function reportLedger(ledger,now,official=[]){
  const spanDays=ledger.locks.length?Math.floor((now-Math.min(...ledger.locks.map(l=>l.lockedAt)))/D):0;
  return {schema:SCHEMA,version:SCORE_RESEARCH_VERSION,lockedFixtures:ledger.locks.length,lockedMarkets:ledger.locks.reduce((s,l)=>s+l.markets.length,0),
   verifiedFixtures:ledger.results.length,pendingFixtures:ledger.locks.length-ledger.results.length,spanDays,requiredFixtures:80,requiredDays:28,
-  coverage:{attemptedFixtures:attempts.size,both5: [...attempts.values()].filter(f=>f.homeCount>=5&&f.awayCount>=5).length,both10:[...attempts.values()].filter(f=>f.homeCount>=10&&f.awayCount>=10).length},
+  coverage:{observableFixtures:observed.size,attemptedFixtures:attempts.size,observedWithoutLockAfterCutoff:missed.map(f=>({sourceFixtureId:f.sourceFixtureId,startMs:f.startMs,lastReason:f.reason})),reasonCounts,both5: [...attempts.values()].filter(f=>f.homeCount>=5&&f.awayCount>=5).length,both10:[...attempts.values()].filter(f=>f.homeCount>=10&&f.awayCount>=10).length},
   marketComparison:measure(rows),byMarket:groups,byForm:{both10:measure(rows.filter(r=>r.both10)),lessThan10:measure(rows.filter(r=>!r.both10))},
   researchOnly:true,officialChanged:false,autoPromote:false,sampleReady:ledger.results.length>=80&&spanDays>=28,manualReviewEligible:false};
 }

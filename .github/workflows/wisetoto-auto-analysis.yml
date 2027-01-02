@@ -325,7 +325,7 @@ jobs:
         with:
           node-version: "24"
       - name: Verify research ledger rules before any write
-        run: node --test automation/research/score-grid-ledger.test.mjs automation/research/score-grid-candidates.test.mjs
+        run: node --test automation/research/score-grid-ledger.test.mjs automation/research/score-grid-candidates.test.mjs automation/research/score-grid-scan-plan.test.mjs
       - name: Read isolated research ledger and pinned official source archives
         env:
           GH_TOKEN: ${{ github.token }}
