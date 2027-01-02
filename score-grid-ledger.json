@@ -692,6 +692,1157 @@
         }
       ],
       "digest": "a34c19ea746866ea4380c07391e9deb042c771d87bd8375e8b7ad993d35de123"
+    },
+    {
+      "version": "score-grid-dc10-market20-v1",
+      "featureVersion": "form-rate-smooth-venue-v1",
+      "fixtureId": "ESPN:eng.1:401878728",
+      "sourceFixtureId": "브라이턴&호브앨비언|맨체스터유나이티드|1798893000000|soccer",
+      "sport": "축구",
+      "league": "잉글랜드 프리미어리그",
+      "home": "브라이턴&호브 앨비언",
+      "away": "맨체스터 유나이티드",
+      "startMs": 1798893000000,
+      "lockedAt": 1798880762576,
+      "sourceCapturedAt": 1798880762575,
+      "sourceServerAt": 1798880762507,
+      "sourceRound": 270002,
+      "source": "BETMAN_VERCEL_FRESH_ENVELOPE",
+      "form": {
+        "version": "form-research-v1",
+        "observedAt": 1798880761087,
+        "provider": "ESPN",
+        "providerLeague": "eng.1",
+        "providerGameId": "401878728",
+        "home": {
+          "fixtures": [
+            {
+              "id": "401879186",
+              "startTime": "2026-12-29T19:30Z",
+              "home": "Tottenham Hotspur",
+              "away": "브라이턴&호브 앨비언",
+              "homeScore": 1,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401878734",
+              "startTime": "2026-12-26T15:00Z",
+              "home": "Fulham",
+              "away": "브라이턴&호브 앨비언",
+              "homeScore": 0,
+              "awayScore": 4,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401878739",
+              "startTime": "2026-12-20T14:00Z",
+              "home": "브라이턴&호브 앨비언",
+              "away": "Ipswich Town",
+              "homeScore": 4,
+              "awayScore": 0,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401878745",
+              "startTime": "2026-12-13T14:00Z",
+              "home": "브라이턴&호브 앨비언",
+              "away": "Everton",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401878747",
+              "startTime": "2026-12-05T17:30Z",
+              "home": "Nottingham Forest",
+              "away": "브라이턴&호브 앨비언",
+              "homeScore": 0,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879223",
+              "startTime": "2026-12-02T20:15Z",
+              "home": "AFC Bournemouth",
+              "away": "브라이턴&호브 앨비언",
+              "homeScore": 0,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879231",
+              "startTime": "2026-11-29T14:05Z",
+              "home": "브라이턴&호브 앨비언",
+              "away": "Newcastle United",
+              "homeScore": 0,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879234",
+              "startTime": "2026-11-22T14:00Z",
+              "home": "Hull City",
+              "away": "브라이턴&호브 앨비언",
+              "homeScore": 2,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879244",
+              "startTime": "2026-11-08T14:00Z",
+              "home": "브라이턴&호브 앨비언",
+              "away": "Brentford",
+              "homeScore": 2,
+              "awayScore": 0,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879245",
+              "startTime": "2026-10-31T15:00Z",
+              "home": "Manchester City",
+              "away": "브라이턴&호브 앨비언",
+              "homeScore": 0,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            }
+          ],
+          "all": {
+            "n": 10,
+            "scored": 14,
+            "conceded": 5
+          },
+          "venue": {
+            "n": 4,
+            "scored": 8,
+            "conceded": 2
+          },
+          "daysSinceLastKickoff": 3.7083333333333335,
+          "matchesLast14Days": 3
+        },
+        "away": {
+          "fixtures": [
+            {
+              "id": "401879188",
+              "startTime": "2026-12-30T19:30Z",
+              "home": "맨체스터 유나이티드",
+              "away": "Sunderland",
+              "homeScore": 2,
+              "awayScore": 0,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879195",
+              "startTime": "2026-12-27T16:30Z",
+              "home": "맨체스터 유나이티드",
+              "away": "Nottingham Forest",
+              "homeScore": 2,
+              "awayScore": 0,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879204",
+              "startTime": "2026-12-20T16:30Z",
+              "home": "Arsenal",
+              "away": "맨체스터 유나이티드",
+              "homeScore": 3,
+              "awayScore": 2,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879207",
+              "startTime": "2026-12-13T19:00Z",
+              "home": "Crystal Palace",
+              "away": "맨체스터 유나이티드",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879210",
+              "startTime": "2026-12-05T16:35Z",
+              "home": "맨체스터 유나이티드",
+              "away": "Coventry City",
+              "homeScore": 3,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879217",
+              "startTime": "2026-12-02T20:15Z",
+              "home": "Newcastle United",
+              "away": "맨체스터 유나이티드",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879226",
+              "startTime": "2026-11-28T15:00Z",
+              "home": "맨체스터 유나이티드",
+              "away": "Brentford",
+              "homeScore": 0,
+              "awayScore": 4,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401878755",
+              "startTime": "2026-11-22T16:30Z",
+              "home": "Liverpool",
+              "away": "맨체스터 유나이티드",
+              "homeScore": 4,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879240",
+              "startTime": "2026-11-08T16:30Z",
+              "home": "맨체스터 유나이티드",
+              "away": "Aston Villa",
+              "homeScore": 4,
+              "awayScore": 4,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401879248",
+              "startTime": "2026-10-31T12:30Z",
+              "home": "Chelsea",
+              "away": "맨체스터 유나이티드",
+              "homeScore": 2,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            }
+          ],
+          "all": {
+            "n": 10,
+            "scored": 15,
+            "conceded": 22
+          },
+          "venue": {
+            "n": 5,
+            "scored": 4,
+            "conceded": 13
+          },
+          "daysSinceLastKickoff": 2.7083333333333335,
+          "matchesLast14Days": 3
+        }
+      },
+      "expectedHome": 1.821031746031746,
+      "expectedAway": 0.9956349206349207,
+      "venueUsed": true,
+      "opponentStrength": null,
+      "playerAvailability": null,
+      "markets": [
+        {
+          "marketId": "threeWay:-1",
+          "sourceMarketId": "270002:906",
+          "matchSeq": 906,
+          "market": "H -1",
+          "kind": "threeWay",
+          "line": -1,
+          "odds": {
+            "승": 2.9,
+            "무": 3.6,
+            "패": 1.95
+          },
+          "marketProb": {
+            "승": 0.3036988968202466,
+            "무": 0.24464633354964307,
+            "패": 0.4516547696301103
+          },
+          "candidates": {
+            "poisson": {
+              "승": 0.3249611285822081,
+              "무": 0.2424110333387003,
+              "패": 0.43262783807909183
+            },
+            "dixonColes": {
+              "승": 0.3249611285822081,
+              "무": 0.23156789879161416,
+              "패": 0.4434709726261779
+            },
+            "dcMarket": {
+              "승": 0.32070868222981586,
+              "무": 0.23418358574321996,
+              "패": 0.4451077320269644
+            },
+            "market": {
+              "승": 0.3036988968202466,
+              "무": 0.24464633354964307,
+              "패": 0.4516547696301103
+            }
+          },
+          "picks": {
+            "poisson": "패",
+            "dixonColes": "패",
+            "dcMarket": "패",
+            "market": "패"
+          }
+        },
+        {
+          "marketId": "threeWay:-2",
+          "sourceMarketId": "270002:907",
+          "matchSeq": 907,
+          "market": "H -2",
+          "kind": "threeWay",
+          "line": -2,
+          "odds": {
+            "승": 5.6,
+            "무": 5,
+            "패": 1.32
+          },
+          "marketProb": {
+            "승": 0.1571727948180606,
+            "무": 0.17603353019622786,
+            "패": 0.6667936749857115
+          },
+          "candidates": {
+            "poisson": {
+              "승": 0.15051612760040503,
+              "무": 0.17444500098180293,
+              "패": 0.6750388714177917
+            },
+            "dixonColes": {
+              "승": 0.15051612760040503,
+              "무": 0.17444500098180293,
+              "패": 0.6750388714177917
+            },
+            "dcMarket": {
+              "승": 0.15184746104393615,
+              "무": 0.17476270682468795,
+              "패": 0.6733898321313757
+            },
+            "market": {
+              "승": 0.1571727948180606,
+              "무": 0.17603353019622786,
+              "패": 0.6667936749857115
+            }
+          },
+          "picks": {
+            "poisson": "패",
+            "dixonColes": "패",
+            "dcMarket": "패",
+            "market": "패"
+          }
+        },
+        {
+          "marketId": "threeWay:0",
+          "sourceMarketId": "270002:905",
+          "matchSeq": 905,
+          "market": "승무패",
+          "kind": "threeWay",
+          "line": 0,
+          "odds": {
+            "승": 1.7,
+            "무": 3.8,
+            "패": 3.5
+          },
+          "marketProb": {
+            "승": 0.5173084402956049,
+            "무": 0.23142746013224427,
+            "패": 0.2512640995721509
+          },
+          "candidates": {
+            "poisson": {
+              "승": 0.5673721619209089,
+              "무": 0.22849385737129402,
+              "패": 0.2041339807077976
+            },
+            "dixonColes": {
+              "승": 0.5565290273738227,
+              "무": 0.2501801264654664,
+              "패": 0.19329084616071146
+            },
+            "dcMarket": {
+              "승": 0.5486849099581792,
+              "무": 0.246429593198822,
+              "패": 0.20488549684299937
+            },
+            "market": {
+              "승": 0.5173084402956049,
+              "무": 0.23142746013224427,
+              "패": 0.2512640995721509
+            }
+          },
+          "picks": {
+            "poisson": "승",
+            "dixonColes": "승",
+            "dcMarket": "승",
+            "market": "승"
+          }
+        },
+        {
+          "marketId": "total:3.5",
+          "sourceMarketId": "270002:908",
+          "matchSeq": 908,
+          "market": "U/O 3.5",
+          "kind": "total",
+          "line": 3.5,
+          "odds": {
+            "언더": 1.52,
+            "오버": 2.15
+          },
+          "marketProb": {
+            "언더": 0.5858310626702998,
+            "오버": 0.4141689373297003
+          },
+          "candidates": {
+            "poisson": {
+              "언더": 0.6882272276024151,
+              "오버": 0.3117727723975849
+            },
+            "dixonColes": {
+              "언더": 0.6882272276024151,
+              "오버": 0.3117727723975849
+            },
+            "dcMarket": {
+              "언더": 0.6677479946159921,
+              "오버": 0.332252005384008
+            },
+            "market": {
+              "언더": 0.5858310626702998,
+              "오버": 0.4141689373297003
+            }
+          },
+          "picks": {
+            "poisson": "언더",
+            "dixonColes": "언더",
+            "dcMarket": "언더",
+            "market": "언더"
+          }
+        }
+      ],
+      "digest": "eb3c4436c851da11466c441d7059502741aac59bc4cdb8a38e2e31723ecb2c91"
+    },
+    {
+      "version": "score-grid-dc10-market20-v1",
+      "featureVersion": "form-rate-smooth-venue-v1",
+      "fixtureId": "ESPN:esp.1:401882750",
+      "sourceFixtureId": "라요바예카노|아틀레티코마드리드|1798894800000|soccer",
+      "sport": "축구",
+      "league": "스페인 라리가",
+      "home": "라요 바예카노",
+      "away": "아틀레티코 마드리드",
+      "startMs": 1798894800000,
+      "lockedAt": 1798880762579,
+      "sourceCapturedAt": 1798880762575,
+      "sourceServerAt": 1798880762507,
+      "sourceRound": 270002,
+      "source": "BETMAN_VERCEL_FRESH_ENVELOPE",
+      "form": {
+        "version": "form-research-v1",
+        "observedAt": 1798880761068,
+        "provider": "ESPN",
+        "providerLeague": "esp.1",
+        "providerGameId": "401882750",
+        "home": {
+          "fixtures": [
+            {
+              "id": "401882759",
+              "startTime": "2026-12-20T13:00Z",
+              "home": "라요 바예카노",
+              "away": "Málaga",
+              "homeScore": 3,
+              "awayScore": 2,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882767",
+              "startTime": "2026-12-12T15:15Z",
+              "home": "Villarreal",
+              "away": "라요 바예카노",
+              "homeScore": 2,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882849",
+              "startTime": "2026-12-09T19:00Z",
+              "home": "라요 바예카노",
+              "away": "Athletic Club",
+              "homeScore": 0,
+              "awayScore": 5,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882779",
+              "startTime": "2026-12-05T15:15Z",
+              "home": "라요 바예카노",
+              "away": "Levante",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882796",
+              "startTime": "2026-11-28T13:00Z",
+              "home": "Real Betis",
+              "away": "라요 바예카노",
+              "homeScore": 0,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882799",
+              "startTime": "2026-11-21T15:15Z",
+              "home": "라요 바예카노",
+              "away": "Valencia",
+              "homeScore": 0,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882810",
+              "startTime": "2026-11-08T15:15Z",
+              "home": "Real Sociedad",
+              "away": "라요 바예카노",
+              "homeScore": 1,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882818",
+              "startTime": "2026-10-31T15:15Z",
+              "home": "라요 바예카노",
+              "away": "Celta Vigo",
+              "homeScore": 3,
+              "awayScore": 0,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            }
+          ],
+          "all": {
+            "n": 8,
+            "scored": 9,
+            "conceded": 12
+          },
+          "venue": {
+            "n": 5,
+            "scored": 8,
+            "conceded": 9
+          },
+          "daysSinceLastKickoff": 13,
+          "matchesLast14Days": 1
+        },
+        "away": {
+          "fixtures": [
+            {
+              "id": "401882764",
+              "startTime": "2026-12-20T15:15Z",
+              "home": "Celta Vigo",
+              "away": "아틀레티코 마드리드",
+              "homeScore": 0,
+              "awayScore": 2,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882776",
+              "startTime": "2026-12-13T13:00Z",
+              "home": "아틀레티코 마드리드",
+              "away": "Valencia",
+              "homeScore": 2,
+              "awayScore": 2,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882784",
+              "startTime": "2026-12-06T20:00Z",
+              "home": "아틀레티코 마드리드",
+              "away": "Real Betis",
+              "homeScore": 5,
+              "awayScore": 6,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882700",
+              "startTime": "2026-12-02T20:30Z",
+              "home": "Barcelona",
+              "away": "아틀레티코 마드리드",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882793",
+              "startTime": "2026-11-28T17:30Z",
+              "home": "Elche",
+              "away": "아틀레티코 마드리드",
+              "homeScore": 2,
+              "awayScore": 3,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882803",
+              "startTime": "2026-11-22T20:00Z",
+              "home": "Getafe",
+              "away": "아틀레티코 마드리드",
+              "homeScore": 0,
+              "awayScore": 3,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882816",
+              "startTime": "2026-11-08T20:00Z",
+              "home": "아틀레티코 마드리드",
+              "away": "Barcelona",
+              "homeScore": 1,
+              "awayScore": 2,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401882820",
+              "startTime": "2026-10-31T13:00Z",
+              "home": "Levante",
+              "away": "아틀레티코 마드리드",
+              "homeScore": 0,
+              "awayScore": 2,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            }
+          ],
+          "all": {
+            "n": 8,
+            "scored": 19,
+            "conceded": 14
+          },
+          "venue": {
+            "n": 5,
+            "scored": 11,
+            "conceded": 4
+          },
+          "daysSinceLastKickoff": 12.90625,
+          "matchesLast14Days": 1
+        }
+      },
+      "expectedHome": 1.360952380952381,
+      "expectedAway": 1.818095238095238,
+      "venueUsed": true,
+      "opponentStrength": null,
+      "playerAvailability": null,
+      "markets": [
+        {
+          "marketId": "threeWay:0",
+          "sourceMarketId": "270002:910",
+          "matchSeq": 910,
+          "market": "승무패",
+          "kind": "threeWay",
+          "line": 0,
+          "odds": {
+            "승": 4.4,
+            "무": 3.8,
+            "패": 1.55
+          },
+          "marketProb": {
+            "승": 0.20013591573224598,
+            "무": 0.23173632347944273,
+            "패": 0.5681277607883112
+          },
+          "candidates": {
+            "poisson": {
+              "승": 0.2883958447323328,
+              "무": 0.2288438924393294,
+              "패": 0.4827602628283386
+            },
+            "dixonColes": {
+              "승": 0.27809633101416253,
+              "무": 0.24944291987567,
+              "패": 0.47246074911016833
+            },
+            "dcMarket": {
+              "승": 0.2625042479577792,
+              "무": 0.24590160059642455,
+              "패": 0.49159415144579693
+            },
+            "market": {
+              "승": 0.20013591573224598,
+              "무": 0.23173632347944273,
+              "패": 0.5681277607883112
+            }
+          },
+          "picks": {
+            "poisson": "패",
+            "dixonColes": "패",
+            "dcMarket": "패",
+            "market": "패"
+          }
+        },
+        {
+          "marketId": "threeWay:1",
+          "sourceMarketId": "270002:911",
+          "matchSeq": 911,
+          "market": "H +1",
+          "kind": "threeWay",
+          "line": 1,
+          "odds": {
+            "승": 2.17,
+            "무": 3.35,
+            "패": 2.65
+          },
+          "marketProb": {
+            "승": 0.4054115766640027,
+            "무": 0.26260988697339877,
+            "패": 0.33197853636259844
+          },
+          "candidates": {
+            "poisson": {
+              "승": 0.5172397371716618,
+              "무": 0.21694987544908714,
+              "패": 0.26581038737925144
+            },
+            "dixonColes": {
+              "승": 0.5275392508898321,
+              "무": 0.20665036173091686,
+              "패": 0.26581038737925144
+            },
+            "dcMarket": {
+              "승": 0.5031137160446663,
+              "무": 0.21784226677941326,
+              "패": 0.27904401717592087
+            },
+            "market": {
+              "승": 0.4054115766640027,
+              "무": 0.26260988697339877,
+              "패": 0.33197853636259844
+            }
+          },
+          "picks": {
+            "poisson": "승",
+            "dixonColes": "승",
+            "dcMarket": "승",
+            "market": "승"
+          }
+        },
+        {
+          "marketId": "total:2.5",
+          "sourceMarketId": "270002:912",
+          "matchSeq": 912,
+          "market": "U/O 2.5",
+          "kind": "total",
+          "line": 2.5,
+          "odds": {
+            "언더": 2.09,
+            "오버": 1.55
+          },
+          "marketProb": {
+            "언더": 0.4258241758241758,
+            "오버": 0.5741758241758241
+          },
+          "candidates": {
+            "poisson": {
+              "언더": 0.3842937159647743,
+              "오버": 0.6157062840352259
+            },
+            "dixonColes": {
+              "언더": 0.3842937159647743,
+              "오버": 0.6157062840352259
+            },
+            "dcMarket": {
+              "언더": 0.3925998079366546,
+              "오버": 0.6074001920633456
+            },
+            "market": {
+              "언더": 0.4258241758241758,
+              "오버": 0.5741758241758241
+            }
+          },
+          "picks": {
+            "poisson": "오버",
+            "dixonColes": "오버",
+            "dcMarket": "오버",
+            "market": "오버"
+          }
+        }
+      ],
+      "digest": "6eae3ddaefeb417a136d17dd73f97035e3e46b8fed4c2f425cbf7812cffb4caa"
+    },
+    {
+      "version": "score-grid-dc10-market20-v1",
+      "featureVersion": "form-rate-smooth-venue-v1",
+      "fixtureId": "ESPN:ita.1:401875014",
+      "sourceFixtureId": "acf피오렌티나|ss라치오|1798898400000|soccer",
+      "sport": "축구",
+      "league": "이탈리아 세리에A",
+      "home": "ACF피오렌티나",
+      "away": "SS라치오",
+      "startMs": 1798898400000,
+      "lockedAt": 1798880762582,
+      "sourceCapturedAt": 1798880762575,
+      "sourceServerAt": 1798880762507,
+      "sourceRound": 270002,
+      "source": "BETMAN_VERCEL_FRESH_ENVELOPE",
+      "form": {
+        "version": "form-research-v1",
+        "observedAt": 1798880760987,
+        "provider": "ESPN",
+        "providerLeague": "ita.1",
+        "providerGameId": "401875014",
+        "home": {
+          "fixtures": [
+            {
+              "id": "401874836",
+              "startTime": "2026-12-20T11:30Z",
+              "home": "ACF피오렌티나",
+              "away": "Bologna",
+              "homeScore": 1,
+              "awayScore": 3,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401874761",
+              "startTime": "2026-12-13T17:00Z",
+              "home": "Parma",
+              "away": "ACF피오렌티나",
+              "homeScore": 1,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401875107",
+              "startTime": "2026-12-07T19:45Z",
+              "home": "ACF피오렌티나",
+              "away": "Cagliari",
+              "homeScore": 3,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401875031",
+              "startTime": "2026-11-29T11:30Z",
+              "home": "Udinese",
+              "away": "ACF피오렌티나",
+              "homeScore": 1,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401875009",
+              "startTime": "2026-11-23T19:45Z",
+              "home": "Monza",
+              "away": "ACF피오렌티나",
+              "homeScore": 3,
+              "awayScore": 0,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401875003",
+              "startTime": "2026-11-08T19:45Z",
+              "home": "ACF피오렌티나",
+              "away": "Juventus",
+              "homeScore": 2,
+              "awayScore": 2,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401874963",
+              "startTime": "2026-11-02T17:30Z",
+              "home": "Sassuolo",
+              "away": "ACF피오렌티나",
+              "homeScore": 2,
+              "awayScore": 4,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401874969",
+              "startTime": "2026-10-29T19:45Z",
+              "home": "ACF피오렌티나",
+              "away": "Atalanta",
+              "homeScore": 2,
+              "awayScore": 2,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401875036",
+              "startTime": "2026-10-25T11:30Z",
+              "home": "Internazionale",
+              "away": "ACF피오렌티나",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            }
+          ],
+          "all": {
+            "n": 9,
+            "scored": 13,
+            "conceded": 17
+          },
+          "venue": {
+            "n": 4,
+            "scored": 8,
+            "conceded": 8
+          },
+          "daysSinceLastKickoff": 13.104166666666666,
+          "matchesLast14Days": 1
+        },
+        "away": {
+          "fixtures": [
+            {
+              "id": "401875016",
+              "startTime": "2026-12-18T17:30Z",
+              "home": "Frosinone",
+              "away": "SS라치오",
+              "homeScore": 2,
+              "awayScore": 6,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401875007",
+              "startTime": "2026-12-13T11:30Z",
+              "home": "SS라치오",
+              "away": "AS Roma",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401875029",
+              "startTime": "2026-12-06T14:00Z",
+              "home": "SS라치오",
+              "away": "Atalanta",
+              "homeScore": 2,
+              "awayScore": 2,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401874826",
+              "startTime": "2026-11-28T17:00Z",
+              "home": "Torino",
+              "away": "SS라치오",
+              "homeScore": 1,
+              "awayScore": 2,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401874981",
+              "startTime": "2026-11-21T14:00Z",
+              "home": "SS라치오",
+              "away": "Lecce",
+              "homeScore": 3,
+              "awayScore": 0,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401874810",
+              "startTime": "2026-11-08T11:30Z",
+              "home": "Napoli",
+              "away": "SS라치오",
+              "homeScore": 1,
+              "awayScore": 1,
+              "teamSide": "away",
+              "source": "official-espn-form-v1"
+            },
+            {
+              "id": "401874983",
+              "startTime": "2026-11-01T14:00Z",
+              "home": "SS라치오",
+              "away": "Cagliari",
+              "homeScore": 2,
+              "awayScore": 1,
+              "teamSide": "home",
+              "source": "official-espn-form-v1"
+            }
+          ],
+          "all": {
+            "n": 7,
+            "scored": 18,
+            "conceded": 8
+          },
+          "venue": {
+            "n": 3,
+            "scored": 9,
+            "conceded": 4
+          },
+          "daysSinceLastKickoff": 14.854166666666666,
+          "matchesLast14Days": 0
+        }
+      },
+      "expectedHome": 1.3926094276094274,
+      "expectedAway": 2.050858585858586,
+      "venueUsed": true,
+      "opponentStrength": null,
+      "playerAvailability": null,
+      "markets": [
+        {
+          "marketId": "threeWay:0",
+          "sourceMarketId": "270002:914",
+          "matchSeq": 914,
+          "market": "승무패",
+          "kind": "threeWay",
+          "line": 0,
+          "odds": {
+            "승": 3.25,
+            "무": 3.75,
+            "패": 1.78
+          },
+          "marketProb": {
+            "승": 0.27081854143422257,
+            "무": 0.2347094025763262,
+            "패": 0.4944720559894513
+          },
+          "candidates": {
+            "poisson": {
+              "승": 0.2594588510652254,
+              "무": 0.2132028311607802,
+              "패": 0.5273383177739943
+            },
+            "dixonColes": {
+              "승": 0.25033273707030673,
+              "무": 0.2314550591506178,
+              "패": 0.5182122037790756
+            },
+            "dcMarket": {
+              "승": 0.2544298979430899,
+              "무": 0.23210592783575948,
+              "패": 0.5134641742211508
+            },
+            "market": {
+              "승": 0.27081854143422257,
+              "무": 0.2347094025763262,
+              "패": 0.4944720559894513
+            }
+          },
+          "picks": {
+            "poisson": "패",
+            "dixonColes": "패",
+            "dcMarket": "패",
+            "market": "패"
+          }
+        },
+        {
+          "marketId": "threeWay:1",
+          "sourceMarketId": "270002:915",
+          "matchSeq": 915,
+          "market": "H +1",
+          "kind": "threeWay",
+          "line": 1,
+          "odds": {
+            "승": 1.76,
+            "무": 3.9,
+            "패": 3.2
+          },
+          "marketProb": {
+            "승": 0.4996796925048046,
+            "무": 0.22549647661755284,
+            "패": 0.2748238308776425
+          },
+          "candidates": {
+            "poisson": {
+              "승": 0.4726616822260056,
+              "무": 0.2159304648904533,
+              "패": 0.31140785288354106
+            },
+            "dixonColes": {
+              "승": 0.4817877962209243,
+              "무": 0.20680435089553453,
+              "패": 0.31140785288354106
+            },
+            "dcMarket": {
+              "승": 0.48536617547770045,
+              "무": 0.2105427760399382,
+              "패": 0.30409104848236135
+            },
+            "market": {
+              "승": 0.4996796925048046,
+              "무": 0.22549647661755284,
+              "패": 0.2748238308776425
+            }
+          },
+          "picks": {
+            "poisson": "승",
+            "dixonColes": "승",
+            "dcMarket": "승",
+            "market": "승"
+          }
+        },
+        {
+          "marketId": "total:3.5",
+          "sourceMarketId": "270002:916",
+          "matchSeq": 916,
+          "market": "U/O 3.5",
+          "kind": "total",
+          "line": 3.5,
+          "odds": {
+            "언더": 1.48,
+            "오버": 2.23
+          },
+          "marketProb": {
+            "언더": 0.601078167115903,
+            "오버": 0.39892183288409705
+          },
+          "candidates": {
+            "poisson": {
+              "언더": 0.5488792268790793,
+              "오버": 0.4511207731209207
+            },
+            "dixonColes": {
+              "언더": 0.5488792268790793,
+              "오버": 0.4511207731209207
+            },
+            "dcMarket": {
+              "언더": 0.5593190149264441,
+              "오버": 0.440680985073556
+            },
+            "market": {
+              "언더": 0.601078167115903,
+              "오버": 0.39892183288409705
+            }
+          },
+          "picks": {
+            "poisson": "언더",
+            "dixonColes": "언더",
+            "dcMarket": "언더",
+            "market": "언더"
+          }
+        }
+      ],
+      "digest": "b75b27200268e9901e86479a64ce8507b7a9404401f9846b83a897e0bbc8bedf"
     }
   ],
   "results": [],
@@ -736,6 +1887,47 @@
       "finalChecks": 0,
       "issues": [],
       "digest": "1443550e18a692dbcc51409a35325058acbb43bd7e46359a543592fb32db4314"
+    },
+    {
+      "id": "53276092781-1",
+      "at": 1798880762586,
+      "eligible": 9,
+      "stage": "CAPTURE_CHECKED",
+      "fixtures": [
+        {
+          "sourceFixtureId": "브라이턴&호브앨비언|맨체스터유나이티드|1798893000000|soccer",
+          "home": "브라이턴&호브 앨비언",
+          "away": "맨체스터 유나이티드",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798893000000,
+          "homeCount": 10,
+          "awayCount": 10,
+          "reason": "LOCKED"
+        },
+        {
+          "sourceFixtureId": "라요바예카노|아틀레티코마드리드|1798894800000|soccer",
+          "home": "라요 바예카노",
+          "away": "아틀레티코 마드리드",
+          "league": "스페인 라리가",
+          "startMs": 1798894800000,
+          "homeCount": 8,
+          "awayCount": 8,
+          "reason": "LOCKED"
+        },
+        {
+          "sourceFixtureId": "acf피오렌티나|ss라치오|1798898400000|soccer",
+          "home": "ACF피오렌티나",
+          "away": "SS라치오",
+          "league": "이탈리아 세리에A",
+          "startMs": 1798898400000,
+          "homeCount": 9,
+          "awayCount": 7,
+          "reason": "LOCKED"
+        }
+      ],
+      "finalChecks": 0,
+      "issues": [],
+      "digest": "9212062b4a513167ffee638d367191e7ccfbd98ebb8ca7461f77a1066759c645"
     }
   ]
 }
