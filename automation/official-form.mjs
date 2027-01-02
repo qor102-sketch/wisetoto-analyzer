@@ -42,17 +42,31 @@ function recentFor(events,target,position,cutoff,league,name){
   fixtures.push({id:e.id,startTime:e.date,home:venue==="home"?name:h.name,away:venue==="away"?name:a.name,homeScore:s.homeScore,awayScore:s.awayScore,teamSide:venue,source:VERSION});
   if(fixtures.length===10)break;
  }
- if(fixtures.length<5)return {team:null,count:fixtures.length};
+ if(fixtures.length<5)return {team:null,count:fixtures.length,fixtures};
  const last=fixtures.slice(0,5),scored=last.map(x=>x.teamSide==="home"?x.homeScore:x.awayScore),allowed=last.map(x=>x.teamSide==="home"?x.awayScore:x.homeScore);
  const wins=scored.filter((x,i)=>x>allowed[i]).length,draws=scored.filter((x,i)=>x===allowed[i]).length,losses=5-wins-draws;
  const sum=a=>a.reduce((x,y)=>x+y,0);
- return {count:fixtures.length,team:{teamName:name,source:VERSION,fixtures,form:{played:5,wins,draws,losses,scored:sum(scored),conceded:sum(allowed),goalDifference:sum(scored)-sum(allowed),points:wins*3+draws,formPercent:(wins*3+draws)/15*100}}};
+ return {count:fixtures.length,fixtures,team:{teamName:name,source:VERSION,fixtures,form:{played:5,wins,draws,losses,scored:sum(scored),conceded:sum(allowed),goalDifference:sum(scored)-sum(allowed),points:wins*3+draws,formPercent:(wins*3+draws)/15*100}}};
 }
-export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagnosticOnly=false,cutoff=observedAt}={}){
+// Research evidence is never an official form entry. Missing samples stay null.
+function researchSide(side,startMs){
+ const summarize=rows=>{
+  if(!rows.length)return null;
+  const goals=rows.map(x=>x.teamSide==="home"?[x.homeScore,x.awayScore]:[x.awayScore,x.homeScore]);
+  return {played:rows.length,scored:goals.reduce((n,x)=>n+x[0],0),conceded:goals.reduce((n,x)=>n+x[1],0),
+   wins:goals.filter(x=>x[0]>x[1]).length,draws:goals.filter(x=>x[0]===x[1]).length,losses:goals.filter(x=>x[0]<x[1]).length};
+ };
+ const f=side.fixtures;
+ return {fixtures:f,last5:f.length>=5?summarize(f.slice(0,5)):null,last10:f.length>=10?summarize(f):null,
+  home:summarize(f.filter(x=>x.teamSide==="home")),away:summarize(f.filter(x=>x.teamSide==="away")),
+  daysSinceLastKickoff:f.length?(startMs-Date.parse(f[0].startTime))/D:null};
+}
+export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagnosticOnly=false,cutoff=observedAt,researchOnly=false}={}){
  const startMs=Number(game.startMs??game.gameDateMs??Date.parse(game.gameDate)),r={...game,sport:sportName(game.sport),startMs};
  const league=directLeague(r),key=exactKey(r);
  const fail=reason=>({key,reason,homeCount:0,awayCount:0,entry:null});
  if(!key||!supported.has(league)||!Number.isFinite(observedAt)||!Number.isFinite(cutoff)||cutoff>observedAt||cutoff>=startMs)return fail("INVALID_SCOPE_OR_TIME");
+ if(researchOnly&&(!diagnosticOnly||observedAt!==cutoff||startMs-observedAt<65*M))return fail("RESEARCH_CUTOFF_OR_MODE");
  if(!diagnosticOnly&&(observedAt>=startMs||observedAt!==cutoff))return fail("POST_KICKOFF_OR_HISTORICAL_REPLAY");
  // Compare candidate against the actual source history before dropping any
  // conflicting event. A duplicated target ID or schedule is ambiguous.
@@ -60,6 +74,7 @@ export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagn
  const distinct=new Map(matches.map(e=>[e.id,e]));
  if(distinct.size!==1)return fail("CURRENT_IDENTITY_NOT_UNIQUE");
  const target=[...distinct.values()][0],safe=uniqueEvents(events);
+ if(researchOnly&&(target.completed||target.statusName!=="STATUS_SCHEDULED"))return fail("RESEARCH_TARGET_NOT_SCHEDULED");
  if(!safe.some(e=>e.id===target.id))return fail("CURRENT_EVENT_CONFLICT");
  const current=ledgerRows.filter(x=>x.key===key);
  if(current.length>1||current[0]?.identityQuarantine||current[0]&&norm(current[0].league)!==norm(r.league))return fail("LEDGER_IDENTITY_CONFLICT");
@@ -74,7 +89,8 @@ export function buildIndependentForm(game,events,observedAt,{ledgerRows=[],diagn
  // model and do not fabricate missing matches or lineup/fixture linkage.
  const ok=h.team&&a.team,entry=ok?{version:VERSION,key,league:r.league,sport:r.sport,home:r.home,away:r.away,startMs,observedAt,providerLeague:league,providerGameId:target.id,
   recentSummary:{home:h.team,away:a.team}}:null;
- return {key,home:r.home,away:r.away,league:r.league,homeCount:h.count,awayCount:a.count,reason:ok?"FORM_READY":"TEAM_SAMPLE_LT5",entry:diagnosticOnly?null:entry};
+ return {key,home:r.home,away:r.away,league:r.league,homeCount:h.count,awayCount:a.count,reason:ok?"FORM_READY":"TEAM_SAMPLE_LT5",entry:diagnosticOnly?null:entry,
+  ...(researchOnly?{research:{version:"form-research-v1",observedAt,startMs,providerLeague:league,providerGameId:target.id,home:researchSide(h,startMs),away:researchSide(a,startMs)}}:{})};
 }
 // The direct provider accepts individual competition dates reliably. Try the
 // compact range first without a nonstandard limit parameter, then a bounded
@@ -92,8 +108,8 @@ export function formDatePlan(from,to,knownDates=[],maxDays=24){
 }
 // Additional bounded dates only for the observed sparse leagues. Cover
 // older match weeks and omitted midweek rounds, never repeat a queried day.
-export function expandedFormDatePlan(league,from,to,visited=[],knownDates=[],maxDays=36){
- if(!sparseLeagues.has(league))return [];
+export function expandedFormDatePlan(league,from,to,visited=[],knownDates=[],maxDays=36,researchOnly=false){
+ if(!(researchOnly?supported.has(league):sparseLeagues.has(league)))return [];
  const low=Math.floor(from/D)*D,high=Math.floor(to/D)*D,seen=new Set(visited);
  const eligible=t=>Number.isFinite(t)&&t>=low&&t<=high&&!seen.has(t);
  const known=[...new Set(knownDates.map(t=>Math.floor(t/D)*D))].filter(eligible).sort((a,b)=>b-a);
@@ -134,20 +150,21 @@ export async function fetchFormScoreboard(league,from,to,{fetchFn=fetch,knownDat
  const days=formDatePlan(from,to,knownDates,maxDays);
  return fetchFormDays(league,days,{fetchFn,metadata});
 }
-export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(),fetchFn=fetch,diagnosticOnly=false}={}){
- const started=now(),selected=games.slice(0,3).map(g=>({...g,sport:sportName(g.sport),startMs:Number(g.startMs??g.gameDateMs??Date.parse(g.gameDate))})).filter(g=>g.sport==="축구"&&supported.has(directLeague(g))&&(diagnosticOnly||g.startMs-started>=10*M));
+export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(),fetchFn=fetch,diagnosticOnly=false,researchOnly=false}={}){
+ if(researchOnly&&!diagnosticOnly)throw Error("RESEARCH_ONLY_REQUIRES_DIAGNOSTIC");
+ const started=now(),selected=games.slice(0,3).map(g=>({...g,sport:sportName(g.sport),startMs:Number(g.startMs??g.gameDateMs??Date.parse(g.gameDate))})).filter(g=>g.sport==="축구"&&supported.has(directLeague(g))&&(researchOnly?g.startMs-started>=65*M:diagnosticOnly||g.startMs-started>=10*M));
  const leagues=new Map();
  for(const g of selected){const k=directLeague(g),a=leagues.get(k)??[];a.push(g);leagues.set(k,a);}
  const results=(await Promise.all([...leagues].map(async ([league,rows])=>{
   try{
-   const cutoff=Math.min(...rows.map(g=>diagnosticOnly?g.startMs-10*M:started)),to=Math.max(...rows.map(g=>g.startMs));
+   const cutoff=Math.min(...rows.map(g=>diagnosticOnly&&!researchOnly?g.startMs-10*M:started)),to=Math.max(...rows.map(g=>g.startMs));
    const knownDates=ledgerRows.filter(r=>r.sport==="축구"&&directLeague(r)===league&&r.startMs<=cutoff).map(r=>r.startMs);
    const from=cutoff-90*D,end=to+D,metadata={visited:[]};
    const events=await fetchFormScoreboard(league,from,end,{fetchFn,knownDates,metadata});
-   const evaluate=()=>{const observedAt=now();return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,cutoff:diagnosticOnly?g.startMs-10*M:observedAt}));};
+   const evaluate=()=>{const observedAt=now();return rows.map(g=>buildIndependentForm(g,events,observedAt,{ledgerRows,diagnosticOnly,researchOnly,cutoff:diagnosticOnly&&!researchOnly?g.startMs-10*M:observedAt}));};
    let results=evaluate(),extraDays=0,expansionStatus="NOT_REQUIRED";
-   if(sparseLeagues.has(league)&&results.some(r=>r.reason==="TEAM_SAMPLE_LT5")){
-    const plan=expandedFormDatePlan(league,from,end,metadata.visited,knownDates),before=metadata.visited.length;
+   if(researchOnly?results.some(r=>r.research&&(r.homeCount<10||r.awayCount<10)):sparseLeagues.has(league)&&results.some(r=>r.reason==="TEAM_SAMPLE_LT5")){
+    const plan=expandedFormDatePlan(league,from,end,metadata.visited,knownDates,36,researchOnly),before=metadata.visited.length;
     try{
      events.push(...await fetchFormDays(league,plan,{fetchFn,metadata}));
      results=evaluate();expansionStatus="EXPANDED";
@@ -158,4 +175,10 @@ export async function prepareOfficialForm(games,ledgerRows=[],{now=()=>Date.now(
   }catch(e){return rows.map(g=>({key:exactKey(g),home:g.home,away:g.away,league:g.league,reason:String(e.message).slice(0,120),entry:null}));}
  }))).flat();
  return {entries:results.map(r=>r.entry).filter(Boolean),report:{version:VERSION,requested:games.slice(0,3).length,eligible:selected.length,ready:results.filter(r=>r.reason==="FORM_READY").length,diagnosticOnly,results:results.map(({entry,...x})=>x)}};
+}
+
+
+// Explicit opt-in only: never writes a PRE or returns entries for official use.
+export function prepareResearchForm(games,ledgerRows=[],options={}){
+ return prepareOfficialForm(games,ledgerRows,{...options,diagnosticOnly:true,researchOnly:true});
 }
