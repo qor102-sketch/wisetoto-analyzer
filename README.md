@@ -1,2 +1,1 @@
-# Isolated prospective score grid research ledger
-Append-only research data only. No production files, official PRE, TOP1, or official settlement. No deployment. Do not merge this branch.
+Research-only prospective score-grid v2 ledger. Independent campaign. No legacy v1 entries or official writes. Never merge. No production deployment.
