@@ -235,6 +235,7 @@ jobs:
             assert.equal(recovered.length,targets.filter(r=>r.verdict==="PENDING").length);
             console.log("EMPEROR_QUARTER_REPLAY_CONFIRMED",JSON.stringify({recovered,report:next.report,integrity:assessTrackerRestore(next.state,prior)}));
           '
+          node automation/research/emperor-late-round-audit.mjs "$WISETOTO_STATE_ROOT/prior-public-history.json"
           sha256sum -c "$WISETOTO_STATE_ROOT/before.sha"
       - name: Audit expanded actual European Form history without creating PRE
         if: github.head_ref == 'fix/official-handicap-shadow-form-20261219'
@@ -771,4 +772,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node automation/chain.mjs
+
 

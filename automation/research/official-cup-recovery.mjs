@@ -64,7 +64,7 @@ export function parseCup(html,r,now){
 // December 23: the scheduled time in JFA must match Betman's original
 // frozen kickoff exactly. J.LEAGUE's actual kickoff may be minutes later.
 // A 90-minute score must be corroborated by both official documents.
-const escapeRe=x=>x.replace(/[.*+?^$(){}|[\]\\]/g,"\\export async function recoverCups");
+const escapeRe=x=>x.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&");
 export function parseEmperorQuarterJfa(html,r,now){
  const e=entry(r),n=e&&quarterNumbers[e.id];
  if(!n||!Number.isFinite(now)||now<r.startMs+150*M||typeof html!=="string"||html.length<300||html.length>3000000)return {reason:"JFA_INPUT"};
@@ -131,3 +131,4 @@ export async function recoverCups(state,now,{fetchFn=fetch}={}){
  }
  return {state:next,changes,audit};
 }
+
