@@ -37,7 +37,7 @@ export function cachedFeed(value,now=Date.now()){
 export async function liveFeed(base,{fetchFn=fetch,now=()=>Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),retries=3}={}){
  const errors=[],diagnostics=[];
  for(let attempt=1;attempt<=retries;attempt++){
-  const started=performance.now(),startedAt=now();let status=null,relay=null,cause=null,phase="REQUEST",requestId=null,relayTrace=null;
+  const started=performance.now(),startedAt=now();let status=null,relay=null,cause=null,phase="REQUEST",requestId=null,relayTrace=null,freshness=null;
   try{
    const res=await fetchFn(base+"/api/betman?scope=all&automated=1&attempt="+attempt,{
     cache:"no-store",signal:AbortSignal.timeout(60000)});
@@ -48,13 +48,17 @@ export async function liveFeed(base,{fetchFn=fetch,now=()=>Date.now(),sleep=ms=>
    phase="BODY";const payload=await res.json();relayTrace=payload?.relayTrace??null;
    phase="VALIDATION";if(!validFeed(payload)){cause="INVALID_PAYLOAD";throw Error("Betman returned empty or malformed offers");}
    const receivedAt=now();
+   // Store only the parsed canonical envelope timestamp; never retain raw input.
+   const raw=payload?.fetchedAt,serverMs=typeof raw==="string"&&raw.length===24?Date.parse(raw):NaN;
+   const serverAt=Number.isSafeInteger(serverMs)&&serverMs>0&&new Date(serverMs).toISOString()===raw?raw:null;
+   freshness={serverAt,receivedAt:Number.isSafeInteger(receivedAt)&&receivedAt>=0&&receivedAt<=253402300799999?new Date(receivedAt).toISOString():null};
    const timeIssue=feedTimeIssue(payload,receivedAt,receivedAt,startedAt);
    if(timeIssue){cause=timeIssue;throw Error("Betman response freshness rejected");}
-   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,null,"OK",{startedAt,phase:"COMPLETE",requestId,relayTrace}));
+   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,null,"OK",{startedAt,phase:"COMPLETE",requestId,relayTrace,freshness}));
    return {payload:excludeNbaFeed(payload),fetchedAt:receivedAt,attempt,errors,diagnostics};
   }catch(e){
    cause??=e?.name==="AbortError"||e?.name==="TimeoutError"?"TIMEOUT":phase==="BODY"?(e?.name==="SyntaxError"?"PARSE_ERROR":e?.name==="TypeError"?"NETWORK_ERROR":"UNKNOWN"):"NETWORK_ERROR";
-   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,relay,cause,{startedAt,phase,requestId,relayTrace}));
+   diagnostics.push(attemptDiagnostic(attempt,status,performance.now()-started,relay,cause,{startedAt,phase,requestId,relayTrace,freshness}));
    // Keep classifications only; arbitrary exception messages can contain URL credentials.
    errors.push(cause==="HTTP_ERROR"&&Number.isInteger(status)?"Error: Betman HTTP "+status:"Error: Betman "+cause);
    if(attempt<retries)await sleep(attempt*3000);
@@ -71,4 +75,5 @@ export async function saveFeed(value){
  if(!payload)throw Error("Never cache an invalid or stale feed");
  await fs.writeFile(FEED_PATH,JSON.stringify({fetchedAt:value.fetchedAt,payload}));
 }
+
 

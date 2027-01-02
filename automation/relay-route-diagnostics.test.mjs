@@ -19,7 +19,7 @@ test('route returns a successful offer payload and strictly bounded relay eviden
 test('successful upstream fetch plus normalization exception remains 502 but cannot leak raw exception metadata',async()=>{
  const oldFetch=globalThis.fetch;
  try{
-  const data=new Proxy({}, {get(){throw Object.assign(new Error('https://secret.invalid/relay?token=PRIVATE'),{code:'PRIVATE_TOKEN',relayTrace:{attempts:[{code:'SECRET'}]}})}});
+  const data=new Proxy({currentLottery:{}}, {get(){throw Object.assign(new Error('https://secret.invalid/relay?token=PRIVATE'),{code:'PRIVATE_TOKEN',relayTrace:{attempts:[{code:'SECRET'}]}})}});
   globalThis.fetch=async()=>({ok:true,status:200,json:async()=>({ok:true,data})});
   const b=await GET(request());assert.equal(b.status,502);
   const y=await b.json();assert.equal(y.relayTrace.stage,'NORMALIZATION');assert.equal(y.relayTrace.attempts[0].code,'OK');
