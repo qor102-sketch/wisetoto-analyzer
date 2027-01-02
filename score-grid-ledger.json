@@ -7317,6 +7317,185 @@
         }
       ],
       "digest": "d04a5e43252cdbd164d7728064a9dd6c99e048dbdf284b8d25c7d144f8ecd259"
+    },
+    {
+      "id": "53298024945-1",
+      "at": 1798893258044,
+      "eligible": 0,
+      "stage": "NO_NEW_ELIGIBLE",
+      "fixtures": [
+        {
+          "sourceFixtureId": "라요바예카노|아틀레티코마드리드|1798894800000|soccer",
+          "home": "라요 바예카노",
+          "away": "아틀레티코 마드리드",
+          "league": "스페인 라리가",
+          "startMs": 1798894800000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "acf피오렌티나|ss라치오|1798898400000|soccer",
+          "home": "ACF피오렌티나",
+          "away": "SS라치오",
+          "league": "이탈리아 세리에A",
+          "startMs": 1798898400000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "토리노|베네치아|1798898400000|soccer",
+          "home": "토리노",
+          "away": "베네치아",
+          "league": "이탈리아 세리에A",
+          "startMs": 1798898400000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "아스널|입스위치타운|1798902000000|soccer",
+          "home": "아스널",
+          "away": "입스위치 타운",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "브렌트퍼드|크리스털팰리스|1798902000000|soccer",
+          "home": "브렌트퍼드",
+          "away": "크리스털 팰리스",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "리버풀|코번트리시티|1798902000000|soccer",
+          "home": "리버풀",
+          "away": "코번트리 시티",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "노팅엄포리스트|풀럼|1798902000000|soccer",
+          "home": "노팅엄 포리스트",
+          "away": "풀럼",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "선덜랜드|헐시티|1798902000000|soccer",
+          "home": "선덜랜드",
+          "away": "헐 시티",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "레반테|발렌시아|1798902900000|soccer",
+          "home": "레반테",
+          "away": "발렌시아",
+          "league": "스페인 라리가",
+          "startMs": 1798902900000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "스타드브레스투아29|올랭피크드마르세유|1798905600000|soccer",
+          "home": "스타드 브레스투아29",
+          "away": "올랭피크드 마르세유",
+          "league": "프랑스 리그1",
+          "startMs": 1798905600000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "as로마|프로시노네|1798909200000|soccer",
+          "home": "AS로마",
+          "away": "프로시노네",
+          "league": "이탈리아 세리에A",
+          "startMs": 1798909200000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "afc본머스|애스턴빌라|1798911000000|soccer",
+          "home": "AFC본머스",
+          "away": "애스턴 빌라",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798911000000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        },
+        {
+          "sourceFixtureId": "레알소시에다드|오사수나|1798911000000|soccer",
+          "home": "레알 소시에다드",
+          "away": "오사수나",
+          "league": "스페인 라리가",
+          "startMs": 1798911000000,
+          "homeCount": null,
+          "awayCount": null,
+          "reason": "ALREADY_LOCKED"
+        }
+      ],
+      "finalChecks": 0,
+      "issues": [],
+      "feedChecks": [
+        {
+          "phase": "DISCOVERY",
+          "ok": true,
+          "attempts": [
+            {
+              "attempt": 1,
+              "httpStatus": 200,
+              "elapsedMs": 2092,
+              "startedAt": "2027-01-02T12:34:15.951Z",
+              "phase": "COMPLETE",
+              "requestId": "sfo1::iad1::qx94k-1798893256061-9a378e9451bc",
+              "relayTrace": {
+                "stage": "COMPLETE",
+                "attempts": [
+                  {
+                    "relay": 1,
+                    "phase": "COMPLETE",
+                    "httpStatus": 200,
+                    "code": "OK",
+                    "elapsedMs": 1784
+                  }
+                ],
+                "providerOddsUpdatedAt": null
+              },
+              "cause": "OK",
+              "relay": null,
+              "freshness": {
+                "serverAt": "2027-01-02T12:34:17.926Z",
+                "receivedAt": "2027-01-02T12:34:18.042Z",
+                "serverMinusReceivedMs": -116
+              },
+              "evidenceIntegrity": "VALID"
+            }
+          ]
+        }
+      ],
+      "resultChecks": [],
+      "digest": "40d4647099fd8a152bf0d5f7e60ea95ea5768cc12faf8c9cb28c3567aacd5253"
     }
   ]
 }
