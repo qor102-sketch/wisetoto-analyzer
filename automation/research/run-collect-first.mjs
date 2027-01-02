@@ -11,6 +11,7 @@ import {espnLeague,lookupEspnFinal} from "./espn-fast-final.mjs";
 import {isRegulationCup,lookupCupFinal} from "./espn-cup-regulation.mjs";
 import {isJleagueJ2,lookupJleagueJ2Final} from "./jleague-j2-final.mjs";
 import {hasAuditedJleagueCupFixture,isJleagueCupExtraTimeUnsettleable,lookupOfficialJleagueCupFinal} from "./jleague-cup-final.mjs";
+import {isAuditedEmperorQuarter,recoverEmperorQuarter} from "./official-cup-recovery.mjs";
 import {hasAuditedWkblFixture,lookupWkblDualFinal} from "./wkbl-dual-final.mjs";
 import {officialKLeagueId,lookupOfficialKLeagueFinal} from "./kleague-official-final.mjs";
 import {isKboFixture,lookupOfficialKboFinal} from "./kbo-official-final.mjs";
@@ -140,6 +141,13 @@ const finalQueue=selectFinalAuditRows(focused?{...state,records:focusRows(state.
 console.log("FINAL_BACKLOG_BEFORE "+JSON.stringify({...finalAuditBacklog(state,Date.now()),selected:finalQueue.length,
  selectedBySport:Object.fromEntries(["축구","농구","야구","배구"].map(s=>[s,finalQueue.filter(r=>r.sport===s).length]))}));
 for(const r of finalQueue){
+  if(isAuditedEmperorQuarter(r)){
+   const out=await recoverEmperorQuarter(state,r,Date.now());
+   state=out.state;finalChecked++;
+   if(out.ok){finalConfirmed++;confirmedBySource.JLEAGUE=(confirmedBySource.JLEAGUE??0)+1;}
+   else finalWaitReasons[out.reason]=(finalWaitReasons[out.reason]??0)+1;
+   continue; // A failed independent crosscheck cannot enter a generic provider fallback.
+  }
  if(isRegulationCup(r)){
   const result=await lookupCupFinal(r,state.records,Date.now());
   if(result.attempted){
