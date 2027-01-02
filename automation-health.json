@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2027-01-02T08:00:09.784Z",
+  "scannedAt": "2027-01-02T08:10:11.146Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -27,10 +27,10 @@
       {
         "attempt": 1,
         "httpStatus": 200,
-        "elapsedMs": 10726,
-        "startedAt": "2027-01-02T08:00:09.786Z",
+        "elapsedMs": 2109,
+        "startedAt": "2027-01-02T08:10:11.147Z",
         "phase": "COMPLETE",
-        "requestId": "pdx1::iad1::4l6hh-1798876809901-b934920a9458",
+        "requestId": "iad1::iad1::jxrxb-1798877411272-7075d3cd77f8",
         "relayTrace": {
           "stage": "COMPLETE",
           "attempts": [
@@ -39,7 +39,7 @@
               "phase": "COMPLETE",
               "httpStatus": 200,
               "code": "OK",
-              "elapsedMs": 9899
+              "elapsedMs": 1838
             }
           ],
           "providerOddsUpdatedAt": null
@@ -47,22 +47,22 @@
         "cause": "OK",
         "relay": null,
         "freshness": {
-          "serverAt": "2027-01-02T08:00:20.399Z",
-          "receivedAt": "2027-01-02T08:00:20.512Z",
-          "serverMinusReceivedMs": -113
+          "serverAt": "2027-01-02T08:10:13.203Z",
+          "receivedAt": "2027-01-02T08:10:13.255Z",
+          "serverMinusReceivedMs": -52
         },
         "evidenceIntegrity": "VALID"
       }
     ],
     "diagnosticIntegrity": "COMPLETE",
     "runOutcome": "FIRST_ATTEMPT_OK",
-    "lastGoodFeedAt": "2027-01-02T08:00:20.512Z",
+    "lastGoodFeedAt": "2027-01-02T08:10:13.255Z",
     "lastGoodFeedEvidence": "RELAY_RECEIPT_ONLY",
-    "sourceAgeMs": 10,
+    "sourceAgeMs": 13,
     "sourceStale": false,
     "archiveBytesAtRestore": {
-      "research-state.json.gz": 1112246,
-      "collect-first-state.json.gz": 505936,
+      "research-state.json.gz": 1112248,
+      "collect-first-state.json.gz": 505898,
       "automation-history.json": 303649
     },
     "archiveSizeWarning": {
@@ -70,8 +70,8 @@
       "collect-first-state.json.gz": "BELOW_1MiB",
       "automation-history.json": "BELOW_1MiB"
     },
-    "preflightElapsedMs": 10736,
-    "preflightNodePeakRssKiB": 159796,
+    "preflightElapsedMs": 2121,
+    "preflightNodePeakRssKiB": 159920,
     "metricScope": "PREFLIGHT_NODE_PROCESS_AND_PINNED_ARCHIVE_ONLY"
   },
   "officialPre": {
@@ -114,14 +114,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18452739591,
-        "createdAt": "2027-01-02T07:51:38Z",
-        "workflowRunId": 53268389888,
+        "artifactId": 18454670286,
+        "createdAt": "2027-01-02T08:01:37Z",
+        "workflowRunId": 53269347530,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18452739591,
-            "createdAt": "2027-01-02T07:51:38Z",
+            "artifactId": 18454670286,
+            "createdAt": "2027-01-02T08:01:37Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 139,
             "missing": 0,
@@ -152,7 +152,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798876822602,
+    "at": 1798877415337,
     "eligible": 7,
     "settled": 0,
     "marketHit": 0,
@@ -166,7 +166,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798876822839,
+    "at": 1798877415597,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -182,7 +182,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798876893718,
+    "at": 1798877487057,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
@@ -192,11 +192,11 @@
       "sourceOpportunityCoverage": {
         "status": "OBSERVED_ONLY",
         "scope": "WITNESSED_ELIGIBLE_OFFERS_ONLY",
-        "observed": 69,
-        "covered": 69,
+        "observed": 70,
+        "covered": 70,
         "deadlineCovered": 69,
         "alreadySavedBeforeCampaign": 0,
-        "newSaved": 69,
+        "newSaved": 70,
         "retryable": 0,
         "nearKickoff": 0,
         "missedAfterKickoff": 0,
