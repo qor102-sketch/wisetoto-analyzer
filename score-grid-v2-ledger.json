@@ -4,5 +4,177 @@
   "createdAt": 1798881255402,
   "locks": [],
   "results": [],
-  "attempts": []
+  "attempts": [
+    {
+      "id": "53277034460-1",
+      "at": 1798881295227,
+      "fixtures": [
+        {
+          "sourceFixtureId": "칼리아리|제노아|1798889400000|soccer",
+          "home": "칼리아리",
+          "away": "제노아",
+          "league": "이탈리아 세리에A",
+          "startMs": 1798889400000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 1,
+          "awayCount": 2,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "브라이턴&호브앨비언|맨체스터유나이티드|1798893000000|soccer",
+          "home": "브라이턴&호브 앨비언",
+          "away": "맨체스터 유나이티드",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798893000000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 4,
+          "awayCount": 4,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "라요바예카노|아틀레티코마드리드|1798894800000|soccer",
+          "home": "라요 바예카노",
+          "away": "아틀레티코 마드리드",
+          "league": "스페인 라리가",
+          "startMs": 1798894800000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 1,
+          "awayCount": 2,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "acf피오렌티나|ss라치오|1798898400000|soccer",
+          "home": "ACF피오렌티나",
+          "away": "SS라치오",
+          "league": "이탈리아 세리에A",
+          "startMs": 1798898400000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 2,
+          "awayCount": 2,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "토리노|베네치아|1798898400000|soccer",
+          "home": "토리노",
+          "away": "베네치아",
+          "league": "이탈리아 세리에A",
+          "startMs": 1798898400000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 2,
+          "awayCount": 1,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "아스널|입스위치타운|1798902000000|soccer",
+          "home": "아스널",
+          "away": "입스위치 타운",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "reason": "DEFERRED_RUN_CAP"
+        },
+        {
+          "sourceFixtureId": "브렌트퍼드|크리스털팰리스|1798902000000|soccer",
+          "home": "브렌트퍼드",
+          "away": "크리스털 팰리스",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 3,
+          "awayCount": 4,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "리버풀|코번트리시티|1798902000000|soccer",
+          "home": "리버풀",
+          "away": "코번트리 시티",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 3,
+          "awayCount": 4,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "노팅엄포리스트|풀럼|1798902000000|soccer",
+          "home": "노팅엄 포리스트",
+          "away": "풀럼",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 4,
+          "awayCount": 3,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        },
+        {
+          "sourceFixtureId": "선덜랜드|헐시티|1798902000000|soccer",
+          "home": "선덜랜드",
+          "away": "헐 시티",
+          "league": "잉글랜드 프리미어리그",
+          "startMs": 1798902000000,
+          "reason": "FORM_INSUFFICIENT",
+          "homeCount": 4,
+          "awayCount": 4,
+          "coveredDays": 22,
+          "requestedDays": 92,
+          "requests": 36
+        }
+      ],
+      "checks": [
+        {
+          "phase": "DISCOVERY",
+          "ok": true,
+          "attempts": [
+            {
+              "attempt": 1,
+              "httpStatus": 200,
+              "elapsedMs": 2192,
+              "startedAt": "2027-01-02T09:14:49.629Z",
+              "phase": "COMPLETE",
+              "requestId": "cle1::iad1::48655-1798881289771-583d293ce6fa",
+              "relayTrace": {
+                "stage": "COMPLETE",
+                "attempts": [
+                  {
+                    "relay": 1,
+                    "phase": "COMPLETE",
+                    "httpStatus": 200,
+                    "code": "OK",
+                    "elapsedMs": 1819
+                  }
+                ],
+                "providerOddsUpdatedAt": null
+              },
+              "cause": "OK",
+              "relay": null,
+              "freshness": {
+                "serverAt": "2027-01-02T09:14:51.770Z",
+                "receivedAt": "2027-01-02T09:14:51.820Z",
+                "serverMinusReceivedMs": -50
+              },
+              "evidenceIntegrity": "VALID"
+            }
+          ]
+        }
+      ],
+      "finalChecks": [],
+      "issues": [],
+      "digest": "18128239c1b6b933253592bc33df2a13275007d37dd7af190abe6b9705c0751b"
+    }
+  ]
 }
