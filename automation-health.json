@@ -1,6 +1,6 @@
 {
   "schema": "wisetoto-auto-scan-health-v1",
-  "scannedAt": "2027-01-01T23:51:27.626Z",
+  "scannedAt": "2027-01-02T00:01:25.000Z",
   "expectedIntervalMinutes": 10,
   "sourceOk": true,
   "sourceError": null,
@@ -27,10 +27,10 @@
       {
         "attempt": 1,
         "httpStatus": 200,
-        "elapsedMs": 2710,
-        "startedAt": "2027-01-01T23:51:27.627Z",
+        "elapsedMs": 2577,
+        "startedAt": "2027-01-02T00:01:25.001Z",
         "phase": "COMPLETE",
-        "requestId": "iad1::iad1::b8nzc-1798847487775-b8de36ad9708",
+        "requestId": "iad1::iad1::cwz2q-1798848085118-b786d4d35ec6",
         "relayTrace": {
           "stage": "COMPLETE",
           "attempts": [
@@ -39,7 +39,7 @@
               "phase": "COMPLETE",
               "httpStatus": 200,
               "code": "OK",
-              "elapsedMs": 1819
+              "elapsedMs": 1832
             }
           ],
           "providerOddsUpdatedAt": null
@@ -51,13 +51,13 @@
     ],
     "diagnosticIntegrity": "COMPLETE",
     "runOutcome": "FIRST_ATTEMPT_OK",
-    "lastGoodFeedAt": "2027-01-01T23:51:30.337Z",
+    "lastGoodFeedAt": "2027-01-02T00:01:27.578Z",
     "lastGoodFeedEvidence": "RELAY_RECEIPT_ONLY",
-    "sourceAgeMs": 6,
+    "sourceAgeMs": 8,
     "sourceStale": false,
     "archiveBytesAtRestore": {
-      "research-state.json.gz": 1110018,
-      "collect-first-state.json.gz": 505394,
+      "research-state.json.gz": 1110028,
+      "collect-first-state.json.gz": 505358,
       "automation-history.json": 299620
     },
     "archiveSizeWarning": {
@@ -65,8 +65,8 @@
       "collect-first-state.json.gz": "BELOW_1MiB",
       "automation-history.json": "BELOW_1MiB"
     },
-    "preflightElapsedMs": 2716,
-    "preflightNodePeakRssKiB": 158648,
+    "preflightElapsedMs": 2585,
+    "preflightNodePeakRssKiB": 158300,
     "metricScope": "PREFLIGHT_NODE_PROCESS_AND_PINNED_ARCHIVE_ONLY"
   },
   "officialPre": {
@@ -109,14 +109,14 @@
           "missing": 0,
           "mismatch": 0
         },
-        "artifactId": 18432433055,
-        "createdAt": "2027-01-01T23:42:50Z",
-        "workflowRunId": 53217780464,
+        "artifactId": 18432964381,
+        "createdAt": "2027-01-01T23:52:45Z",
+        "workflowRunId": 53218894238,
         "candidateCount": 200,
         "attempts": [
           {
-            "artifactId": 18432433055,
-            "createdAt": "2027-01-01T23:42:50Z",
+            "artifactId": 18432964381,
+            "createdAt": "2027-01-01T23:52:45Z",
             "status": "TRACKER_RESTORE_CONFIRMED",
             "restoredCount": 137,
             "missing": 0,
@@ -147,7 +147,7 @@
   },
   "officialPostmatch": {
     "version": 1,
-    "at": 1798847491640,
+    "at": 1798848089268,
     "eligible": 7,
     "settled": 0,
     "marketHit": 0,
@@ -161,7 +161,7 @@
   },
   "officialBacklogRecovery": {
     "version": 1,
-    "at": 1798847491790,
+    "at": 1798848089469,
     "eligible": 0,
     "exactCandidates": 0,
     "settled": 0,
@@ -177,7 +177,7 @@
   },
   "officialHandicapReview": {
     "version": "official-handicap-three-way-v1",
-    "at": 1798847563206,
+    "at": 1798848161808,
     "officialChanged": false,
     "autoPromote": false,
     "drawCampaign": {
